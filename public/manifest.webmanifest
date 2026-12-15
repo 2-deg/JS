@@ -1,0 +1,16 @@
+{
+  "name": "Trace — JavaScript Learning Platform",
+  "short_name": "TraceJS",
+  "description": "Learn JavaScript from web foundations to ES2026 through mental models, manual tracing, and visual explanations — zero learner code execution.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f1",
+  "theme_color": "#2546d0",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

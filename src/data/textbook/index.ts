@@ -1,0 +1,101 @@
+import type { ConceptLesson } from '../../types/schema';
+import { EXTRA_QUESTION_LINKS } from './questionLinks';
+
+export interface TextbookChapterMeta {
+  chapterId: string;
+  lessonCount: number;
+  load: () => Promise<ConceptLesson[]>;
+}
+
+/**
+ * Registry of lazy-loaded TRACE 2.0 chapter textbook packs.
+ * Opening a chapter or lesson downloads ONLY that single chapter's prose chunk,
+ * keeping initial entry JS lean as the textbook scales past 150,000 words.
+ */
+const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
+  CH01: async () => (await import('./ch01')).CH01_LESSONS,
+  CH02: async () => (await import('./ch02')).CH02_LESSONS,
+  CH03: async () => [...(await import('./ch03')).CH03_LESSONS, ...(await import('./ch03b')).CH03B_LESSONS],
+  CH04: async () => [...(await import('./ch04')).CH04_LESSONS, ...(await import('./ch04b')).CH04B_LESSONS],
+  CH05: async () => [...(await import('./ch05')).CH05_LESSONS, ...(await import('./ch05b')).CH05B_LESSONS],
+  CH06: async () => [...(await import('./ch06')).CH06_LESSONS, ...(await import('./ch06b')).CH06B_LESSONS],
+  CH07: async () => [...(await import('./ch07')).CH07_LESSONS, ...(await import('./ch07b')).CH07B_LESSONS],
+  CH08: async () => [...(await import('./ch08')).CH08_LESSONS, ...(await import('./ch08b')).CH08B_LESSONS],
+  CH09: async () => [...(await import('./ch09')).CH09_LESSONS, ...(await import('./ch09b')).CH09B_LESSONS],
+  CH10: async () => [...(await import('./ch10')).CH10_LESSONS, ...(await import('./ch10b')).CH10B_LESSONS],
+  CH11: async () => [...(await import('./ch11')).CH11_LESSONS, ...(await import('./ch11b')).CH11B_LESSONS],
+  CH12: async () => [...(await import('./ch12')).CH12_LESSONS, ...(await import('./ch12b')).CH12B_LESSONS],
+  CH13: async () => [...(await import('./ch13')).CH13_LESSONS, ...(await import('./ch13b')).CH13B_LESSONS],
+  CH14: async () => [...(await import('./ch14')).CH14_LESSONS, ...(await import('./ch14b')).CH14B_LESSONS],
+  CH15: async () => [...(await import('./ch15')).CH15_LESSONS, ...(await import('./ch15b')).CH15B_LESSONS],
+  CH16: async () => [...(await import('./ch16')).CH16_LESSONS, ...(await import('./ch16b')).CH16B_LESSONS],
+  CH17: async () => (await import('./ch17')).CH17_LESSONS,
+  CH18: async () => [...(await import('./ch18')).CH18_LESSONS, ...(await import('./ch18b')).CH18B_LESSONS],
+};
+
+export function registerTextbookChapters(): string[] {
+  return Object.keys(CHAPTER_PACKS).sort();
+}
+
+export function hasTextbookPack(chapterId: string): boolean {
+  return Boolean(CHAPTER_PACKS[chapterId.toUpperCase()]);
+}
+
+export async function loadLessonsForChapter(chapterId: string): Promise<ConceptLesson[]> {
+  const loader = CHAPTER_PACKS[chapterId.toUpperCase()];
+  if (!loader) return [];
+  const raw = await loader();
+  return raw.map((lesson) => {
+    const extra = EXTRA_QUESTION_LINKS[lesson.id];
+    if (!extra || extra.length === 0) return lesson;
+    const merged = Array.from(new Set([...lesson.linkedQuestionIds, ...extra]));
+    return merged.length === lesson.linkedQuestionIds.length
+      ? lesson
+      : { ...lesson, linkedQuestionIds: merged };
+  });
+}
+
+export async function loadLessonById(lessonId: string): Promise<{
+  lesson: ConceptLesson | null;
+  siblings: ConceptLesson[];
+}> {
+  const match = /^LES-(\d{2})-\d{2}$/i.exec(lessonId.trim());
+  if (!match || !match[1]) return { lesson: null, siblings: [] };
+  const chapterId = `CH${match[1]}`;
+  const siblings = await loadLessonsForChapter(chapterId);
+  const lesson = siblings.find((l) => l.id.toUpperCase() === lessonId.trim().toUpperCase()) ?? null;
+  return { lesson, siblings };
+}
+
+export function estimateLessonWords(lesson: ConceptLesson): number {
+  const count = (v: unknown): number => {
+    if (typeof v === 'string') return v.trim() ? v.trim().split(/\s+/).length : 0;
+    if (Array.isArray(v)) return v.reduce((a, x) => a + count(x), 0);
+    if (v && typeof v === 'object') return Object.values(v).reduce((a, x) => a + count(x), 0);
+    return 0;
+  };
+  return count({
+    openingProblem: lesson.openingProblem,
+    whatItIs: lesson.whatItIs,
+    formalDefinition: lesson.formalDefinition,
+    whyItExists: lesson.whyItExists,
+    historicalMotivation: lesson.historicalMotivation,
+    internals: lesson.internals,
+    syntax: lesson.syntax,
+    analogy: lesson.analogy,
+    doodle: lesson.doodle ? { speech: lesson.doodle.speech, caption: lesson.doodle.caption } : undefined,
+    exampleCaptions: lesson.examples.map((e) => [e.label, e.caption, e.annotations?.map((a) => [a.note, a.stateDelta])]),
+    manualTrace: lesson.manualTrace,
+    whenToUse: lesson.whenToUse,
+    whenNotToUse: lesson.whenNotToUse,
+    alternatives: lesson.alternatives,
+    advantages: lesson.advantages,
+    disadvantages: lesson.disadvantages,
+    commonMistakes: lesson.commonMistakes,
+    edgeCases: lesson.edgeCases,
+    realWorldUse: lesson.realWorldUse,
+    debugging: lesson.debugging,
+    crossCutting: lesson.crossCutting,
+    revisionSummary: lesson.revisionSummary,
+  });
+}

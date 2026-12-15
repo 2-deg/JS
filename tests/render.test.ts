@@ -6,6 +6,7 @@ import { createVisualizationById } from '../src/components/stepperWidgets';
 import { CHAPTERS } from '../src/data/chapters';
 import { CHAPTER_STORYBOARDS, TRACE_CREW } from '../src/data/characters';
 import { LAB_SIMULATIONS } from '../src/data/lab-sims';
+import { getQuestionsByChapter } from '../src/data/questions';
 import { VISUALIZATIONS_META } from '../src/data/visualizations';
 import { renderAtlasPage } from '../src/pages/atlas';
 import { renderCaseStudiesPage } from '../src/pages/caseStudies';
@@ -45,7 +46,7 @@ describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
   it('renders all 18 chapters (CH01–CH18) cleanly in the Chapter Reader', () => {
     expect(CHAPTERS).toHaveLength(18);
     for (const ch of CHAPTERS) {
-      const view = renderChapterReaderPage(ch.slug);
+      const view = renderChapterReaderPage(ch.slug, getQuestionsByChapter(ch.id));
       expect(view.textContent).toContain(ch.title);
       expect(view.textContent).toContain(ch.analogy.title);
       expect(view.querySelectorAll('[data-inert-code="true"]').length).toBeGreaterThan(0);

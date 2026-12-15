@@ -1,13 +1,4 @@
 import type { CodeLanguage, DifficultyTier, QuestionItem, VerificationStatus } from '../../types/schema';
-import { RATIONALES_PART_1 } from './rationales-part1';
-import { RATIONALES_PART_2 } from './rationales-part2';
-import { RATIONALES_PART_3 } from './rationales-part3';
-
-export const MCQ_RATIONALES: Record<string, [string, string, string, string]> = {
-  ...RATIONALES_PART_1,
-  ...RATIONALES_PART_2,
-  ...RATIONALES_PART_3,
-};
 
 export function mcq(
   id: string,
@@ -22,10 +13,6 @@ export function mcq(
   opts?: { code?: string; language?: CodeLanguage; hint?: string; v?: VerificationStatus; refs?: string[] }
 ): QuestionItem {
   const letters = ['A', 'B', 'C', 'D'] as const;
-  const bespoke = MCQ_RATIONALES[id];
-  if (!bespoke) {
-    throw new Error(`[QBANK] Missing option-specific rationales for ${id}`);
-  }
   return {
     id,
     chapterId,
@@ -45,13 +32,44 @@ export function mcq(
       id: letters[idx]!,
       text,
       correct: idx === correctIdx,
-      rationale: bespoke[idx]!,
+      // Replaced strictly by pack-scoped bespoke rationales in pack{1,2,3}.ts so each
+      // chapter pack stays independently code-split without pulling all 720 rationales.
+      rationale: idx === correctIdx ? whyRight : whyWrong,
     })),
     hints: opts?.hint ? [opts.hint] : [`Review ${chapterId} notes on ${subtopic}.`],
     solutionExplanation: whyRight,
     commonMistakes: [whyWrong],
     references: opts?.refs ?? ['SRC-MDN', 'SRC-ECMA262'],
   };
+}
+
+export function hydrateQuestionPack(
+  raw: QuestionItem[],
+  rationales: Record<string, [string, string, string, string]>,
+  legacyRefs: Record<string, string[]>,
+  alternatives: Record<string, { alternativeSolution: string; alternativeComparison: string }>
+): QuestionItem[] {
+  return raw.map((q) => {
+    const bespoke = q.id.startsWith('QB-') && q.type === 'mcq-single' ? rationales[q.id] : undefined;
+    if (q.id.startsWith('QB-') && q.type === 'mcq-single' && !bespoke) {
+      throw new Error(`[QBANK] Missing option-specific rationales for ${q.id}`);
+    }
+    const refs = q.references && q.references.length > 0 ? q.references : legacyRefs[q.id];
+    const alt = alternatives[q.id];
+    return {
+      ...q,
+      ...(bespoke && q.options
+        ? { options: q.options.map((opt, idx) => ({ ...opt, rationale: bespoke[idx]! })) }
+        : {}),
+      ...(refs ? { references: refs } : {}),
+      ...(alt
+        ? {
+            alternativeSolution: q.alternativeSolution ?? alt.alternativeSolution,
+            alternativeComparison: q.alternativeComparison ?? alt.alternativeComparison,
+          }
+        : {}),
+    };
+  });
 }
 
 export function pred(

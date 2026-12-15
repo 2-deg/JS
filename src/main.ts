@@ -37,8 +37,12 @@ async function loadPage(route: RouteMatch): Promise<HTMLElement> {
       return m.renderRoadmapPage();
     }
     case 'chapter': {
-      const m = await import('./pages/chapterReader');
-      return m.renderChapterReaderPage(route.slug);
+      const [{ renderChapterReaderPage }, { loadQuestionsForChapter }] = await Promise.all([
+        import('./pages/chapterReader'),
+        import('./data/questionsLoader'),
+      ]);
+      const chapterQuestions = await loadQuestionsForChapter(route.slug);
+      return renderChapterReaderPage(route.slug, chapterQuestions);
     }
     case 'story': {
       const m = await import('./pages/story');

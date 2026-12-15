@@ -7,13 +7,13 @@ import { createComicStrip, renderCastAvatar } from '../components/storyCast';
 import { CHAPTER_STORYBOARDS, CAST_BY_ID } from '../data/characters';
 import { CHAPTERS, getChapterBySlug } from '../data/chapters';
 import { CURRICULUM_DEPTH } from '../data/curriculum-depth';
-import { getQuestionsByChapter } from '../data/questions';
+import { loadQuestionsForChapter } from '../data/questionsLoader';
 import { SOURCES } from '../data/sources';
-import type { ConfidenceLevel, DifficultyTier } from '../types/schema';
+import type { ConfidenceLevel, DifficultyTier, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 
-export function renderChapterReaderPage(slug: string): HTMLElement {
+export function renderChapterReaderPage(slug: string, preloadedQuestions?: QuestionItem[]): HTMLElement {
   const ch = getChapterBySlug(slug);
   if (!ch) {
     return h(
@@ -32,7 +32,7 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
   const chapterIdx = CHAPTERS.findIndex((c) => c.id === ch.id);
   const prevCh = chapterIdx > 0 ? CHAPTERS[chapterIdx - 1] : undefined;
   const nextCh = chapterIdx < CHAPTERS.length - 1 ? CHAPTERS[chapterIdx + 1] : undefined;
-  const chapterQuestions = getQuestionsByChapter(ch.id);
+  const chapterQuestions = preloadedQuestions ?? [];
   const storyboard = CHAPTER_STORYBOARDS[ch.id];
   const depth = CURRICULUM_DEPTH[ch.id];
 
@@ -475,13 +475,27 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
           )
         ),
         // 8. Practice Bank for this chapter
-        h(
-          'section',
-          { className: 'chapter-section', id: 'sec-practice' },
-          h('span', { className: 'section-index' }, 'Step 08 · Retrieval & Transfer Practice'),
-          h('div', { className: 'row-between' }, h('h2', null, `${ch.id} Practice Bank`), h('a', { href: `/practice?chapter=${ch.id}`, className: 'btn btn-sm' }, 'Open full bank')),
-          ...chapterQuestions.map((q) => createQuestionCard(q))
-        ),
+        (() => {
+          const practiceCardsHost = h(
+            'div',
+            { className: 'stack-md' },
+            ...(preloadedQuestions
+              ? chapterQuestions.map((q) => createQuestionCard(q))
+              : [h('p', { className: 'manifesto-desc' }, 'Loading chapter practice items…')])
+          );
+          if (!preloadedQuestions) {
+            void loadQuestionsForChapter(ch.id).then((qs) => {
+              practiceCardsHost.replaceChildren(...qs.map((q) => createQuestionCard(q)));
+            });
+          }
+          return h(
+            'section',
+            { className: 'chapter-section', id: 'sec-practice' },
+            h('span', { className: 'section-index' }, 'Step 08 · Retrieval & Transfer Practice'),
+            h('div', { className: 'row-between' }, h('h2', null, `${ch.id} Practice Bank`), h('a', { href: `/practice?chapter=${ch.id}`, className: 'btn btn-sm' }, 'Open full bank')),
+            practiceCardsHost
+          );
+        })(),
         // 9. Mini-Project, Revision Notes, Personal Notes & Citations
         h(
           'section',

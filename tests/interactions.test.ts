@@ -128,7 +128,7 @@ describe('Interactive Component & Flow Verification (jsdom)', () => {
 
   it('renders complete 10-step teaching arc inside chapter reader (story, depth tabs, analogy, diagram, inert code)', () => {
     for (const slug of ['ch01', 'ch08', 'ch18']) {
-      const page = renderChapterReaderPage(slug);
+      const page = renderChapterReaderPage(slug, QUESTIONS.filter((q) => q.chapterId === slug.toUpperCase()));
       expect(page.querySelector('.comic-strip')).not.toBeNull();
       expect(page.querySelector('[data-inert-code="true"]')).not.toBeNull();
       expect(page.textContent).toContain('Where this analogy breaks');

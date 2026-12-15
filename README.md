@@ -28,7 +28,7 @@
 ## Release Candidate Tracker (`arena/671cd6f7-js`)
 
 - [x] RC Task 1 — Final repository consistency (stale SW hash & file count synced)
-- [ ] RC Task 2 — Performance evaluation of lazy `questions` chunk (`516.31 kB` raw / `180.69 kB` gzip)
+- [x] RC Task 2 — Performance optimization: split lazy `questions` chunk (`516.31 kB` → 3 chapter packs)
 - [ ] RC Task 3 — Real-browser verification check (Chromium availability & blocker documentation)
 - [ ] RC Task 4 — Final security configuration verification across 5 host profiles
 - [ ] RC Task 5 — Deployment readiness guide (`docs/DEPLOYMENT.md`)

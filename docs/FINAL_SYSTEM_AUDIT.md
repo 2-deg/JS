@@ -3,7 +3,7 @@
 > **Platform:** Trace — Zero-Learner-Code-Execution JavaScript Learning Platform (`tracejs-learning-platform`)  
 > **Audit Date:** December 15, 2026  
 > **Git Branch:** `arena/671cd6f7-js` (zero merge to `main`, zero external push, zero public deploy)  
-> **Companion Artifacts:** `docs/RESEARCH_TRACEABILITY_MATRIX.md`, `docs/RESEARCH_GAP_ANALYSIS.md`, `e2e/README.md`  
+> **Companion Artifacts:** `docs/RESEARCH_TRACEABILITY_MATRIX.md`, `docs/RESEARCH_GAP_ANALYSIS.md`, `docs/DEPLOYMENT.md`, `e2e/README.md`  
 > **Preserved Original Research:** `docs/Javascript_Complete_Master_Research.md`, `docs/JavaScript_Master_Research_Prompt.md`
 
 ---
@@ -35,7 +35,7 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 | **UI/UX, Search, Perf, Security & Testing** (`REQ-UX-01`–`03`, `REQ-SEC-01`, `REQ-TST-01`–`02`) | 6 | 4 | 1 | 1 | **66.7%** |
 | **TOTAL APPLICABLE MANDATORY** | **37** | **35** | **1** | **1** | **94.6%** |
 
-*Recommended (`REQ-OFF-01` — Service Worker offline caching):* **Verified in isolated Node VM + build manifest** (`tracejs-static-31a4b65aeb21`, 37 hashed assets), **real-browser offline reload remains `BLOCKED` pending Chromium**.
+*Recommended (`REQ-OFF-01` — Service Worker offline caching):* **Verified in isolated Node VM + build manifest** (`tracejs-static-e6fbf2a8e41f`, 42 hashed assets, 100% disk match), **real-browser offline reload remains `BLOCKED` pending Chromium**.
 
 ---
 
@@ -56,8 +56,8 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 | Option-Specific MCQ Rationales | 100% distinct | 28/208 | **208 / 208 MCQs** (720 new qbank rationales + `MCQ-10-01` fixed) | `validate-content.mjs`, `tests/qbank.test.ts` (`faa8fd8`) |
 | Questions w/ Verified `SRC-*` Refs | 100% | 522/583 | **668 / 668 (100%)** (61 legacy backfilled) | `tests/qbank.test.ts` (`73e2bfc`) |
 | Coding Alternatives + Trade-Offs | Genuine | 0 | **41** (all 9 legacy + 32 substantive qbank; VM-verified) | `tests/solutions.test.ts` (`73e2bfc`) |
-| Automated Vitest Suites / Tests | Passing | 7 / 29 | **11 / 11 suites, 49 / 49 tests** | `npm run check` |
-| Pre-rendered Routes + SW Assets | 27 + `404.html` | 27 (10 SW URLs) | **27 + `404.html`** (**37 hashed assets** in `dist/sw.js`) | `tests/sw.test.ts` (`2b303f7`) |
+| Automated Vitest Suites / Tests | Passing | 7 / 29 | **11 / 11 suites, 50 / 50 tests** | `npm run check` |
+| Pre-rendered Routes + SW Assets | 27 + `404.html` | 27 (10 SW URLs) | **27 non-root shells + `/` + `404.html`** (**42 hashed assets** in `dist/sw.js`, 100% disk match) | `tests/sw.test.ts` (`2b303f7`, `64d03dd`) |
 
 ---
 
@@ -65,22 +65,25 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 
 | Area | Written in Repo | Locally Tested (Sandbox) | Real Browser / HTTPS Host Verified |
 |---|---|---|---|
-| Strict no-learner-code-execution (`src/` scan) | Yes (`validate-content.mjs`) | **Yes** (69 `src/` files, 0 sinks) | Pending Chromium CSP console audit |
-| HTTP Security Headers (`_headers`, `vercel.json`, `.htaccess`, `nginx.conf.example`) | **Yes** (all 4 configs) | **Yes** (`verify-headers.mjs` on `127.0.0.1:4173` — CSP, `frame-ancestors 'none'`, `Report-Only` Trusted Types, `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`) | **NO** — HTTPS `Strict-Transport-Security`, `upgrade-insecure-requests`, and Trusted Types browser enforcement pending live deploy + Chromium |
-| Offline Service Worker (`dist/sw.js`) | **Yes** (`tracejs-static-31a4b65aeb21`, 37 assets) | **Yes** (`tests/sw.test.ts` isolated VM: install resilience, cache eviction, offline `503` + `/` fallback) | **BLOCKED** — real Chromium SW offline reload pending |
+| Strict no-learner-code-execution (`src/` scan) | Yes (`validate-content.mjs`) | **Yes** (73 `src/` files, 0 sinks) | Pending Chromium CSP console audit |
+| HTTP Security Headers (`_headers`, `vercel.json`, `.htaccess`, `nginx.conf.example`, `vite.config.ts`) | **Yes** (all 5 profiles; Nginx `add_header` & Apache `sw.js` fixed) | **Yes** (`verify-headers.mjs` on `127.0.0.1:4173` — exit 0; `tests/security-headers.test.ts` 7/7) | **NO** — HTTPS `Strict-Transport-Security`, `upgrade-insecure-requests`, and Trusted Types browser enforcement pending live deploy + Chromium |
+| Offline Service Worker (`dist/sw.js`) | **Yes** (`tracejs-static-e6fbf2a8e41f`, 42 assets) | **Yes** (`tests/sw.test.ts` isolated VM + disk manifest check: 0 missing) | **BLOCKED** — real Chromium SW offline reload pending |
 | Reference Coding Solutions (`src/data/`) | **Yes** (99 coding, 41 w/ alternatives) | **Yes** (`tests/solutions.test.ts` isolated Node `vm` verifying actual snippets) | N/A (dev-side verification only; browser stays inert) |
 | Visual Layout, Responsive Breakpoints, A11y / Screen Reader, Lighthouse | **Yes** (`e2e/trace.spec.ts`, `playwright.config.ts`, `e2e/README.md`) | `jsdom` DOM/focus tests only (**not** substituted for real browser) | **BLOCKED** — zero Chromium/Playwright binary in sandbox |
 
 ---
 
-## 4. Bundle, Dependencies & Security Metrics
+## 4. Bundle, Performance Optimization, Dependencies & Security Metrics
 
-- **Entry JS (`index-*.js`):** `78.21 kB` raw / `26.12 kB` gzip (unchanged lean startup critical path)
+- **Entry JS (`index-*.js`):** `78.54 kB` raw / `26.28 kB` gzip (unchanged lean startup critical path; `+0.33 kB` raw vs `76a3efe` for async loader wiring)
 - **CSS (`index-*.css`):** `45.02 kB` raw / `10.89 kB` gzip
-- **Largest lazy chunks:** `questions-*.js` `516.31 kB` raw / `180.69 kB` gzip (Vite >500 kB chunk note logged honestly; lazy-loaded only on Practice/Revision/Search routes), `chapters-*.js` `146.63 kB` (`51.86 kB` gzip), `chapterReader-*.js` `51.29 kB` (`19.17 kB` gzip)
+- **RC Task 2 Question-Bank Code Split (`64d03dd`):**
+  - *Before:* monolithic lazy `questions-DmJd4G31.js` = `516.31 kB` raw / `180.69 kB` gzip (Vite >500 kB warning); opening `/chapters/ch01` loaded `714.23 kB` raw / `251.72 kB` gzip (`chapterReader` + `chapters` + all 668 Qs).
+  - *After:* 3 aligned chapter packs (`pack1`: `165.47 kB` / `57.07 kB` gzip, `pack2`: `160.51 kB` / `57.02 kB` gzip, `pack3`: `159.17 kB` / `59.24 kB` gzip) + shared `legacy-enrichment` (`31.67 kB` / `11.44 kB` gzip) + `questionsLoader` (`0.78 kB` / `0.42 kB` gzip) + `questions` aggregator (`0.56 kB` / `0.31 kB` gzip). Opening `/chapters/ch01` now loads **`396.05 kB` raw / `140.05 kB` gzip (`-44.5%` total route JS, `-61.7%` Q-bank payload)** with **0 Vite warnings**. Full-bank routes (`/practice`, `/revision`, search) still access all 668 Qs identically (`+1.07 kB` / `+0.2%` split overhead).
+- **Other key lazy chunks:** `chapters-*.js` `146.63 kB` (`51.86 kB` gzip), `chapterReader-*.js` `51.50 kB` (`19.26 kB` gzip)
 - **Self-hosted fonts:** Inter, Newsreader, JetBrains Mono (`.woff2` via `@fontsource-variable/*`, zero external CDNs)
-- **Build time:** `~172–186ms` + SW manifest injection + 27 pre-rendered routes + `404.html`
-- **Dependencies:** `npm audit` = **0 vulnerabilities** (prod & dev; zero runtime JS libraries shipped)
+- **Build time:** `208ms` (`78` modules) + SW manifest injection (`tracejs-static-e6fbf2a8e41f`, `42` hashed assets) + `27` pre-rendered non-root routes + `404.html`; `dist/` = `1.7M`
+- **Dependencies:** `npm audit` = **0 vulnerabilities** (`info:0, low:0, moderate:0, high:0, critical:0, total:0`; zero runtime JS libraries shipped)
 
 ---
 
@@ -103,6 +106,11 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 | `2b303f7` | **Task 7 (`REQ-OFF-01`):** Build-time SHA-256 SW asset manifest (`37` assets), resilient precache, obsolete eviction, `tests/sw.test.ts` & `vitest.config.ts` |
 | `8013570` | **Task 8:** Educational quality enrichment (`CH18` theory/misconceptions/fixCode, `CH14` CSP note, `CH16`/`CH17` checklists) |
 | `b54e01a` | **Task 9:** Behavioral regression suite (`tests/regression.test.ts` — 11/11 suites, 49/49 tests) |
+| `8ad6a56` | **Task 10:** Reconciled matrix, gap ledger, final audit, README & `583→668` UI strings (`94.6% = 35/37`) |
+| `76a3efe` | **RC Task 1:** Synced stale SW hash (`31a4b65aeb21`), 69 `src/` count, and added RC tracker |
+| `64d03dd` | **RC Task 2:** Split lazy `questions` (`516.31 kB`) into 3 chapter packs (`-44.5%` `/chapters/ch01` JS, 0 Vite warnings) |
+| `a0995d7` | **RC Tasks 3–4:** Confirmed no Chromium binary (`REQ-TST-02` preserved `BLOCKED`); hardened Nginx `add_header` scoping, Apache `sw.js` exclusion & HTTPS redirect, removed deprecated `interest-cohort=()` (`50/50` tests) |
+| `4095d8b` | **RC Task 5:** Added concise static deployment & rollback guide (`docs/DEPLOYMENT.md`) |
 
 ---
 
@@ -110,7 +118,7 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 
 **Status: CONDITIONAL GO (Code-Complete; Pending Real-Browser E2E & Live HTTPS Host Header Check).**
 
-- **Ready today:** Strict zero-execution static architecture, full 18-chapter curriculum (178/178 subtopics), 668 validated questions (90 standalone conceptual, 208 MCQs with distinct option-specific rationales, 100% cited, 41 coding alternatives with isolated VM tests), 33 visualizers, 20 Engineering Lab demos, 21 projects, local-only persistence with migration, build-time offline SW manifest, and 49/49 green automated tests.
+- **Ready today:** Strict zero-execution static architecture, full 18-chapter curriculum (178/178 subtopics), 668 validated questions (90 standalone conceptual, 208 MCQs with distinct option-specific rationales, 100% cited, 41 coding alternatives with isolated VM tests), 33 visualizers, 20 Engineering Lab demos, 21 projects, local-only persistence with migration, build-time offline SW manifest (`tracejs-static-e6fbf2a8e41f`, 42 assets), chapter-pack code splitting (0 Vite warnings), hardened 5-host security header configs, `docs/DEPLOYMENT.md`, `0` `npm audit` vulnerabilities, and **50/50** green automated tests.
 - **Required before unrestricted public production sign-off:**
   1. Run `e2e/trace.spec.ts` in Chromium outside this sandbox (`REQ-TST-02` + real-browser `REQ-OFF-01` offline SW reload + Trusted Types `Report-Only` console check).
   2. Perform a Lighthouse + screen-reader (VoiceOver/NVDA) accessibility pass across `390px`, `768px`, and `1280px` light/dark viewports.

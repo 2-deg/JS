@@ -37,7 +37,7 @@ All four recommended hosts serve HTTPS automatically (or via certbot) and enforc
   - HTML shells (`/` and prerendered routes): `public, max-age=0, must-revalidate`
   - Hashed Vite bundles (`/assets/*`): `public, max-age=31536000, immutable`
   - Service Worker (`/sw.js`): `no-cache, no-store, must-revalidate` (ensures browsers always check for a new cache hash)
-- **Service Worker (`dist/sw.js`):** Each build hashes the JS/CSS/font assets into `CACHE_VERSION` (`tracejs-static-<12-hex-sha256>`) and injects the complete precache manifest (**42** hashed assets). On activation, old `tracejs-static-*` caches are automatically evicted.
+- **Service Worker (`dist/sw.js`):** Each build hashes the JS/CSS/font assets into `CACHE_NAME` (`tracejs-static-<12-hex-sha256>`) and injects the complete precache manifest (**42** hashed assets). On activation, old `tracejs-static-*` caches are automatically evicted.
 
 ## 4. Security Headers: Local vs Live-HTTPS Status
 
@@ -74,4 +74,4 @@ Also manually confirm in a real browser:
 
 - **Hosted static platforms (Cloudflare Pages / Netlify / Vercel):** Promote the previous green deployment in the host dashboard (instant atomic swap).
 - **Self-hosted Nginx / Apache:** Swap the symlink `/var/www/trace/dist` back to the prior release directory (or rebuild from the previous Git tag/commit).
-- **Client cache recovery:** Every release produces a distinct `CACHE_VERSION` hash inside `dist/sw.js`; because `/sw.js` is served with `no-cache, no-store, must-revalidate`, returning browsers automatically install the rolled-back build's SW and delete the superseded `tracejs-static-*` cache on activation.
+- **Client cache recovery:** Every release produces a distinct `CACHE_NAME` hash inside `dist/sw.js`; because `/sw.js` is served with `no-cache, no-store, must-revalidate`, returning browsers automatically install the rolled-back build's SW and delete the superseded `tracejs-static-*` cache on activation.

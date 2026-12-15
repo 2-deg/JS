@@ -5,12 +5,12 @@ import { brandMarkSvg, iconClose, iconMenu, iconMoon, iconSearch, iconSun } from
 
 const NAV_ITEMS = [
   { href: '/roadmap', label: 'Roadmap', match: 'roadmap' },
-  { href: '/atlas', label: 'Visual Atlas', match: 'atlas' },
-  { href: '/case-studies', label: 'Case Studies', match: 'case-studies' },
+  { href: '/story', label: 'Story', match: 'story' },
+  { href: '/atlas', label: 'Concept Lab', match: 'atlas' },
+  { href: '/case-studies', label: 'Eng Lab', match: 'case-studies' },
   { href: '/practice', label: 'Practice', match: 'practice' },
   { href: '/projects', label: 'Projects', match: 'projects' },
-  { href: '/revision', label: 'Revision', match: 'revision' },
-  { href: '/glossary', label: 'Glossary', match: 'glossary' },
+  { href: '/revision', label: 'Dashboard', match: 'revision' },
 ];
 
 export function createHeader(currentRoute: RouteMatch, onOpenSearch: () => void): HTMLElement {
@@ -69,6 +69,16 @@ export function createHeader(currentRoute: RouteMatch, onOpenSearch: () => void)
           },
           item.label
         )
+      ),
+      h(
+        'a',
+        {
+          href: '/glossary',
+          className: 'nav-link',
+          'aria-current': currentRoute.name === 'glossary' ? 'page' : null,
+          onClick: () => drawer.close(),
+        },
+        'Glossary'
       ),
       h(
         'a',

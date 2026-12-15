@@ -1,5 +1,6 @@
 import { CASE_STUDIES } from '../data/case-studies';
 import { CHAPTERS } from '../data/chapters';
+import { TRACE_CREW } from '../data/characters';
 import { GLOSSARY } from '../data/glossary';
 import { PROJECTS } from '../data/projects';
 import { QUESTIONS } from '../data/questions';
@@ -22,6 +23,17 @@ export function buildSearchIndex(): SearchDocument[] {
       subtitle: `${ch.tierLabel} · ${ch.estHours}h · ${ch.layers.join(', ')}`,
       keywords: [ch.intuition, ...ch.revisionNotes, ...ch.theoryPoints.map((t) => t.term)].join(' '),
       route: `/chapters/${ch.slug}`,
+    });
+  }
+
+  for (const actor of TRACE_CREW) {
+    docs.push({
+      id: `CAST-${actor.id}`,
+      kind: 'Character',
+      title: `${actor.name} — ${actor.role}`,
+      subtitle: actor.tagline,
+      keywords: `${actor.personality} ${actor.metaphor} ${actor.introducedIn}`,
+      route: '/story',
     });
   }
 

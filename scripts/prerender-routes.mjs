@@ -6,6 +6,7 @@ const INDEX_HTML = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
 const ROUTES = [
   'roadmap',
+  'story',
   'atlas',
   'case-studies',
   'practice',

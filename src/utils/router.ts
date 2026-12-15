@@ -2,6 +2,7 @@ export type RouteMatch =
   | { name: 'home' }
   | { name: 'roadmap' }
   | { name: 'chapter'; slug: string }
+  | { name: 'story' }
   | { name: 'atlas'; focusId?: string }
   | { name: 'case-studies' }
   | { name: 'practice'; chapterId?: string }
@@ -17,6 +18,7 @@ export function parseRoute(pathname: string, search = ''): RouteMatch {
 
   if (cleanPath === '/') return { name: 'home' };
   if (cleanPath === '/roadmap') return { name: 'roadmap' };
+  if (cleanPath === '/story') return { name: 'story' };
   if (cleanPath === '/atlas') {
     const focus = params.get('viz') ?? undefined;
     return { name: 'atlas', focusId: focus };

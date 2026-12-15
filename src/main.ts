@@ -19,6 +19,7 @@ import { renderProjectsPage } from './pages/projects';
 import { renderRevisionPage } from './pages/revision';
 import { renderRoadmapPage } from './pages/roadmap';
 import { renderSourcesPage } from './pages/sources';
+import { renderStoryPage } from './pages/story';
 import { h } from './utils/dom';
 import { getCurrentRoute, initRouter, onRouteChange, type RouteMatch } from './utils/router';
 import { initTheme } from './utils/theme';
@@ -27,11 +28,12 @@ const TITLE_MAP: Record<RouteMatch['name'], string> = {
   home: 'Trace — Learn JavaScript by Seeing How It Works',
   roadmap: '18-Chapter Roadmap — Trace',
   chapter: 'Chapter Reader — Trace',
-  atlas: 'Visual Concept Atlas — Trace',
-  'case-studies': 'Real Website Case Studies — Trace',
-  practice: 'Practice & Solution Bank — Trace',
-  projects: 'Project Library (P01–P09) — Trace',
-  revision: 'Revision Center — Trace',
+  story: 'The Trace Crew & Storyboards — Trace',
+  atlas: 'Interactive Concept Lab — Trace',
+  'case-studies': 'Real-World Engineering Lab — Trace',
+  practice: 'Assessment & Practice Bank — Trace',
+  projects: 'Project-Based Ecosystem — Trace',
+  revision: 'Personalised Mastery Dashboard — Trace',
   glossary: 'Glossary — Trace',
   sources: 'Sources, Standards & Audit — Trace',
   'not-found': 'Page Not Found — Trace',
@@ -45,6 +47,8 @@ function renderPage(route: RouteMatch): HTMLElement {
       return renderRoadmapPage();
     case 'chapter':
       return renderChapterReaderPage(route.slug);
+    case 'story':
+      return renderStoryPage();
     case 'atlas':
       return renderAtlasPage(route.focusId);
     case 'case-studies':

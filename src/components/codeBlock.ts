@@ -4,6 +4,7 @@ import { renderHighlightedCode } from '../utils/highlight';
 
 const VERIFICATION_LABELS: Record<VerificationStatus, { text: string; isVerified: boolean }> = {
   verified_node_v18_20_4: { text: 'Verified Node v18', isVerified: true },
+  verified_node_v22: { text: 'Verified Node v22', isVerified: true },
   spec_reasoned_browser: { text: 'Spec-Reasoned Browser', isVerified: false },
   spec_reasoned_es2025: { text: 'Spec-Reasoned ES2025', isVerified: false },
   spec_reasoned_es2026: { text: 'Spec-Reasoned ES2026', isVerified: false },

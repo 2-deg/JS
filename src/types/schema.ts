@@ -6,6 +6,7 @@ export type Classification = 'core' | 'advanced' | 'optional' | 'capstone';
 
 export type VerificationStatus =
   | 'verified_node_v18_20_4'
+  | 'verified_node_v22'
   | 'spec_reasoned_browser'
   | 'spec_reasoned_es2025'
   | 'spec_reasoned_es2026'
@@ -14,6 +15,59 @@ export type VerificationStatus =
   | 'illustrative_pattern';
 
 export type CodeLanguage = 'js' | 'ts' | 'html' | 'css' | 'json' | 'http' | 'text';
+
+export type CastId =
+  | 'pip'
+  | 'vee'
+  | 'browsera'
+  | 'stack'
+  | 'heap'
+  | 'looper'
+  | 'courier'
+  | 'vault'
+  | 'sweeper'
+  | 'arbor';
+
+export interface CastCharacter {
+  id: CastId;
+  name: string;
+  role: string;
+  tagline: string;
+  personality: string;
+  metaphor: string;
+  analogyLimit: string;
+  accentClass: string;
+  introducedIn: string;
+}
+
+export interface ComicPanel {
+  speaker: CastId;
+  mood: 'curious' | 'aha' | 'warn' | 'calm' | 'busy' | 'celebrate';
+  speech: string;
+  caption: string;
+}
+
+export interface ChapterStoryboard {
+  chapterId: string;
+  title: string;
+  leadCast: CastId;
+  panels: ComicPanel[];
+  boundaryNote: string;
+}
+
+export interface ChapterDepthGuide {
+  chapterId: string;
+  historicalMotivation: string;
+  whatHappensInternally: string;
+  beginnerSummary: string;
+  intermediateSummary: string;
+  advancedSummary: string;
+  securityNotes: string;
+  performanceNotes: string;
+  interviewAngle: string;
+  communityVsSpecNote: string;
+  subtopics: string[];
+}
 
 export interface CodeExample {
   id: string;
@@ -149,7 +203,17 @@ export type QuestionType =
   | 'predict'
   | 'coding'
   | 'debugging'
-  | 'design';
+  | 'design'
+  | 'scenario'
+  | 'interview';
+
+export type QuestionCategory =
+  | 'conceptual'
+  | 'predict'
+  | 'coding'
+  | 'debugging'
+  | 'scenario'
+  | 'interview';
 
 export interface McqOption {
   id: string;
@@ -168,6 +232,10 @@ export interface QuestionItem {
   id: string;
   chapterId: string;
   type: QuestionType;
+  category?: QuestionCategory;
+  subtopic?: string;
+  learningObjective?: string;
+  prerequisites?: string[];
   difficulty: DifficultyTier;
   estMinutes: number;
   tags: string[];
@@ -180,12 +248,14 @@ export interface QuestionItem {
   hints?: string[];
   expectedOutput?: string;
   solutionCode?: string;
+  alternativeSolution?: string;
   solutionExplanation: string;
   complexity?: string;
   testCases?: ManualTestCase[];
   selfCheckRubric?: string[];
   commonMistakes?: string[];
   misconceptionTarget?: string;
+  references?: string[];
 }
 
 export type VisualizationId =
@@ -194,6 +264,41 @@ export type VisualizationId =
   | 'VIZ-PROTO-03'
   | 'VIZ-DOM-04'
   | 'VIZ-RENDER-05';
+
+export type LabDomain = 'fundamentals' | 'functions' | 'objects' | 'async-browser';
+
+export interface LabMemoryEntry {
+  slot: string;
+  value: string;
+  scope?: string;
+  highlight?: boolean;
+}
+
+export interface LabFrame {
+  label: string;
+  activeLine?: number;
+  explanation: string;
+  speaker?: CastId;
+  callStack?: string[];
+  memory?: LabMemoryEntry[];
+  queues?: Array<{ name: string; items: string[] }>;
+  output?: string[];
+  highlightTag?: string;
+  altNote?: string;
+}
+
+export interface LabSimulation {
+  id: string;
+  title: string;
+  domain: LabDomain;
+  chapterId: string;
+  subtitle: string;
+  code: string;
+  language: CodeLanguage;
+  compareLabel?: string;
+  compareSummary?: string;
+  frames: LabFrame[];
+}
 
 export interface CaseStudyItem {
   id: string;
@@ -211,6 +316,24 @@ export interface CaseStudyItem {
   snippet: string;
   diagramId?: DiagramId;
   relatedChapters: string[];
+}
+
+export interface EngLabDemoSpec {
+  id: string;
+  title: string;
+  inspiredBy: string;
+  category: string;
+  relatedChapters: string[];
+  whatUserSees: string;
+  behindTheInterface: string;
+  htmlCssOnlyVerdict: string;
+  alternatives: string[];
+  perfNotes: string;
+  a11yNotes: string;
+  securityNotes: string;
+  commonMistakes: string[];
+  beforeSummary: string;
+  afterSummary: string;
 }
 
 export interface LayerComparisonRow {
@@ -236,13 +359,19 @@ export interface ProjectItem {
   title: string;
   tier: DifficultyTier;
   unlockedAfter: string[];
+  dependsOnProjects?: string[];
   summary: string;
+  problemStatement?: string;
+  learningObjectives?: string[];
   coreConcepts: string[];
   dataModel: string;
   architectureModules: string[];
   incrementalTasks: string[];
   checklist: string[];
+  manualTests?: string[];
   edgeCases: string[];
+  commonMistakes?: string[];
+  extensionChallenges?: string[];
   a11ySecurityPerf: string[];
   referenceSnippet: string;
   referenceCaption: string;
@@ -297,22 +426,47 @@ export interface ReviewItemState {
   lastReviewedAt: string;
 }
 
+export interface ActivityEntry {
+  at: string; // ISO timestamp
+  kind: 'chapter' | 'mcq' | 'assessment' | 'project' | 'review' | 'study';
+  label: string;
+  detail?: string;
+}
+
+export interface AssessmentHistoryEntry {
+  id: string;
+  title: string;
+  mode: string;
+  total: number;
+  correct: number;
+  completedAt: string;
+  durationSeconds: number;
+  weakTags: string[];
+}
+
 export interface LearnerProgressState {
   version: number;
   completedChapters: string[];
   bookmarkedChapters: string[];
+  bookmarkedQuestions: string[];
   chapterConfidence: Record<string, ConfidenceLevel>;
   chapterNotes: Record<string, string>;
   mcqAttempts: Record<string, { selectedIds: string[]; correct: boolean; checkedAt: string }>;
+  incorrectQuestions: string[];
   revealedSolutions: string[];
   selfAssessedQuestions: Record<string, ConfidenceLevel>;
   projectChecks: Record<string, number[]>; // projectId -> checked indices
   reviewQueue: Record<string, ReviewItemState>;
+  studySecondsByDay: Record<string, number>; // YYYY-MM-DD -> active seconds
+  activityLog: ActivityEntry[];
+  assessmentHistory: AssessmentHistoryEntry[];
+  dailyGoalMinutes: number;
+  weeklyGoalChapters: number;
 }
 
 export interface SearchDocument {
   id: string;
-  kind: 'Chapter' | 'Question' | 'Glossary' | 'Case Study' | 'Project' | 'Visualizer' | 'Source';
+  kind: 'Chapter' | 'Question' | 'Glossary' | 'Case Study' | 'Project' | 'Visualizer' | 'Source' | 'Character';
   title: string;
   subtitle: string;
   keywords: string;

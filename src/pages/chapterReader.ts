@@ -3,10 +3,13 @@ import { createDiagramViewer } from '../components/diagramViewer';
 import { iconBookmark, iconCheck } from '../components/icons';
 import { createQuestionCard } from '../components/questionCard';
 import { createVisualizationById } from '../components/stepperWidgets';
+import { createComicStrip, renderCastAvatar } from '../components/storyCast';
+import { CHAPTER_STORYBOARDS, CAST_BY_ID } from '../data/characters';
 import { CHAPTERS, getChapterBySlug } from '../data/chapters';
+import { CURRICULUM_DEPTH } from '../data/curriculum-depth';
 import { getQuestionsByChapter } from '../data/questions';
 import { SOURCES } from '../data/sources';
-import type { ConfidenceLevel } from '../types/schema';
+import type { ConfidenceLevel, DifficultyTier } from '../types/schema';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 
@@ -30,6 +33,78 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
   const prevCh = chapterIdx > 0 ? CHAPTERS[chapterIdx - 1] : undefined;
   const nextCh = chapterIdx < CHAPTERS.length - 1 ? CHAPTERS[chapterIdx + 1] : undefined;
   const chapterQuestions = getQuestionsByChapter(ch.id);
+  const storyboard = CHAPTER_STORYBOARDS[ch.id];
+  const depth = CURRICULUM_DEPTH[ch.id];
+
+  // Focus Mode + Reading Progress (<progress> avoids inline styles under strict CSP)
+  const readProgress = h('progress', {
+    className: 'reading-progress',
+    max: 100,
+    value: 0,
+    'aria-label': 'Chapter reading progress',
+  }) as HTMLProgressElement;
+
+  const focusBtn = h('button', { type: 'button', className: 'btn btn-sm', 'aria-pressed': 'false' }, 'Focus mode');
+  let focusMode = false;
+  const pageRoot = h('div', { className: 'page-enter' });
+
+  focusBtn.addEventListener('click', () => {
+    focusMode = !focusMode;
+    focusBtn.setAttribute('aria-pressed', String(focusMode));
+    focusBtn.textContent = focusMode ? 'Exit focus' : 'Focus mode';
+    pageRoot.classList.toggle('focus-mode', focusMode);
+  });
+
+  if (typeof window !== 'undefined') {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      readProgress.value = scrollable > 0 ? Math.min(100, Math.round((window.scrollY / scrollable) * 100)) : 100;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  // Interactive Beginner / Intermediate / Advanced Depth Switcher
+  let activeTier: DifficultyTier = 'beginner';
+  const tierTabs = h('div', { className: 'tabs-bar', role: 'tablist', 'aria-label': 'Explanation depth level' });
+  const tierPanel = h('div', { className: 'sheet-flat stack-sm', role: 'tabpanel' });
+
+  const renderDepthPanel = () => {
+    if (!depth) return;
+    tierTabs.replaceChildren(
+      ...(['beginner', 'intermediate', 'advanced'] as DifficultyTier[]).map((t) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'tab-btn',
+            role: 'tab',
+            'aria-selected': String(activeTier === t),
+            onClick: () => {
+              activeTier = t;
+              renderDepthPanel();
+            },
+          },
+          t === 'beginner' ? 'Beginner' : t === 'intermediate' ? 'Intermediate' : 'Advanced Spec'
+        )
+      )
+    );
+    const body =
+      activeTier === 'beginner'
+        ? depth.beginnerSummary
+        : activeTier === 'intermediate'
+          ? depth.intermediateSummary
+          : depth.advancedSummary;
+    tierPanel.replaceChildren(
+      h('p', null, body),
+      h(
+        'div',
+        { className: 'row-wrap' },
+        ...depth.subtopics.map((st) => h('span', { className: 'badge' }, st))
+      )
+    );
+  };
+  renderDepthPanel();
 
   // Interactive progress controls
   const completeBtn = h('button', { type: 'button', className: 'btn btn-sm' });
@@ -109,9 +184,8 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
 
   const sourceObjects = ch.sources.map((sid) => SOURCES.find((s) => s.id === sid)).filter(Boolean);
 
-  return h(
-    'div',
-    { className: 'page-enter' },
+  pageRoot.append(
+    readProgress,
     h(
       'section',
       { className: 'page-hero' },
@@ -130,9 +204,21 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
             h('span', { className: 'badge' }, ch.tierLabel),
             h('span', { className: 'badge' }, `${ch.estHours}h est.`)
           ),
-          h('div', { className: 'row-wrap' }, completeBtn, bookmarkBtn)
+          h('div', { className: 'row-wrap' }, focusBtn, completeBtn, bookmarkBtn)
         ),
-        h('h1', null, ch.title),
+        storyboard
+          ? h(
+              'div',
+              { className: 'chapter-cast-banner' },
+              renderCastAvatar(storyboard.leadCast, 'aha', 56),
+              h(
+                'div',
+                { className: 'stack-xs' },
+                h('span', { className: 'eyebrow' }, `Hosted by ${CAST_BY_ID[storyboard.leadCast].name} · ${CAST_BY_ID[storyboard.leadCast].role}`),
+                h('h1', null, ch.title)
+              )
+            )
+          : h('h1', null, ch.title),
         ch.prerequisites.length > 0
           ? h(
               'div',
@@ -196,14 +282,39 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
             h('div', { className: 'disclosure-body' }, h('p', null, ch.openingProblem.predictionReveal))
           )
         ),
-        // 2. Intuition & Analogy
+        // 2. Intuition, Visual Storyboard & Analogy
         h(
           'section',
           { className: 'chapter-section', id: 'sec-analogy' },
-          h('span', { className: 'section-index' }, 'Step 02 · Mental Model & Analogy'),
+          h('span', { className: 'section-index' }, 'Step 02 · Visual Story, Depth & Analogy'),
+          storyboard ? createComicStrip(storyboard) : null,
           h('h2', null, ch.analogy.title),
           h('p', null, ch.intuition),
           h('p', null, h('strong', null, 'Why this feature exists: '), ch.whyItExists),
+          depth
+            ? h(
+                'div',
+                { className: 'stack-sm' },
+                h('h3', null, 'Choose your explanation depth'),
+                tierTabs,
+                tierPanel,
+                h(
+                  'details',
+                  { className: 'disclosure' },
+                  h('summary', null, 'Deep Dive: History, Engine Internals, Security, Performance & Interview Lens'),
+                  h(
+                    'div',
+                    { className: 'disclosure-body stack-sm' },
+                    h('p', null, h('strong', null, 'Historical motivation: '), depth.historicalMotivation),
+                    h('p', null, h('strong', null, 'Inside the engine / host: '), depth.whatHappensInternally),
+                    h('p', null, h('strong', null, 'Security implications: '), depth.securityNotes),
+                    h('p', null, h('strong', null, 'Performance implications: '), depth.performanceNotes),
+                    h('p', null, h('strong', null, 'Interview angle: '), depth.interviewAngle),
+                    h('p', { className: 'callout callout-teal' }, h('strong', null, 'Authoritative spec vs community advice: '), depth.communityVsSpecNote)
+                  )
+                )
+              )
+            : null,
           h('div', { className: 'callout' }, h('span', { className: 'callout-title' }, 'Real-life analogy'), h('p', null, ch.analogy.summary)),
           h(
             'div',
@@ -422,9 +533,10 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
             : h('a', { href: '/roadmap', className: 'prev-next-card' }, h('span', { className: 'manifesto-desc' }, '← Back'), h('strong', null, '18-Chapter Roadmap')),
           nextCh
             ? h('a', { href: `/chapters/${nextCh.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'manifesto-desc' }, 'Next →'), h('strong', null, `${nextCh.id}: ${nextCh.shortTitle}`))
-            : h('a', { href: '/projects', className: 'prev-next-card prev-next-right' }, h('span', { className: 'manifesto-desc' }, 'Finish →'), h('strong', null, 'Project Library (P01–P09)'))
+            : h('a', { href: '/projects', className: 'prev-next-card prev-next-right' }, h('span', { className: 'manifesto-desc' }, 'Finish →'), h('strong', null, 'Project Library'))
         )
       )
     )
   );
+  return pageRoot;
 }

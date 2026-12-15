@@ -37,7 +37,7 @@ export function mcq(
     hints: opts?.hint ? [opts.hint] : [`Review ${chapterId} notes on ${subtopic}.`],
     solutionExplanation: whyRight,
     commonMistakes: [whyWrong],
-    references: opts?.refs ?? ['SRC-MDN-JS', 'SRC-ECMA262'],
+    references: opts?.refs ?? ['SRC-MDN', 'SRC-ECMA262'],
   };
 }
 
@@ -108,7 +108,7 @@ export function codeQ(
     testCases: tests.map(([input, expected]) => ({ input, expected })),
     hints: [`Identify edge cases (empty input, null/undefined, boundaries) first.`],
     selfCheckRubric: ['Handles normal input', 'Handles edge cases safely', 'Avoids unnecessary mutation or unsafe sinks'],
-    references: ['SRC-MDN-JS'],
+    references: ['SRC-MDN'],
   };
 }
 
@@ -142,7 +142,7 @@ export function dbg(
     solutionExplanation,
     hints: [`Look for the subtle assumption that fails on edge cases or async timing.`],
     selfCheckRubric: ['Identified root cause accurately', 'Fixed bug cleanly without side effects'],
-    references: ['SRC-MDN-JS'],
+    references: ['SRC-MDN'],
   };
 }
 
@@ -172,7 +172,7 @@ export function scen(
     solutionExplanation,
     selfCheckRubric: rubric,
     commonMistakes: mistake ? [mistake] : undefined,
-    references: ['SRC-MDN-JS'],
+    references: ['SRC-MDN'],
   };
 }
 
@@ -202,6 +202,6 @@ export function intv(
     solutionExplanation,
     selfCheckRubric: rubric,
     commonMistakes: mistake ? [mistake] : undefined,
-    references: ['SRC-ECMA262', 'SRC-MDN-JS'],
+    references: ['SRC-ECMA262', 'SRC-MDN'],
   };
 }

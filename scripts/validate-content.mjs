@@ -126,20 +126,49 @@ for (const fname of qbFiles) {
     if (qIds.has(m[1])) errors.push(`[QBANK] Duplicate question ID: ${m[1]}`);
     qIds.add(m[1]);
   }
+  for (const m of text.matchAll(/'QB-\d{2}-[MPCDIS]\d{2}',\s*'(CH\d{2})'/g)) {
+    if (!chapterIds.has(m[1])) errors.push(`[QBANK] Unknown chapterId: ${m[1]} in ${fname}`);
+  }
 }
 if (qCount < 540) {
   errors.push(`[QBANK] Expected at least 540 unique questions, found ${qCount}`);
 }
 
-// Verify all chapter source citations exist in sources.ts
+// Verify ALL SRC-* references across src/data/** exist in sources.ts
 const sourcesText = fs.readFileSync(path.join(SRC_DIR, 'data', 'sources.ts'), 'utf8');
 const sourceIds = new Set([...sourcesText.matchAll(/id:\s*'(SRC-[A-Z0-9-]+)'/g)].map((m) => m[1]));
-for (const fname of chapterFiles) {
-  const text = fs.readFileSync(path.join(SRC_DIR, 'data', fname), 'utf8');
-  for (const m of text.matchAll(/sources:\s*\[([^\]]*)\]/g)) {
-    for (const sm of m[1].matchAll(/'(SRC-[A-Z0-9-]+)'/g)) {
-      if (!sourceIds.has(sm[1])) errors.push(`[SOURCES] Unknown source ID ${sm[1]} in ${fname}`);
+for (const file of sourceFiles.filter((f) => f.startsWith(path.join(SRC_DIR, 'data')))) {
+  if (file.endsWith('sources.ts')) continue;
+  const text = fs.readFileSync(file, 'utf8');
+  for (const m of text.matchAll(/['"](SRC-[A-Z0-9-]+)['"]/g)) {
+    if (!sourceIds.has(m[1])) {
+      errors.push(`[SOURCES] Unknown source ID ${m[1]} in ${path.relative(ROOT, file)}`);
     }
+  }
+}
+
+// Verify ALL static internal href="/..." routes exist in router.ts
+const validRoutes = new Set(['/', '/roadmap', '/story', '/atlas', '/case-studies', '/practice', '/projects', '/revision', '/glossary', '/sources']);
+for (const file of sourceFiles) {
+  const text = fs.readFileSync(file, 'utf8');
+  for (const m of text.matchAll(/href:\s*'(\/[^'?#]*)/g)) {
+    const route = m[1];
+    if (!validRoutes.has(route) && !/^\/chapters\/ch(0[1-9]|1[0-8])$/.test(route)) {
+      errors.push(`[LINKS] Broken static internal href "${route}" in ${path.relative(ROOT, file)}`);
+    }
+  }
+}
+
+// Verify ALL diagrams include non-empty mermaidSource and textFallback
+const dvText = fs.readFileSync(path.join(SRC_DIR, 'components', 'diagramViewer.ts'), 'utf8');
+const mermaidMatches = [...dvText.matchAll(/mermaidSource:\s*(['"`])([\s\S]*?)\1/g)];
+const fallbackMatches = [...dvText.matchAll(/textFallback:\s*(['"`])([\s\S]*?)\1/g)];
+if (mermaidMatches.length < 19 || fallbackMatches.length < 19) {
+  errors.push(`[DIAGRAMS] Expected >=19 mermaidSource and textFallback entries, got ${mermaidMatches.length}/${fallbackMatches.length}`);
+}
+for (const m of [...mermaidMatches, ...fallbackMatches]) {
+  if (!m[2] || m[2].trim().length < 10) {
+    errors.push('[DIAGRAMS] Empty or too-short diagram fallback/source detected');
   }
 }
 
@@ -150,6 +179,7 @@ if (errors.length > 0) {
 }
 
 console.log(`✓ Security guard passed (${sourceFiles.length} src files scanned, strict CSP verified)`);
-console.log(`✓ Chapter DAG valid (${chapters.length} chapters, 0 cycles, all source citations resolved)`);
+console.log(`✓ Chapter DAG valid (${chapters.length} chapters, 0 cycles, all SRC-* refs across src/data verified)`);
+console.log(`✓ Links & Diagrams valid (0 broken static hrefs, ${mermaidMatches.length} diagrams with text fallbacks)`);
 console.log(`✓ Question bank valid (${qCount} unique questions verified)`);
 console.log(`✓ Sources bibliography indexed (${sourceIds.size} deduplicated sources)`);

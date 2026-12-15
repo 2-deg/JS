@@ -633,7 +633,7 @@ export interface LearnerProgressState {
 
 export interface SearchDocument {
   id: string;
-  kind: 'Chapter' | 'Question' | 'Glossary' | 'Case Study' | 'Project' | 'Visualizer' | 'Source' | 'Character';
+  kind: 'Chapter' | 'Lesson' | 'Studio' | 'Question' | 'Glossary' | 'Case Study' | 'Project' | 'Visualizer' | 'Source' | 'Character';
   title: string;
   subtitle: string;
   keywords: string;

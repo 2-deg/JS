@@ -7,12 +7,28 @@ import { LAB_SIMULATIONS } from '../data/lab-sims';
 import { PROJECTS } from '../data/projects';
 import { QUESTIONS } from '../data/questions';
 import { SOURCES } from '../data/sources';
+import { STUDIO_SUMMARIES } from '../data/studios';
+import { loadLessonsForChapter, registerTextbookChapters } from '../data/textbook';
 import { VISUALIZATIONS_META } from '../data/visualizations';
 import type { SearchDocument } from '../types/schema';
 import { h } from '../utils/dom';
+import { closeAllDialogs } from '../utils/learningNav';
 import { navigate } from '../utils/router';
 import { searchDocuments } from '../utils/search';
 import { iconClose, iconSearch } from './icons';
+
+const GROUP_ORDER: SearchDocument['kind'][] = [
+  'Chapter',
+  'Lesson',
+  'Studio',
+  'Visualizer',
+  'Glossary',
+  'Project',
+  'Question',
+  'Case Study',
+  'Character',
+  'Source',
+];
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -25,6 +41,17 @@ export function buildSearchIndex(): SearchDocument[] {
       subtitle: `${ch.tierLabel} · ${ch.estHours}h · ${ch.layers.join(', ')}`,
       keywords: [ch.intuition, ...ch.revisionNotes, ...ch.theoryPoints.map((t) => t.term)].join(' '),
       route: `/chapters/${ch.slug}`,
+    });
+  }
+
+  for (const st of STUDIO_SUMMARIES) {
+    docs.push({
+      id: st.id,
+      kind: 'Studio',
+      title: `${st.id}: ${st.title}`,
+      subtitle: `${st.category} · ${st.inspiredBy} · ${st.stageCount} stages`,
+      keywords: `${st.relatedChapters.join(' ')} ${st.category} ${st.inspiredBy} studio architecture`,
+      route: `/studios/${st.slug}`,
     });
   }
 
@@ -45,7 +72,7 @@ export function buildSearchIndex(): SearchDocument[] {
       kind: 'Visualizer',
       title: viz.title,
       subtitle: `${viz.id} · ${viz.chapterId} · ${viz.subtitle}`,
-      keywords: viz.subtitle + ' stepper interactive diagram ' + viz.chapterId,
+      keywords: `${viz.subtitle} stepper interactive diagram ${viz.chapterId}`,
       route: `/atlas?viz=${viz.id}`,
     });
   }
@@ -90,7 +117,7 @@ export function buildSearchIndex(): SearchDocument[] {
       title: `${p.id}: ${p.title}`,
       subtitle: p.summary,
       keywords: p.coreConcepts.join(' '),
-      route: '/projects',
+      route: `/projects#${p.id}`,
     });
   }
 
@@ -132,10 +159,31 @@ export function buildSearchIndex(): SearchDocument[] {
 
 export function createSearchModal(): { element: HTMLDialogElement; open: () => void } {
   const index = buildSearchIndex();
+  let lessonsLoaded = false;
+
+  const ensureLessonsIndexed = async () => {
+    if (lessonsLoaded) return;
+    lessonsLoaded = true;
+    const packs = await Promise.all(registerTextbookChapters().map((ch) => loadLessonsForChapter(ch)));
+    for (const ls of packs) {
+      for (const l of ls) {
+        index.push({
+          id: l.id,
+          kind: 'Lesson',
+          title: `${l.id}: ${l.title}`,
+          subtitle: `${l.chapterId} · ${l.tier} · ~${l.readingMinutes} min`,
+          keywords: `${l.chapterId} ${l.title} ${l.whatItIs} ${l.standardsTags.join(' ')}`,
+          route: `/lessons/${l.id.toLowerCase()}`,
+        });
+      }
+    }
+    if (dialog.open) renderResults();
+  };
+
   const input = h('input', {
     type: 'search',
     className: 'search-modal-input',
-    placeholder: 'Search chapters, closures, Event Loop, AbortController, CORS, projects…',
+    placeholder: 'Search chapters, 94 lessons, 18 studios, concepts, glossary, projects…',
     'aria-label': 'Search entire JavaScript curriculum',
     autocomplete: 'off',
   }) as HTMLInputElement;
@@ -144,38 +192,53 @@ export function createSearchModal(): { element: HTMLDialogElement; open: () => v
   let currentHits: SearchDocument[] = [];
 
   const renderResults = () => {
-    currentHits = searchDocuments(index, input.value, 18);
+    currentHits = searchDocuments(index, input.value, 28);
     if (currentHits.length === 0) {
       resultsHost.replaceChildren(
-        h('div', { className: 'empty-state' }, h('strong', null, 'No matches found'), h('p', null, 'Try "closure", "microtask", "Map", "CORS", "XSS", or "P04".'))
+        h(
+          'div',
+          { className: 'empty-state' },
+          h('strong', null, 'No matches found'),
+          h('p', null, 'Try "closure", "microtask", "YouTube", "CSP", "Map", "IndexedDB", or "P04".')
+        )
       );
       return;
     }
 
-    resultsHost.replaceChildren(
-      ...currentHits.map((doc) =>
-        h(
-          'a',
-          {
-            href: doc.route,
-            className: 'search-result-item',
-            role: 'option',
-            onClick: (ev: Event) => {
-              ev.preventDefault();
-              dialog.close();
-              navigate(doc.route);
-            },
-          },
+    const grouped = new Map<SearchDocument['kind'], SearchDocument[]>();
+    for (const doc of currentHits) {
+      const list = grouped.get(doc.kind) ?? [];
+      list.push(doc);
+      grouped.set(doc.kind, list);
+    }
+
+    const nodes: HTMLElement[] = [];
+    for (const kind of GROUP_ORDER) {
+      const list = grouped.get(kind);
+      if (!list || list.length === 0) continue;
+      const plural = kind === 'Glossary' ? 'Glossary' : kind === 'Studio' ? 'Engineering Studios' : kind === 'Case Study' ? 'Case Studies' : `${kind}s`;
+      nodes.push(h('div', { className: 'search-group-label', role: 'presentation' }, `${plural} (${list.length})`));
+      for (const doc of list) {
+        nodes.push(
           h(
-            'div',
-            { className: 'stack-sm' },
-            h('strong', null, doc.title),
-            h('span', { className: 'manifesto-desc' }, doc.subtitle)
-          ),
-          h('span', { className: 'badge' }, doc.kind)
-        )
-      )
-    );
+            'a',
+            {
+              href: doc.route,
+              className: 'search-result-item',
+              role: 'option',
+              onClick: (ev: Event) => {
+                ev.preventDefault();
+                dialog.close();
+                navigate(doc.route);
+              },
+            },
+            h('div', { className: 'stack-xs' }, h('strong', null, doc.title), h('span', { className: 'manifesto-desc' }, doc.subtitle)),
+            h('span', { className: 'badge' }, doc.kind)
+          )
+        );
+      }
+    }
+    resultsHost.replaceChildren(...nodes);
   };
 
   input.addEventListener('input', renderResults);
@@ -215,10 +278,12 @@ export function createSearchModal(): { element: HTMLDialogElement; open: () => v
   });
 
   const open = () => {
+    closeAllDialogs(dialog);
     renderResults();
     if (!dialog.open) dialog.showModal();
     input.focus();
     input.select();
+    void ensureLessonsIndexed();
   };
 
   return { element: dialog, open };

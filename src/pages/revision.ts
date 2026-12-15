@@ -2,6 +2,7 @@ import { CHAPTERS, getChapterById } from '../data/chapters';
 import { QUESTIONS } from '../data/questions';
 import type { ConfidenceLevel } from '../types/schema';
 import { h } from '../utils/dom';
+import { getContinueLearningTarget } from '../utils/learningNav';
 import { INTERVAL_DAYS, progressStore, todayIsoDate } from '../utils/storage';
 
 interface ChapterMasteryRow {
@@ -416,13 +417,22 @@ export function renderRevisionPage(): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, 'Local-First Personalised Learning'),
+        h('span', { className: 'eyebrow' }, 'My Learning · Local-First Progress'),
         h('h1', null, 'Mastery, Goals & Revision'),
         h(
           'p',
           { className: 'lead' },
           'Transparent mastery math, honest activity streaks, editable study goals, weak-topic detection, spaced-repetition scheduling, notes, and JSON backups — 100% private in your browser.'
-        )
+        ),
+        (() => {
+          const next = getContinueLearningTarget();
+          return h(
+            'div',
+            { className: 'row-wrap' },
+            h('a', { href: next.href, className: 'btn btn-primary' }, `${next.label} →`),
+            h('span', { className: 'manifesto-desc' }, next.sublabel)
+          );
+        })()
       )
     ),
     h('section', { className: 'section-tight' }, containerHost)

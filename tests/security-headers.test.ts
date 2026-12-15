@@ -56,4 +56,15 @@ describe('Deployment Security Header Config Consistency (REQ-SEC-01)', () => {
     expect(viteCfg).toContain('nosniff');
     expect(viteCfg).toContain('Permissions-Policy');
   });
+
+  it('Nginx repeats security headers inside every location block and Apache excludes sw.js from immutable caching', () => {
+    const nginx = fs.readFileSync(path.join(ROOT, 'deploy/nginx-security-headers.conf.example'), 'utf8');
+    expect(nginx.match(/add_header Content-Security-Policy "/g)?.length).toBe(3);
+    expect(nginx.match(/add_header Strict-Transport-Security "/g)?.length).toBe(3);
+    expect(nginx.match(/add_header X-Content-Type-Options "/g)?.length).toBe(3);
+
+    const htaccess = fs.readFileSync(path.join(ROOT, 'public/.htaccess'), 'utf8');
+    expect(htaccess).toContain('(?!sw\\.js$)');
+    expect(htaccess).toContain('<Files "sw.js">');
+  });
 });

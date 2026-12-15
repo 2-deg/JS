@@ -29,8 +29,8 @@
 
 - [x] RC Task 1 — Final repository consistency (stale SW hash & file count synced)
 - [x] RC Task 2 — Performance optimization: split lazy `questions` chunk (`516.31 kB` → 3 chapter packs)
-- [ ] RC Task 3 — Real-browser verification check (Chromium availability & blocker documentation)
-- [ ] RC Task 4 — Final security configuration verification across 5 host profiles
+- [x] RC Task 3 — Real-browser verification check (no browser binary in sandbox; Playwright suite preserved, `REQ-TST-02` remains `BLOCKED`)
+- [x] RC Task 4 — Final security configuration verification across 5 host profiles (fixed Nginx `add_header` inheritance, Apache `sw.js` exclusion & HTTPS redirect, removed deprecated `interest-cohort=()`)
 - [ ] RC Task 5 — Deployment readiness guide (`docs/DEPLOYMENT.md`)
 - [ ] RC Task 6 — Final verification suite & audit doc sync
 - [ ] RC Task 7 — Final release handover

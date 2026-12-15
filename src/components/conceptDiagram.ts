@@ -1,6 +1,8 @@
 import type { ConceptDiagramSpec } from '../types/schema';
 import { h, svgEl } from '../utils/dom';
+import { closeAllDialogs } from '../utils/learningNav';
 import { createCodeBlock } from './codeBlock';
+import { iconClose, iconZoom } from './icons';
 
 const TONE_FILL: Record<string, string> = {
   core: 'var(--accent-soft)',
@@ -144,12 +146,38 @@ function buildSequenceSvg(spec: ConceptDiagramSpec): SVGSVGElement {
 }
 
 export function renderConceptDiagram(spec: ConceptDiagramSpec): HTMLElement {
-  const svg =
+  const buildSvg = () =>
     spec.layout === 'layers'
       ? buildLayersSvg(spec)
       : spec.layout === 'sequence'
         ? buildSequenceSvg(spec)
         : buildFlowSvg(spec);
+
+  const openFullscreen = () => {
+    closeAllDialogs();
+    const dlg = h(
+      'dialog',
+      { className: 'zoom-dialog', 'aria-label': `${spec.title} fullscreen view` },
+      h(
+        'div',
+        { className: 'zoom-dialog-inner' },
+        h(
+          'div',
+          { className: 'row-between' },
+          h('div', { className: 'stack-xs' }, h('h3', null, spec.title), h('span', { className: 'mono-meta' }, spec.objective)),
+          h('button', { type: 'button', className: 'icon-btn', 'aria-label': 'Close fullscreen diagram', onClick: () => dlg.close() }, iconClose(18))
+        ),
+        h('div', { className: 'diagram-canvas' }, buildSvg()),
+        h('p', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), spec.textFallback)
+      )
+    ) as HTMLDialogElement;
+    dlg.addEventListener('click', (ev) => {
+      if (ev.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  };
 
   return h(
     'figure',
@@ -158,9 +186,19 @@ export function renderConceptDiagram(spec: ConceptDiagramSpec): HTMLElement {
       'div',
       { className: 'row-between' },
       h('div', { className: 'stack-xs' }, h('strong', null, spec.title), h('span', { className: 'mono-meta' }, spec.objective)),
-      h('span', { className: 'badge' }, `${spec.chapterId} · ${spec.layout}`)
+      h(
+        'div',
+        { className: 'row-wrap' },
+        h('span', { className: 'badge' }, `${spec.chapterId} · ${spec.layout}`),
+        h(
+          'button',
+          { type: 'button', className: 'btn btn-sm btn-ghost', 'aria-label': `Expand ${spec.title} fullscreen`, onClick: openFullscreen },
+          iconZoom(14),
+          'Expand'
+        )
+      )
     ),
-    h('div', { className: 'diagram-canvas' }, svg),
+    h('div', { className: 'diagram-canvas' }, buildSvg()),
     h('figcaption', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), spec.textFallback),
     h(
       'details',

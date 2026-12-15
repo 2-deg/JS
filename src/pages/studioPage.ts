@@ -5,6 +5,7 @@ import { EXTRA_DIAGRAMS_BY_ID } from '../data/diagrams-extra';
 import { STUDIO_SUMMARIES } from '../data/studios';
 import type { EngineeringStudio, StudioHotspot } from '../types/schema';
 import { h } from '../utils/dom';
+import { renderBreadcrumbs } from '../utils/learningNav';
 
 function renderHotspotExplorer(hotspots: StudioHotspot[]): HTMLElement {
   let active = hotspots[0]!;
@@ -121,6 +122,89 @@ export function renderStudiosIndexPage(): HTMLElement {
   );
 }
 
+function renderStageStepper(stages: EngineeringStudio['stages']): HTMLElement {
+  let idx = 0;
+  const pillsHost = h('div', { className: 'filter-bar', role: 'tablist', 'aria-label': 'Engineering journey stages' });
+  const stageHost = h('div', { className: 'studio-stage-card', role: 'tabpanel', 'aria-live': 'polite' });
+  const counterEl = h('span', { className: 'mono-meta' });
+  const prevBtn = h('button', { type: 'button', className: 'btn btn-sm' }, '← Previous stage') as HTMLButtonElement;
+  const nextBtn = h('button', { type: 'button', className: 'btn btn-sm btn-primary' }, 'Next stage →') as HTMLButtonElement;
+
+  const paint = () => {
+    const st = stages[idx]!;
+    counterEl.textContent = `Stage ${idx + 1} of ${stages.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === stages.length - 1;
+
+    pillsHost.replaceChildren(
+      ...stages.map((s, i) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pill',
+            role: 'tab',
+            'aria-selected': String(i === idx),
+            onClick: () => {
+              idx = i;
+              paint();
+            },
+          },
+          `${s.order}. ${s.title}`
+        )
+      )
+    );
+
+    stageHost.replaceChildren(
+      h('div', { className: 'row-between' }, h('h3', null, `${st.order}. ${st.title}`), h('span', { className: 'badge badge-core' }, st.actor)),
+      h('p', { className: 'lesson-prose' }, st.summary),
+      h('p', { className: 'mono-meta' }, h('strong', null, 'JavaScript & Web mechanics: '), st.jsConcepts),
+      ...(st.relatedLessons && st.relatedLessons.length > 0
+        ? [h('div', { className: 'row-wrap' }, ...st.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge' }, lid)))]
+        : [])
+    );
+  };
+
+  prevBtn.addEventListener('click', () => {
+    if (idx > 0) {
+      idx--;
+      paint();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (idx < stages.length - 1) {
+      idx++;
+      paint();
+    }
+  });
+
+  paint();
+  return h(
+    'div',
+    { className: 'stack-md' },
+    pillsHost,
+    stageHost,
+    h('div', { className: 'studio-stage-bar' }, prevBtn, counterEl, nextBtn),
+    h(
+      'details',
+      { className: 'lesson-details' },
+      h('summary', null, `View all ${stages.length} stages as a continuous list`),
+      h(
+        'ol',
+        { className: 'studio-timeline' },
+        ...stages.map((st) =>
+          h(
+            'li',
+            { className: 'studio-stage-card' },
+            h('div', { className: 'row-between' }, h('strong', null, `${st.order}. ${st.title}`), h('span', { className: 'badge badge-core' }, st.actor)),
+            h('p', { className: 'lesson-prose' }, st.summary)
+          )
+        )
+      )
+    )
+  );
+}
+
 export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: string): HTMLElement {
   if (!studio) {
     return h(
@@ -136,6 +220,10 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
     );
   }
 
+  const sIdx = STUDIO_SUMMARIES.findIndex((s) => s.slug === studio.slug);
+  const prevStudio = sIdx > 0 ? STUDIO_SUMMARIES[sIdx - 1] : undefined;
+  const nextStudio = sIdx >= 0 && sIdx < STUDIO_SUMMARIES.length - 1 ? STUDIO_SUMMARIES[sIdx + 1] : undefined;
+
   return h(
     'div',
     { className: 'page-enter' },
@@ -145,64 +233,49 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
       h(
         'div',
         { className: 'page-hero-inner' },
+        renderBreadcrumbs([
+          { label: 'Home', href: '/' },
+          { label: 'Studios', href: '/studios' },
+          { label: `${studio.id}: ${studio.title}` },
+        ]),
         h(
           'div',
           { className: 'row-wrap' },
-          h('a', { href: '/studios', className: 'nav-link' }, '← All Studios'),
           h('span', { className: 'badge badge-browser' }, studio.id),
           h('span', { className: 'badge' }, studio.category),
-          h('span', { className: 'badge' }, `~${studio.readingMinutes} min read`)
+          h('span', { className: 'badge' }, `~${studio.readingMinutes} min read`),
+          ...studio.relatedChapters.map((ch) => h('a', { href: `/chapters/${ch.toLowerCase()}`, className: 'badge' }, ch))
         ),
         h('h1', null, studio.title),
         h('p', { className: 'lead' }, studio.overview),
-        h('div', { className: 'callout callout-amber' }, h('span', { className: 'callout-title' }, 'Epistemic label'), h('p', null, studio.epistemicLabel))
+        h('details', { className: 'lesson-details' }, h('summary', null, 'Epistemic transparency note'), h('p', null, studio.epistemicLabel))
       )
     ),
     h(
       'div',
       { className: 'container section stack-lg' },
-      studio.diagramId ? h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Architecture Diagram'), createDiagramViewer(studio.diagramId)) : null,
-      ...(studio.extraDiagramIds ?? [])
-        .map((id) => EXTRA_DIAGRAMS_BY_ID[id])
-        .filter((d): d is NonNullable<typeof d> => Boolean(d))
-        .map((d) => h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Studio Architecture & Sequence Diagram'), renderConceptDiagram(d))),
       studio.hotspots && studio.hotspots.length > 0
         ? h(
             'section',
             { className: 'chapter-section' },
             h('span', { className: 'section-index' }, 'Interactive Website Feature Explorer'),
             h('h2', null, 'Inspect how each visible UI region works'),
-            h('p', { className: 'lesson-prose muted' }, 'Select any region below to reveal the JavaScript APIs, events, network calls, failure recovery, and security boundary behind it (hypothetical reconstruction).'),
+            h('p', { className: 'lesson-prose muted' }, 'Select any region below to reveal its JavaScript APIs, events, network calls, failure recovery, and security boundary.'),
             renderHotspotExplorer(studio.hotspots)
           )
         : null,
       h(
         'section',
         { className: 'chapter-section' },
-        h('span', { className: 'section-index' }, 'End-to-End Request-to-Pixel Journey'),
-        h('h2', null, `${studio.stages.length} connected engineering stages`),
-        h(
-          'ol',
-          { className: 'studio-timeline' },
-          ...studio.stages.map((st) =>
-            h(
-              'li',
-              { className: 'studio-stage-card' },
-              h(
-                'div',
-                { className: 'row-between' },
-                h('h3', null, `${st.order}. ${st.title}`),
-                h('span', { className: 'badge badge-core' }, st.actor)
-              ),
-              h('p', { className: 'lesson-prose' }, st.summary),
-              h('p', { className: 'mono-meta' }, h('strong', null, 'JavaScript & Web mechanics: '), st.jsConcepts),
-              st.relatedLessons && st.relatedLessons.length > 0
-                ? h('div', { className: 'row-wrap' }, ...st.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge' }, lid)))
-                : null
-            )
-          )
-        )
+        h('span', { className: 'section-index' }, 'Sequential Engineering Journey'),
+        h('h2', null, `Step through ${studio.stages.length} connected stages`),
+        renderStageStepper(studio.stages)
       ),
+      studio.diagramId ? h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Architecture Diagram'), createDiagramViewer(studio.diagramId)) : null,
+      ...(studio.extraDiagramIds ?? [])
+        .map((id) => EXTRA_DIAGRAMS_BY_ID[id])
+        .filter((d): d is NonNullable<typeof d> => Boolean(d))
+        .map((d) => h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Architecture & Sequence Diagram'), renderConceptDiagram(d))),
       h(
         'section',
         { className: 'chapter-section' },
@@ -210,9 +283,9 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
         ...studio.examples.map((ex) => createCodeBlock(ex))
       ),
       h(
-        'section',
-        { className: 'chapter-section' },
-        h('span', { className: 'section-index' }, 'Failure Modes & Recovery'),
+        'details',
+        { className: 'lesson-details' },
+        h('summary', null, 'Failure Modes & Engineering Recovery'),
         h(
           'div',
           { className: 'table-wrap' },
@@ -225,17 +298,36 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
         )
       ),
       h(
-        'section',
-        { className: 'chapter-section grid-3' },
-        h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Accessibility'), h('ul', null, ...studio.accessibilityNotes.map((x) => h('li', null, x)))),
-        h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Performance'), h('ul', null, ...studio.performanceNotes.map((x) => h('li', null, x)))),
-        h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Security'), h('ul', null, ...studio.securityNotes.map((x) => h('li', null, x))))
+        'details',
+        { className: 'lesson-details' },
+        h('summary', null, 'Accessibility, Performance, Security & Transfer Exercises'),
+        h(
+          'div',
+          { className: 'stack-md' },
+          h(
+            'div',
+            { className: 'grid-3' },
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Accessibility'), h('ul', null, ...studio.accessibilityNotes.map((x) => h('li', null, x)))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Performance'), h('ul', null, ...studio.performanceNotes.map((x) => h('li', null, x)))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Security'), h('ul', null, ...studio.securityNotes.map((x) => h('li', null, x))))
+          ),
+          h(
+            'div',
+            { className: 'grid-2' },
+            h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Alternatives & baselines'), h('ul', null, ...studio.alternatives.map((x) => h('li', null, x)))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Transfer exercises'), h('ul', null, ...studio.exercises.map((x) => h('li', null, x))))
+          )
+        )
       ),
       h(
-        'section',
-        { className: 'chapter-section grid-2' },
-        h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Alternatives & baselines'), h('ul', null, ...studio.alternatives.map((x) => h('li', null, x)))),
-        h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Transfer exercises'), h('ul', null, ...studio.exercises.map((x) => h('li', null, x))))
+        'nav',
+        { className: 'prev-next-grid', 'aria-label': 'Adjacent engineering studios' },
+        prevStudio
+          ? h('a', { href: `/studios/${prevStudio.slug}`, className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, `← Previous (${prevStudio.id})`), h('strong', null, prevStudio.title))
+          : h('a', { href: '/studios', className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, '← Studios Index'), h('strong', null, 'All 18 Engineering Studios')),
+        nextStudio
+          ? h('a', { href: `/studios/${nextStudio.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, `Next (${nextStudio.id}) →`), h('strong', null, nextStudio.title))
+          : h('a', { href: '/practice', className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, 'Continue →'), h('strong', null, 'Practice Bank & Projects'))
       )
     )
   );

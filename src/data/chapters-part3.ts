@@ -470,7 +470,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
       { term: 'Cross-Realm Identity [ES2026]', explanation: 'Use Array.isArray(x) and ES2026 Error.isError(x) instead of instanceof whenever objects may cross iframes or vm.Context boundaries.' },
       { term: 'SharedArrayBuffer & Atomics', explanation: 'Enables true zero-copy shared memory across Workers; requires Cross-Origin Isolation headers (COOP + COEP) due to Spectre mitigations. Use Atomics.add / wait to prevent data races.' },
       { term: 'Stage 4 Emerging (Slated ES2027)', explanation: 'Temporal (immutable timezone/calendar replacement for legacy Date) and Explicit Resource Management (using / await using / Symbol.dispose deterministic cleanup).' },
-      { term: 'Isolated Stage 3 Proposals', explanation: 'Decorators, import defer, and Immutable ArrayBuffers remain isolated from core baseline — verify engine/transpiler status before adopting.' },
+      { term: 'Isolated Stage 3 / 2.7 Proposals', explanation: 'import defer remains Stage 3, while Decorators, Immutable ArrayBuffers, and ShadowRealm sit at Stage 2.7 — verify live TC39/engine status before adopting.' },
       { term: 'WeakRef & FinalizationRegistry', explanation: 'GC timing is non-deterministic across engines; never rely on finalizers for mandatory resource cleanup (prefer explicit close/using!).' },
     ],
     comparisonTable: {
@@ -481,7 +481,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
         ['Math.sumPrecise() & Uint8Array Base64', 'Yes (ES2026)', 'Avoids float cancellation and atob/btoa traps'],
         ['V8 Hidden Classes & Maglev JIT', 'No (V8-specific)', 'Useful intuition; SpiderMonkey & JSC differ'],
         ['Temporal & Explicit Resource Management', 'Stage 4 (Slated ES2027)', 'Shipping in modern engines; check compatibility'],
-        ['Decorators / import defer', 'No (Stage 3 Proposal)', 'Isolated from core curriculum'],
+        ['import defer / Decorators', 'No (Stage 3 / Stage 2.7)', 'Isolated from core curriculum'],
       ],
     },
     diagramId: 'v8-pipeline',

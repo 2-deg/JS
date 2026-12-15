@@ -227,7 +227,8 @@ export const STANDARDS_AUDIT: StandardsAuditRow[] = [
   { feature: 'JSON.parse source text access & Iterator.concat', status: 'Standardized', edition: 'ES2026 (17th Ed.)', chapterId: 'CH17', notes: 'Preserves raw numeric precision (e.g. BigInt) during JSON reviver parsing.' },
   { feature: 'Temporal API (PlainDate, ZonedDateTime, Instant)', status: 'Stage 4 (Emerging)', edition: 'Slated ES2027', chapterId: 'CH17', notes: 'Immutable, calendar- and timezone-aware replacement for legacy Date.' },
   { feature: 'Explicit Resource Management (using, await using, Symbol.dispose)', status: 'Stage 4 (Emerging)', edition: 'Slated ES2027', chapterId: 'CH17', notes: 'Deterministic cleanup for handles, locks, and streams.' },
-  { feature: 'Decorators / import defer / Immutable ArrayBuffers', status: 'Stage 3 (Proposal)', edition: 'Isolated Proposal', chapterId: 'CH17', notes: 'Explicitly isolated from core baseline; never assume universal engine support.' },
+  { feature: 'import defer', status: 'Stage 3 (Proposal)', edition: 'Isolated Proposal', chapterId: 'CH17', notes: 'Candidate stage — verify engine support before adopting.' },
+  { feature: 'Decorators / Immutable ArrayBuffers / ShadowRealm', status: 'Stage 2.7 (Proposal)', edition: 'Isolated Proposal', chapterId: 'CH17', notes: 'Reclassified / approved design — explicitly isolated from core baseline.' },
 ];
 
 export const BOOK_AUDIT: BookAuditRow[] = [

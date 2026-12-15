@@ -18,6 +18,8 @@ const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH04: async () => (await import('./ch04')).CH04_LESSONS,
   CH05: async () => (await import('./ch05')).CH05_LESSONS,
   CH06: async () => (await import('./ch06')).CH06_LESSONS,
+  CH07: async () => (await import('./ch07')).CH07_LESSONS,
+  CH17: async () => (await import('./ch17')).CH17_LESSONS,
 };
 
 export function registerTextbookChapters(): string[] {

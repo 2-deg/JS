@@ -71,7 +71,7 @@ describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
       const el = createVisualizationById(viz.id);
       expect(el.textContent).toContain(viz.id);
     }
-    expect(LAB_SIMULATIONS).toHaveLength(37);
+    expect(LAB_SIMULATIONS).toHaveLength(57);
     expect(new Set(LAB_SIMULATIONS.map((s) => s.chapterId)).size).toBe(18);
     for (const sim of LAB_SIMULATIONS) {
       const el = createLabPlayer(sim);

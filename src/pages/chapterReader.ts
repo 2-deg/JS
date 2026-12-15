@@ -12,6 +12,7 @@ import { loadQuestionsForChapter } from '../data/questionsLoader';
 import { SOURCES } from '../data/sources';
 import type { ConceptLesson, ConfidenceLevel, DifficultyTier, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
+import { renderBreadcrumbs } from '../utils/learningNav';
 import { progressStore } from '../utils/storage';
 
 export function renderChapterReaderPage(
@@ -200,16 +201,20 @@ export function renderChapterReaderPage(
         h(
           'div',
           { className: 'row-between' },
-          h(
-            'div',
-            { className: 'row-wrap' },
-            h('a', { href: '/roadmap', className: 'nav-link' }, '← Roadmap'),
-            h('span', { className: 'badge badge-core' }, ch.id),
-            ...ch.layers.map((l) => h('span', { className: 'badge' }, l)),
-            h('span', { className: 'badge' }, ch.tierLabel),
-            h('span', { className: 'badge' }, `${ch.estHours}h est.`)
-          ),
+          renderBreadcrumbs([
+            { label: 'Home', href: '/' },
+            { label: 'Learn', href: '/roadmap' },
+            { label: `${ch.id}: ${ch.shortTitle}` },
+          ]),
           h('div', { className: 'row-wrap' }, focusBtn, completeBtn, bookmarkBtn)
+        ),
+        h(
+          'div',
+          { className: 'row-wrap' },
+          h('span', { className: 'badge badge-core' }, ch.id),
+          ...ch.layers.map((l) => h('span', { className: 'badge' }, l)),
+          h('span', { className: 'badge' }, ch.tierLabel),
+          h('span', { className: 'badge' }, `${ch.estHours}h est.`)
         ),
         storyboard
           ? h(
@@ -245,15 +250,22 @@ export function renderChapterReaderPage(
     h(
       'div',
       { className: 'reading-shell' },
-      // Sticky chapter outline
+      // Collapsible chapter contents panel (compact on mobile, cleanly toggleable on desktop)
       h(
         'aside',
         { className: 'reading-aside' },
         h(
-          'nav',
-          { className: 'outline-nav', 'aria-label': 'Chapter sections' },
-          h('span', { className: 'outline-title' }, 'On this page'),
-          ...outlineItems.map((it) => h('a', { href: it.href, className: 'outline-link' }, it.label))
+          'details',
+          {
+            className: 'outline-panel',
+            open: typeof window !== 'undefined' && window.innerWidth > 1080 ? true : undefined,
+          },
+          h('summary', null, 'Chapter contents'),
+          h(
+            'nav',
+            { className: 'outline-nav', 'aria-label': 'Chapter sections' },
+            ...outlineItems.map((it) => h('a', { href: it.href, className: 'outline-link' }, it.label))
+          )
         ),
         h(
           'div',

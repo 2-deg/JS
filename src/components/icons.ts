@@ -86,6 +86,48 @@ export function iconZoom(size = 15): SVGSVGElement {
   );
 }
 
+export function iconHome(size = 18): SVGSVGElement {
+  return baseSvg(
+    size,
+    svgEl('path', { d: 'M3 10.5 12 3l9 7.5' }),
+    svgEl('path', { d: 'M5 9.5V20h14V9.5' })
+  );
+}
+
+export function iconBook(size = 18): SVGSVGElement {
+  return baseSvg(
+    size,
+    svgEl('path', { d: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z' }),
+    svgEl('path', { d: 'M6.5 3v16' })
+  );
+}
+
+export function iconLayers(size = 18): SVGSVGElement {
+  return baseSvg(
+    size,
+    svgEl('path', { d: 'm12 3 9 4.5-9 4.5-9-4.5Z' }),
+    svgEl('path', { d: 'm3 12 9 4.5 9-4.5' }),
+    svgEl('path', { d: 'm3 16.5 9 4.5 9-4.5' })
+  );
+}
+
+export function iconTarget(size = 18): SVGSVGElement {
+  return baseSvg(
+    size,
+    svgEl('circle', { cx: 12, cy: 12, r: 8 }),
+    svgEl('circle', { cx: 12, cy: 12, r: 4 }),
+    svgEl('circle', { cx: 12, cy: 12, r: 1 })
+  );
+}
+
+export function iconUser(size = 18): SVGSVGElement {
+  return baseSvg(
+    size,
+    svgEl('circle', { cx: 12, cy: 8, r: 4 }),
+    svgEl('path', { d: 'M4 20a8 8 0 0 1 16 0' })
+  );
+}
+
 export function brandMarkSvg(): SVGSVGElement {
   return svgEl(
     'svg',

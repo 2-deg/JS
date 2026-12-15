@@ -1,5 +1,6 @@
 import type { DiagramId, DiagramSpec } from '../types/schema';
 import { h, svgEl } from '../utils/dom';
+import { closeAllDialogs } from '../utils/learningNav';
 import { createCodeBlock } from './codeBlock';
 import { iconClose, iconZoom } from './icons';
 
@@ -543,7 +544,10 @@ export function createDiagramViewer(id: DiagramId): HTMLElement {
         {
           type: 'button',
           className: 'btn btn-sm',
-          onClick: () => zoomDialog.showModal(),
+          onClick: () => {
+            closeAllDialogs(zoomDialog);
+            if (!zoomDialog.open) zoomDialog.showModal();
+          },
         },
         iconZoom(14),
         'Zoom'

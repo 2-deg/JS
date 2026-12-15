@@ -11,6 +11,7 @@ import { createFooter } from './components/footer';
 import { createHeader, createMobileBottomNav } from './components/header';
 import { renderHomePage } from './pages/home';
 import { h } from './utils/dom';
+import { closeAllDialogs } from './utils/learningNav';
 import { getCurrentRoute, initRouter, onRouteChange, type RouteMatch } from './utils/router';
 import { initTheme } from './utils/theme';
 
@@ -157,6 +158,7 @@ function bootstrap(): void {
 
   let renderSeq = 0;
   const updateView = (route: RouteMatch) => {
+    closeAllDialogs();
     const seq = ++renderSeq;
     document.title =
       route.name === 'chapter'

@@ -1,6 +1,7 @@
 import type { LabSimulation } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderHighlightedCode } from '../utils/highlight';
+import { closeAllDialogs } from '../utils/learningNav';
 import { iconClose } from './icons';
 import { renderCastAvatar } from './storyCast';
 
@@ -258,6 +259,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
             dlg.addEventListener('click', (ev) => {
               if (ev.target === dlg) dlg.close();
             });
+            closeAllDialogs();
             document.body.appendChild(dlg);
             dlg.showModal();
           },

@@ -35,8 +35,8 @@
 - [x] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: 14 lessons, 20 annotated examples, `~8k` words) (`2f381c9`)
 - [x] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17` — stale Stage 3 labels fixed to Stage 2.7) (`72ea514`)
 - [x] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`) (`d9a7302`)
-- [x] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`: **18/18 chapters covered** — Git, ESLint/Prettier, testing trophy, DOM XSS/CSP/OAuth2+PKCE/JWT, CWV/layout thrashing, state machines/EDA, 7-point systems & idempotency)
-- [ ] **Phase 8** — Real-World Website Engineering Studios (`ST-01`–`ST-18`, upgrading `CS-01`–`CS-08` + new flagship studios)
+- [x] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`: **18/18 chapters**, 48 lessons, 63 annotated examples, `28,527w` new textbook prose) (`524beb0`)
+- [x] **Phase 8** — Real-World Website Engineering Studios (flagship batch live at `/studios`: `ST-01` YouTube, `ST-02` Search, `ST-03` Checkout, `ST-09` Gmail, `ST-16` Trace LMS, `ST-17` AI Chat Streaming — lazy per-studio chunks, annotated code, failure matrices)
 - [ ] **Phase 9** — Inline doodles, SVG diagrams & new interactive Concept Labs (filling all 9 zero-sim chapters first)
 - [ ] **Phase 10** — Project expansion (`P01`–`P21`), question-to-lesson cross-linking (`668` Qs), glossary & learning paths
 - [ ] **Phase 11** — UI refinement, progressive disclosure, accessibility & lazy-chunk performance check

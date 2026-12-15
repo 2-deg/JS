@@ -4,6 +4,7 @@ import { createCodeBlock } from '../src/components/codeBlock';
 import { tokenizeCodeByLines } from '../src/utils/highlight';
 import { QUESTIONS } from '../src/data/questions';
 import { SOURCES } from '../src/data/sources';
+import { loadAllStudios, STUDIO_SUMMARIES } from '../src/data/studios';
 import { loadLessonsForChapter, registerTextbookChapters } from '../src/data/textbook';
 import { parseRoute } from '../src/utils/router';
 
@@ -101,6 +102,30 @@ describe('TRACE 2.0 AnnotatedCodeBlock & Routing (Phase 2)', () => {
             expect(ann.line, `${ex.id} line out of range`).toBeGreaterThanOrEqual(1);
             expect(ann.line, `${ex.id} line out of range`).toBeLessThanOrEqual(maxLine);
           }
+        }
+      }
+    }
+  });
+
+  it('validates all published Engineering Studios (unique IDs, valid lesson/source refs & annotation bounds)', async () => {
+    const sIds = new Set(SOURCES.map((s) => s.id));
+    const lessonIds = new Set<string>();
+    for (const chId of registerTextbookChapters()) {
+      for (const l of await loadLessonsForChapter(chId)) lessonIds.add(l.id);
+    }
+    const studios = await loadAllStudios();
+    expect(studios.length).toBe(STUDIO_SUMMARIES.length);
+    const ids = new Set<string>();
+    for (const st of studios) {
+      expect(ids.has(st.id), `Duplicate studio ${st.id}`).toBe(false);
+      ids.add(st.id);
+      for (const lid of st.relatedLessons) expect(lessonIds.has(lid), `${st.id} unknown lesson ${lid}`).toBe(true);
+      for (const sid of st.sources) expect(sIds.has(sid), `${st.id} unknown source ${sid}`).toBe(true);
+      for (const ex of st.examples) {
+        const maxLine = ex.code.split('\n').length;
+        for (const ann of ex.annotations ?? []) {
+          expect(ann.line).toBeGreaterThanOrEqual(1);
+          expect(ann.line).toBeLessThanOrEqual(maxLine);
         }
       }
     }

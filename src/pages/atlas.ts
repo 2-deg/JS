@@ -1,6 +1,8 @@
+import { renderConceptDiagram } from '../components/conceptDiagram';
 import { createDiagramViewer, DIAGRAM_SPECS } from '../components/diagramViewer';
 import { createLabPlayer } from '../components/labEngine';
 import { createVisualizationById } from '../components/stepperWidgets';
+import { EXTRA_DIAGRAMS } from '../data/diagrams-extra';
 import { LAB_DOMAIN_LABELS, LAB_SIMULATIONS } from '../data/lab-sims';
 import { VISUALIZATIONS_META } from '../data/visualizations';
 import type { DiagramId, LabDomain, VisualizationId } from '../types/schema';
@@ -57,7 +59,7 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
   const searchInput = h('input', {
     type: 'search',
     className: 'input',
-    placeholder: 'Search 28 concept simulations (e.g. closure, WeakMap, AbortController, TDZ)…',
+    placeholder: `Search ${LAB_SIMULATIONS.length} concept simulations (e.g. closure, WeakMap, AbortController, CORS, Ring Buffer)…`,
     'aria-label': 'Search concept laboratory simulations',
   }) as HTMLInputElement;
   const simGrid = h('div', { className: 'lab-picker-grid' });
@@ -129,7 +131,36 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
   renderLab();
 
   const diagramIds = Object.keys(DIAGRAM_SPECS) as DiagramId[];
+  const totalDiagrams = diagramIds.length + EXTRA_DIAGRAMS.length;
   const totalViz = VISUALIZATIONS_META.length + LAB_SIMULATIONS.length;
+
+  // Chapter filter for the 82 extended semantic SVG diagrams (progressive disclosure: show selected chapter or first 6)
+  let diagCh = 'ALL';
+  const diagChList = ['ALL', ...Array.from(new Set(EXTRA_DIAGRAMS.map((d) => d.chapterId))).sort()];
+  const diagFilterBar = h('div', { className: 'filter-bar' });
+  const diagGrid = h('div', { className: 'stack-lg' });
+  const renderExtraDiagrams = () => {
+    diagFilterBar.replaceChildren(
+      ...diagChList.map((ch) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pill',
+            'aria-pressed': String(diagCh === ch),
+            onClick: () => {
+              diagCh = ch;
+              renderExtraDiagrams();
+            },
+          },
+          ch === 'ALL' ? `All Extended (${EXTRA_DIAGRAMS.length})` : `${ch} (${EXTRA_DIAGRAMS.filter((x) => x.chapterId === ch).length})`
+        )
+      )
+    );
+    const matches = diagCh === 'ALL' ? EXTRA_DIAGRAMS : EXTRA_DIAGRAMS.filter((d) => d.chapterId === diagCh);
+    diagGrid.replaceChildren(...matches.map((d) => renderConceptDiagram(d)));
+  };
+  renderExtraDiagrams();
 
   return h(
     'div',
@@ -140,7 +171,7 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, `Concept Laboratory · ${totalViz} Interactive Visualizers · ${diagramIds.length} Diagrams`),
+        h('span', { className: 'eyebrow' }, `Concept Laboratory · ${totalViz} Interactive Visualizers · ${totalDiagrams} Semantic Diagrams`),
         h('h1', null, 'Interactive Concept Lab'),
         h(
           'p',
@@ -155,7 +186,7 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
       h(
         'div',
         { className: 'container stack-lg' },
-        // Universal Lab Player across 28 scenarios
+        // Universal Lab Player across all JSON scenarios
         h(
           'div',
           { className: 'stack-md' },
@@ -173,11 +204,20 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
           tabBar,
           vizHost
         ),
-        // All 19 Concept Vector Diagrams
+        // 82 Extended Semantic Concept & Studio Diagrams
         h(
           'div',
           { className: 'stack-md section-border section-tight' },
-          h('h2', null, `All ${diagramIds.length} Semantic Concept Diagrams`),
+          h('h2', null, `Extended Semantic Concept & Studio Diagrams (${EXTRA_DIAGRAMS.length})`),
+          h('p', { className: 'manifesto-desc' }, 'Filter by chapter to inspect flow, sequence, and architecture diagrams with accessible text summaries and Mermaid source.'),
+          diagFilterBar,
+          diagGrid
+        ),
+        // All 19 Core Concept Vector Diagrams
+        h(
+          'div',
+          { className: 'stack-md section-border section-tight' },
+          h('h2', null, `Core Architecture Vector Diagrams (${diagramIds.length})`),
           h('div', { className: 'stack-lg' }, ...diagramIds.map((id) => createDiagramViewer(id)))
         )
       )

@@ -1,8 +1,10 @@
 import { CAST_BY_ID } from '../data/characters';
+import { EXTRA_DIAGRAMS } from '../data/diagrams-extra';
 import { SOURCES } from '../data/sources';
 import type { ConceptLesson } from '../types/schema';
 import { h } from '../utils/dom';
 import { createCodeBlock } from './codeBlock';
+import { renderConceptDiagram } from './conceptDiagram';
 import { createDiagramViewer } from './diagramViewer';
 import { renderCastAvatar } from './storyCast';
 
@@ -150,7 +152,17 @@ export function renderConceptLessonBody(lesson: ConceptLesson): HTMLElement {
             lesson.syntax.returns ? h('p', null, h('strong', null, 'Returns: '), lesson.syntax.returns) : null
           )
         : null,
-      lesson.diagramId ? createDiagramViewer(lesson.diagramId) : null
+      lesson.diagramId ? createDiagramViewer(lesson.diagramId) : null,
+      (() => {
+        const chapterDiags = EXTRA_DIAGRAMS.filter((d) => d.chapterId === lesson.chapterId && !d.id.startsWith('DIAG-ST'));
+        if (chapterDiags.length === 0) return null;
+        return h(
+          'details',
+          { className: 'lesson-details' },
+          h('summary', null, `Inspect ${chapterDiags.length} chapter visual diagram${chapterDiags.length > 1 ? 's' : ''} (${lesson.chapterId})`),
+          h('div', { className: 'stack-md' }, ...chapterDiags.map((d) => renderConceptDiagram(d)))
+        );
+      })()
     ),
 
     // 5. Annotated code examples + manual trace

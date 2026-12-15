@@ -191,7 +191,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
       ],
     },
     tradeoffs: {
-      whenToUse: ['Enforce strict CSP headers on every deployed page (TraceJS itself runs script-src "self"; style-src "self").', 'Validate permissions on the server for every API mutation.'],
+      whenToUse: ['Enforce strict CSP headers on every deployed page (Trace itself runs script-src \'self\'; style-src \'self\'; frame-ancestors \'none\' via HTTP headers).', 'Validate permissions on the server for every API mutation.'],
       whenNotToUse: ['Never ship API secrets, private keys, or admin-only flags in frontend bundles.', 'Never roll your own regex HTML sanitizer — use battle-tested DOMPurify if rich HTML is truly required.'],
       whatBreaksIfRemoved: 'Removing CSP leaves no safety net if one future developer accidentally introduces an unsafe sink.',
       alternatives: ['Use Markdown parsed strictly at build time with raw HTML disabled + HTML-escaped code blocks.'],
@@ -424,7 +424,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
     miniProject: {
       title: 'Architecture Decision Record (ADR)',
       brief: 'Write a 1-page comparison recommending Vanilla JS vs React/Svelte vs TypeScript vs WASM for a chosen product (blog, spreadsheet, chat app).',
-      checklist: ['Evaluates bundle size, a11y, team size, and runtime validation', 'Clearly separates core JS from host APIs'],
+      checklist: ['Evaluates bundle size, a11y, team size, and runtime validation', 'Clearly separates core JS from host APIs', 'Documents maintenance, security, and dependency trade-offs honestly'],
     },
     revisionNotes: ['TypeScript types erase at runtime.', 'Node.js adds libuv + process.nextTick (no DOM).', 'WASM excels at CPU compute, not DOM.', 'Choose the lightest layer solving the problem.'],
     sources: ['SRC-NODE-REL', 'SRC-MDN'],
@@ -531,7 +531,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
     miniProject: {
       title: 'TC39 Feature Compatibility Audit',
       brief: 'Pick 5 ES2025/ES2026/Stage 4/Stage 3 features and document support status, fallback strategy, and whether a polyfill or progressive guard is safest.',
-      checklist: ['Clearly separates spec-standardized vs Stage 4 vs Stage 3', 'Documents fallback behavior for older engines'],
+      checklist: ['Clearly separates spec-standardized vs Stage 4 vs Stage 3', 'Documents fallback behavior for older engines', 'Cites ECMA-262 / Test262 / browser support evidence for each feature'],
     },
     revisionNotes: ['Realms break instanceof — use Error.isError / Array.isArray.', 'V8 pipeline != ECMAScript spec.', 'SharedArrayBuffer requires COOP + COEP.', 'GC is non-deterministic; never rely on FinalizationRegistry for cleanup.'],
     sources: ['SRC-ECMA262', 'SRC-TC39', 'SRC-V8-MAGLEV'],
@@ -575,6 +575,8 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
     theoryPoints: [
       { term: 'Scenario A — Stale Closure + Race + Leak', explanation: 'Combine AbortController (CH08/CH10), debounce.cancel() (CH13), and unsubscribe()/AbortSignal listener cleanup (CH09/CH15).' },
       { term: 'Scenario B — 10,000-Item Infinite Feed', explanation: 'Combine cursor pagination (CH10), IntersectionObserver sentinel (CH09), DOM virtualization/windowing (CH13), textContent/Trusted Types (CH14), and keyboard "Load more" + stable focus (CH09).' },
+      { term: 'Safe Static Assessment & Release Gates', explanation: 'Separate static checks (types, DAG, sink bans), unit/jsdom tests, local HTTP header verification, and real-browser E2E + offline SW testing — marking unavailable tiers honestly as BLOCKED rather than guessing.' },
+      { term: 'Performance & Accessibility Budgets', explanation: 'Budget initial entry JS for mobile parse/compile time (LCP/INP), reserve media dimensions (CLS), honor prefers-reduced-motion, and test keyboard focus restoration after every route or modal change.' },
       { term: 'Spaced-Revision Schedule', explanation: 'Day 1: Core Mental Models (CH02, CH04, CH08). Day 3: Data & DOM (CH05, CH06, CH09). Day 7: Resilience & Security (CH10, CH13, CH14). Day 21: Mixed Interleaved Capstone Review.' },
     ],
     comparisonTable: {
@@ -618,6 +620,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
     },
     misconceptions: [
       { myth: 'Solving tricky algorithm puzzles alone prepares you for frontend engineering.', counterexample: 'Real frontend interviews test race conditions, debouncing, DOM delegation, accessibility, XSS, and state modeling.', accurateModel: 'Practice both language fundamentals and real-world resilient UI system design.' },
+      { myth: 'Passing jsdom unit tests proves an app is visually ready and offline-capable in production.', counterexample: 'jsdom has no CSS layout engine, font rasterizer, real CSP enforcement, or Service Worker runtime.', accurateModel: 'Pair fast unit/jsdom tests with real-browser E2E checks and live HTTPS header verification — flagging any skipped tier honestly.' },
     ],
     debuggingExamples: [
       {
@@ -625,7 +628,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
         brokenCode: `input.addEventListener('input', async () => {\n  const data = await (await fetch('/s?q=' + input.value)).json();\n  list.innerHTML = data.map(x => '<li>' + x + '</li>').join('');\n});`,
         symptom: 'Hits API on every keystroke, flashes stale results, breaks on "&" queries, crashes on 500, and has DOM XSS.',
         rootCause: 'Missing debounce, missing encodeURIComponent, missing res.ok check, missing AbortController, and unsafe innerHTML.',
-        fixCode: '// See EX-18-INT above combining all 5 remediations.',
+        fixCode: `let timer = null, ac = null;\ninput.addEventListener('input', () => {\n  clearTimeout(timer); ac?.abort();\n  const q = input.value.trim();\n  if (!q) { list.replaceChildren(); return; }\n  timer = setTimeout(async () => {\n    ac = new AbortController();\n    try {\n      const res = await fetch(\`/s?q=\${encodeURIComponent(q)}\`, { signal: ac.signal });\n      if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n      const data = await res.json();\n      list.replaceChildren(...data.map((text) => { const li = document.createElement('li'); li.textContent = String(text); return li; }));\n    } catch (err) { if (err?.name !== 'AbortError') list.replaceChildren(); }\n  }, 200);\n});`,
         prevention: 'Apply the CH18 5-point checklist (Debounce, Encode, res.ok, Abort, textContent).',
       },
     ],

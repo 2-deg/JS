@@ -36,7 +36,7 @@ See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation
 - [x] **T2.1-03** — Complete remaining 12 Engineering Studios (`18/18`) + interactive hotspots (`72` regions) & SVG diagrams on all 18 studios
 - [x] **T2.1-04** — Add 20 new interactive Concept Lab simulations (`42` → **`62` visualizers**)
 - [x] **T2.1-05** — Add remaining semantic educational SVG diagrams (`19` → **`101` total**, filterable on `/atlas` & surfaced inside `/lessons/:id` & `/studios/:slug`)
-- [ ] **T2.1-06** — Deep Lesson Expansion Wave A (`CH03`–`CH06`)
+- [x] **T2.1-06** — Deep Lesson Expansion Wave A (`CH03`–`CH06`, `+14` lessons / `+28` Node-v22-verified annotated examples)
 - [ ] **T2.1-07** — Deep Lesson Expansion Wave B (`CH07`–`CH11`)
 - [ ] **T2.1-08** — Deep Lesson Expansion Wave C (`CH12`–`CH16`, `CH18`)
 - [ ] **T2.1-09** — Trace Crew Storyboard & inline comic expansion (`54` → `150+` panels)

@@ -27,7 +27,25 @@
 - **Quality & Bundle:** `npm run check` green (**11/11 Vitest suites, 50/50 tests passed**, 73 `src/` files validated, **27 prerendered non-root route shells + `/` + `404.html`**), `npm audit` = **0 vulnerabilities**, entry JS **`78.54 kB` raw / `26.28 kB` gzip**, CSS **`45.02 kB` raw / `10.89 kB` gzip**, **0 Vite warnings** (lazy question bank split into 3 chapter packs: `159.17–165.47 kB` raw + shared `31.67 kB` `legacy-enrichment`).
 - **Honest Blockers:** No Chromium/Playwright binary exists in this sandbox, so real-browser E2E (`REQ-TST-02`), visual screenshots, real-browser offline SW reload, Trusted Types report check, and live HTTPS HSTS verification remain pending outside the sandbox. Branch stays local on `arena/671cd6f7-js` (not merged, pushed, or deployed).
 
-## TRACE 2.0 Roadmap & Persistent Progress Tracker (`arena/671cd6f7-js`)
+## TRACE 2.1 Active Expansion Backlog (`arena/671cd6f7-js`, entry `035d8c5`)
+
+See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation. Phase trackers below record completed milestones honestly — they do **not** claim final target completeness until audited in `T2.1-13`.
+
+- [x] **T2.1-01** — Persistent backlog (`docs/TRACE21_BACKLOG.md`) & `README.md` TRACE 2.1 tracker
+- [ ] **T2.1-02** — Reusable CSP-safe `ConceptDiagram` SVG engine + Interactive Studio Hotspot Wireframe widget
+- [ ] **T2.1-03** — Complete remaining 12 Engineering Studios (`18/18`) + interactive hotspots on all 18 studios
+- [ ] **T2.1-04** — Add 20 new interactive Concept Lab simulations (`42` → `62` visualizers)
+- [ ] **T2.1-05** — Add semantic educational SVG diagrams (`19` → `100+` target; stage 1: `67+`+ diagrams)
+- [ ] **T2.1-06** — Deep Lesson Expansion Wave A (`CH03`–`CH06`)
+- [ ] **T2.1-07** — Deep Lesson Expansion Wave B (`CH07`–`CH11`)
+- [ ] **T2.1-08** — Deep Lesson Expansion Wave C (`CH12`–`CH16`, `CH18`)
+- [ ] **T2.1-09** — Trace Crew Storyboard & inline comic expansion (`54` → `150+` panels)
+- [ ] **T2.1-10** — Glossary expansion (`81` → `250+` terms)
+- [ ] **T2.1-11** — Guided Project Experiences (`P01`–`P21`)
+- [ ] **T2.1-12** — Educationally relevant question-to-lesson linking across all `668` questions
+- [ ] **T2.1-13** — Independent final TRACE 2.1 educational depth audit (`docs/TRACE21_FINAL_AUDIT.md`)
+
+## TRACE 2.0 Roadmap & Persistent Progress Tracker (`arena/671cd6f7-js`, entry slice `035d8c5`)
 
 - [x] **Phase 1** — Research verification (ES2026 June 2026 + Stage 4/3/2.7), concept inventory & 5 master planning docs (`723f65e`)
 - [x] **Phase 2** — Textbook schema, `AnnotatedCodeBlock` (line-by-line inert teaching), `/lessons/:id` & `/studios/:slug` routes, lazy loaders & validator upgrades (`01d955d`)

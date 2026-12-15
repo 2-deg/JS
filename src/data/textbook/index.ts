@@ -23,13 +23,13 @@ const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH09: async () => [...(await import('./ch09')).CH09_LESSONS, ...(await import('./ch09b')).CH09B_LESSONS],
   CH10: async () => [...(await import('./ch10')).CH10_LESSONS, ...(await import('./ch10b')).CH10B_LESSONS],
   CH11: async () => [...(await import('./ch11')).CH11_LESSONS, ...(await import('./ch11b')).CH11B_LESSONS],
-  CH12: async () => (await import('./ch12')).CH12_LESSONS,
-  CH13: async () => (await import('./ch13')).CH13_LESSONS,
-  CH14: async () => (await import('./ch14')).CH14_LESSONS,
-  CH15: async () => (await import('./ch15')).CH15_LESSONS,
-  CH16: async () => (await import('./ch16')).CH16_LESSONS,
+  CH12: async () => [...(await import('./ch12')).CH12_LESSONS, ...(await import('./ch12b')).CH12B_LESSONS],
+  CH13: async () => [...(await import('./ch13')).CH13_LESSONS, ...(await import('./ch13b')).CH13B_LESSONS],
+  CH14: async () => [...(await import('./ch14')).CH14_LESSONS, ...(await import('./ch14b')).CH14B_LESSONS],
+  CH15: async () => [...(await import('./ch15')).CH15_LESSONS, ...(await import('./ch15b')).CH15B_LESSONS],
+  CH16: async () => [...(await import('./ch16')).CH16_LESSONS, ...(await import('./ch16b')).CH16B_LESSONS],
   CH17: async () => (await import('./ch17')).CH17_LESSONS,
-  CH18: async () => (await import('./ch18')).CH18_LESSONS,
+  CH18: async () => [...(await import('./ch18')).CH18_LESSONS, ...(await import('./ch18b')).CH18B_LESSONS],
 };
 
 export function registerTextbookChapters(): string[] {

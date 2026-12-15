@@ -1,6 +1,7 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
 import { iconBookmark, iconCheck } from '../components/icons';
+import { renderLessonCard } from '../components/lessonRenderer';
 import { createQuestionCard } from '../components/questionCard';
 import { createVisualizationById } from '../components/stepperWidgets';
 import { createComicStrip, renderCastAvatar } from '../components/storyCast';
@@ -9,11 +10,15 @@ import { CHAPTERS, getChapterBySlug } from '../data/chapters';
 import { CURRICULUM_DEPTH } from '../data/curriculum-depth';
 import { loadQuestionsForChapter } from '../data/questionsLoader';
 import { SOURCES } from '../data/sources';
-import type { ConfidenceLevel, DifficultyTier, QuestionItem } from '../types/schema';
+import type { ConceptLesson, ConfidenceLevel, DifficultyTier, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 
-export function renderChapterReaderPage(slug: string, preloadedQuestions?: QuestionItem[]): HTMLElement {
+export function renderChapterReaderPage(
+  slug: string,
+  preloadedQuestions?: QuestionItem[],
+  preloadedLessons: ConceptLesson[] = []
+): HTMLElement {
   const ch = getChapterBySlug(slug);
   if (!ch) {
     return h(
@@ -345,6 +350,19 @@ export function renderChapterReaderPage(slug: string, preloadedQuestions?: Quest
           { className: 'chapter-section', id: 'sec-theory' },
           h('span', { className: 'section-index' }, 'Step 03 · Precise Technical Theory'),
           h('h2', null, 'Core terminology & spec rules'),
+          preloadedLessons.length > 0
+            ? h(
+                'div',
+                { className: 'stack-md', id: 'sec-lessons' },
+                h(
+                  'div',
+                  { className: 'row-between' },
+                  h('h3', null, `Deep Textbook Lessons (${preloadedLessons.length})`),
+                  h('span', { className: 'badge badge-verified' }, `~${preloadedLessons.reduce((a, l) => a + l.readingMinutes, 0)} min reading`)
+                ),
+                h('div', { className: 'stack-sm' }, ...preloadedLessons.map((lesson) => renderLessonCard(lesson)))
+              )
+            : null,
           h(
             'div',
             { className: 'stack-sm' },

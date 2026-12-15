@@ -10,6 +10,7 @@ const ROUTES = [
   'story',
   'atlas',
   'case-studies',
+  'studios',
   'practice',
   'projects',
   'revision',

@@ -220,3 +220,22 @@ export function renderHighlightedCode(code: string, language: CodeLanguage): HTM
   }
   return codeEl;
 }
+
+/**
+ * Splits a single whole-snippet token stream at newline boundaries so multi-line
+ * comments and template strings retain accurate syntax coloring per line.
+ */
+export function tokenizeCodeByLines(code: string, language: CodeLanguage): CodeToken[][] {
+  const tokens = tokenizeCode(code, language);
+  const lines: CodeToken[][] = [[]];
+  for (const tok of tokens) {
+    const parts = tok.text.split('\n');
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) lines.push([]);
+      if (parts[i]!.length > 0) {
+        lines[lines.length - 1]!.push({ kind: tok.kind, text: parts[i]! });
+      }
+    }
+  }
+  return lines;
+}

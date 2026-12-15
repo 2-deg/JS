@@ -38,6 +38,7 @@ export function createFooter(): HTMLElement {
             h('li', null, h('a', { href: '/story' }, 'Trace Crew & Storyboards')),
             h('li', null, h('a', { href: '/atlas' }, 'Interactive Concept Lab (33)')),
             h('li', null, h('a', { href: '/case-studies' }, 'Engineering Lab (20 + 8)')),
+            h('li', null, h('a', { href: '/studios' }, 'Engineering Studios')),
             h('li', null, h('a', { href: '/projects' }, 'Project Ecosystem (P01–P21)'))
           )
         ),

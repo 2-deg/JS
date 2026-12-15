@@ -2,9 +2,12 @@ export type RouteMatch =
   | { name: 'home' }
   | { name: 'roadmap' }
   | { name: 'chapter'; slug: string }
+  | { name: 'lesson'; id: string }
   | { name: 'story' }
   | { name: 'atlas'; focusId?: string }
   | { name: 'case-studies' }
+  | { name: 'studios' }
+  | { name: 'studio'; slug: string }
   | { name: 'practice'; chapterId?: string }
   | { name: 'projects' }
   | { name: 'revision' }
@@ -24,6 +27,7 @@ export function parseRoute(pathname: string, search = ''): RouteMatch {
     return { name: 'atlas', focusId: focus };
   }
   if (cleanPath === '/case-studies') return { name: 'case-studies' };
+  if (cleanPath === '/studios') return { name: 'studios' };
   if (cleanPath === '/practice') {
     const ch = params.get('chapter') ?? undefined;
     return { name: 'practice', chapterId: ch };
@@ -36,6 +40,16 @@ export function parseRoute(pathname: string, search = ''): RouteMatch {
   const chapterMatch = /^\/chapters\/([a-z0-9-]+)$/i.exec(cleanPath);
   if (chapterMatch && chapterMatch[1]) {
     return { name: 'chapter', slug: chapterMatch[1].toLowerCase() };
+  }
+
+  const lessonMatch = /^\/lessons\/(les-\d{2}-\d{2})$/i.exec(cleanPath);
+  if (lessonMatch && lessonMatch[1]) {
+    return { name: 'lesson', id: lessonMatch[1].toUpperCase() };
+  }
+
+  const studioMatch = /^\/studios\/([a-z0-9-]+)$/i.exec(cleanPath);
+  if (studioMatch && studioMatch[1]) {
+    return { name: 'studio', slug: studioMatch[1].toLowerCase() };
   }
 
   return { name: 'not-found', path: cleanPath };

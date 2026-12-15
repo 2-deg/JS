@@ -55,7 +55,8 @@ export function renderCaseStudiesPage(): HTMLElement {
           { className: 'callout callout-amber' },
           h('span', { className: 'callout-title' }, 'Epistemic transparency label'),
           h('p', null, 'Every demo and snippet below is an original educational reconstruction showing how standard Web APIs solve the interaction — not proprietary source code from YouTube, Amazon, Google, WhatsApp, GitHub, Notion, or Netflix.')
-        )
+        ),
+        h('div', { className: 'row-wrap' }, h('a', { href: '/studios', className: 'btn btn-primary btn-sm' }, 'Open Full Website Engineering Studios →'))
       )
     ),
     h(

@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
+import './styles/textbook.css';
 
 import { createFooter } from './components/footer';
 import { createHeader } from './components/header';
@@ -17,9 +18,12 @@ const TITLE_MAP: Record<RouteMatch['name'], string> = {
   home: 'Trace — Learn JavaScript by Seeing How It Works',
   roadmap: '18-Chapter Roadmap — Trace',
   chapter: 'Chapter Reader — Trace',
+  lesson: 'Concept Lesson — Trace',
   story: 'The Trace Crew & Storyboards — Trace',
   atlas: 'Interactive Concept Lab — Trace',
   'case-studies': 'Real-World Engineering Lab — Trace',
+  studios: 'Real-World Website Engineering Studios — Trace',
+  studio: 'Engineering Studio — Trace',
   practice: 'Assessment & Practice Bank — Trace',
   projects: 'Project-Based Ecosystem — Trace',
   revision: 'Personalised Mastery Dashboard — Trace',
@@ -37,12 +41,42 @@ async function loadPage(route: RouteMatch): Promise<HTMLElement> {
       return m.renderRoadmapPage();
     }
     case 'chapter': {
-      const [{ renderChapterReaderPage }, { loadQuestionsForChapter }] = await Promise.all([
+      const [{ renderChapterReaderPage }, { loadQuestionsForChapter }, { loadLessonsForChapter }] = await Promise.all([
         import('./pages/chapterReader'),
         import('./data/questionsLoader'),
+        import('./data/textbook'),
       ]);
-      const chapterQuestions = await loadQuestionsForChapter(route.slug);
-      return renderChapterReaderPage(route.slug, chapterQuestions);
+      const chapterId = route.slug.toUpperCase();
+      const [chapterQuestions, chapterLessons] = await Promise.all([
+        loadQuestionsForChapter(route.slug),
+        loadLessonsForChapter(chapterId),
+      ]);
+      return renderChapterReaderPage(route.slug, chapterQuestions, chapterLessons);
+    }
+    case 'lesson': {
+      const [{ renderLessonPage }, { loadLessonById }, { loadQuestionsForChapter }] = await Promise.all([
+        import('./pages/lessonPage'),
+        import('./data/textbook'),
+        import('./data/questionsLoader'),
+      ]);
+      const { lesson, siblings } = await loadLessonById(route.id);
+      const chapterQuestions = lesson ? await loadQuestionsForChapter(lesson.chapterId) : [];
+      const linked = lesson
+        ? chapterQuestions.filter((q) => lesson.linkedQuestionIds.includes(q.id))
+        : [];
+      return renderLessonPage(lesson, siblings, linked, route.id);
+    }
+    case 'studios': {
+      const m = await import('./pages/studioPage');
+      return m.renderStudiosIndexPage();
+    }
+    case 'studio': {
+      const [{ renderStudioDetailPage }, { loadStudioBySlug }] = await Promise.all([
+        import('./pages/studioPage'),
+        import('./data/studios'),
+      ]);
+      const studio = await loadStudioBySlug(route.slug);
+      return renderStudioDetailPage(studio, route.slug);
     }
     case 'story': {
       const m = await import('./pages/story');
@@ -126,7 +160,9 @@ function bootstrap(): void {
     document.title =
       route.name === 'chapter'
         ? `${route.slug.toUpperCase()} — Trace JavaScript`
-        : TITLE_MAP[route.name];
+        : route.name === 'lesson'
+          ? `${route.id} — Trace JavaScript`
+          : TITLE_MAP[route.name];
     headerSlot.replaceChildren(createHeader(route, () => void openSearchLazy()));
 
     if (route.name === 'home') {

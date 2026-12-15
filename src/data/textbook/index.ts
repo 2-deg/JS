@@ -1,0 +1,73 @@
+import type { ConceptLesson } from '../../types/schema';
+
+export interface TextbookChapterMeta {
+  chapterId: string;
+  lessonCount: number;
+  load: () => Promise<ConceptLesson[]>;
+}
+
+/**
+ * Registry of lazy-loaded TRACE 2.0 chapter textbook packs.
+ * Opening a chapter or lesson downloads ONLY that single chapter's prose chunk,
+ * keeping initial entry JS lean as the textbook scales past 150,000 words.
+ */
+const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {};
+
+export function registerTextbookChapters(): string[] {
+  return Object.keys(CHAPTER_PACKS).sort();
+}
+
+export function hasTextbookPack(chapterId: string): boolean {
+  return Boolean(CHAPTER_PACKS[chapterId.toUpperCase()]);
+}
+
+export async function loadLessonsForChapter(chapterId: string): Promise<ConceptLesson[]> {
+  const loader = CHAPTER_PACKS[chapterId.toUpperCase()];
+  if (!loader) return [];
+  return loader();
+}
+
+export async function loadLessonById(lessonId: string): Promise<{
+  lesson: ConceptLesson | null;
+  siblings: ConceptLesson[];
+}> {
+  const match = /^LES-(\d{2})-\d{2}$/i.exec(lessonId.trim());
+  if (!match || !match[1]) return { lesson: null, siblings: [] };
+  const chapterId = `CH${match[1]}`;
+  const siblings = await loadLessonsForChapter(chapterId);
+  const lesson = siblings.find((l) => l.id.toUpperCase() === lessonId.trim().toUpperCase()) ?? null;
+  return { lesson, siblings };
+}
+
+export function estimateLessonWords(lesson: ConceptLesson): number {
+  const count = (v: unknown): number => {
+    if (typeof v === 'string') return v.trim() ? v.trim().split(/\s+/).length : 0;
+    if (Array.isArray(v)) return v.reduce((a, x) => a + count(x), 0);
+    if (v && typeof v === 'object') return Object.values(v).reduce((a, x) => a + count(x), 0);
+    return 0;
+  };
+  return count({
+    openingProblem: lesson.openingProblem,
+    whatItIs: lesson.whatItIs,
+    formalDefinition: lesson.formalDefinition,
+    whyItExists: lesson.whyItExists,
+    historicalMotivation: lesson.historicalMotivation,
+    internals: lesson.internals,
+    syntax: lesson.syntax,
+    analogy: lesson.analogy,
+    doodle: lesson.doodle ? { speech: lesson.doodle.speech, caption: lesson.doodle.caption } : undefined,
+    exampleCaptions: lesson.examples.map((e) => [e.label, e.caption, e.annotations?.map((a) => [a.note, a.stateDelta])]),
+    manualTrace: lesson.manualTrace,
+    whenToUse: lesson.whenToUse,
+    whenNotToUse: lesson.whenNotToUse,
+    alternatives: lesson.alternatives,
+    advantages: lesson.advantages,
+    disadvantages: lesson.disadvantages,
+    commonMistakes: lesson.commonMistakes,
+    edgeCases: lesson.edgeCases,
+    realWorldUse: lesson.realWorldUse,
+    debugging: lesson.debugging,
+    crossCutting: lesson.crossCutting,
+    revisionSummary: lesson.revisionSummary,
+  });
+}

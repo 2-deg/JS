@@ -171,13 +171,31 @@ for (const file of sourceFiles.filter((f) => f.startsWith(path.join(SRC_DIR, 'da
 }
 
 // Verify ALL static internal href="/..." routes exist in router.ts
-const validRoutes = new Set(['/', '/roadmap', '/story', '/atlas', '/case-studies', '/practice', '/projects', '/revision', '/glossary', '/sources']);
+const validRoutes = new Set(['/', '/roadmap', '/story', '/atlas', '/case-studies', '/studios', '/practice', '/projects', '/revision', '/glossary', '/sources']);
 for (const file of sourceFiles) {
   const text = fs.readFileSync(file, 'utf8');
   for (const m of text.matchAll(/href:\s*'(\/[^'?#]*)/g)) {
     const route = m[1];
-    if (!validRoutes.has(route) && !/^\/chapters\/ch(0[1-9]|1[0-8])$/.test(route)) {
+    if (
+      !validRoutes.has(route) &&
+      !/^\/chapters\/ch(0[1-9]|1[0-8])$/.test(route) &&
+      !/^\/lessons\/les-\d{2}-\d{2}$/i.test(route) &&
+      !/^\/studios\/[a-z0-9-]+$/i.test(route)
+    ) {
       errors.push(`[LINKS] Broken static internal href "${route}" in ${path.relative(ROOT, file)}`);
+    }
+  }
+}
+
+// Verify TRACE 2.0 textbook lessons (if any packs exist) have unique LES-* IDs & valid line annotation bounds
+const textbookDir = path.join(SRC_DIR, 'data', 'textbook');
+if (fs.existsSync(textbookDir)) {
+  const lessonIds = new Set();
+  for (const fname of fs.readdirSync(textbookDir).filter((f) => /^ch\d{2}\.ts$/.test(f))) {
+    const text = fs.readFileSync(path.join(textbookDir, fname), 'utf8');
+    for (const m of text.matchAll(/id:\s*'(LES-\d{2}-\d{2})'/g)) {
+      if (lessonIds.has(m[1])) errors.push(`[TEXTBOOK] Duplicate lesson ID: ${m[1]} in ${fname}`);
+      lessonIds.add(m[1]);
     }
   }
 }

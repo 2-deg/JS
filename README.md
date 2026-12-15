@@ -29,8 +29,8 @@
 
 ## TRACE 2.0 Roadmap & Persistent Progress Tracker (`arena/671cd6f7-js`)
 
-- [x] **Phase 1** — Research verification (ES2026 June 2026 + Stage 4/3/2.7), concept inventory & 5 master planning docs
-- [ ] **Phase 2** — Textbook schema, `AnnotatedCodeBlock` (line-by-line inert teaching), `/lessons/:id` & `/studios/:slug` routes, lazy loaders & validator upgrades
+- [x] **Phase 1** — Research verification (ES2026 June 2026 + Stage 4/3/2.7), concept inventory & 5 master planning docs (`723f65e`)
+- [x] **Phase 2** — Textbook schema, `AnnotatedCodeBlock` (line-by-line inert teaching), `/lessons/:id` & `/studios/:slug` routes, lazy loaders & validator upgrades
 - [ ] **Phase 3** — Absolute beginner foundations & missing syntax (`CH01`–`CH02`: DNS/HTTP/HTTPS, browser arch, comments, operators/precedence, `if`/`switch`, loops, error handling)
 - [ ] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: functions, scope/closures/`this`, strings/arrays/collections/RegExp/Date/Intl/Unicode/binary, prototypes/classes/immutability/Proxy)
 - [ ] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17`: iterators/generators/modules/circular deps, abstract ops, realms, GC, ES2025/ES2026/Stage 4/3/2.7)

@@ -78,6 +78,135 @@ export interface CodeExample {
   verification: VerificationStatus;
   code: string;
   caption: string;
+  annotations?: LineAnnotation[];
+  expectedOutput?: string;
+  stateTable?: {
+    caption: string;
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface LineAnnotation {
+  line: number; // 1-based line number within code
+  note: string;
+  stateDelta?: string;
+}
+
+export type StandardsTag =
+  | 'ECMA-262'
+  | 'WHATWG'
+  | 'W3C'
+  | 'Node.js'
+  | 'V8 Engine-Specific'
+  | 'ES2025'
+  | 'ES2026'
+  | 'Stage 4 (ES2027)'
+  | 'Stage 3 Proposal'
+  | 'Stage 2.7 Proposal'
+  | 'Community Pattern'
+  | 'Illustrative';
+
+export interface ConceptLesson {
+  id: string; // e.g. 'LES-02-05'
+  chapterId: string; // e.g. 'CH02'
+  order: number;
+  title: string;
+  tier: DifficultyTier;
+  classification: Classification;
+  readingMinutes: number;
+  standardsTags: StandardsTag[];
+  prerequisites: string[]; // LES-* IDs
+  openingProblem: {
+    scenario: string;
+    question: string;
+    reveal: string;
+  };
+  whatItIs: string;
+  formalDefinition?: string;
+  whyItExists: string;
+  historicalMotivation?: string;
+  internals: string;
+  syntax?: {
+    pattern: string;
+    summary: string;
+    parametersOrParts?: Array<{ name: string; detail: string }>;
+    returns?: string;
+  };
+  analogy?: {
+    title: string;
+    mapping: Array<{ part: string; concept: string }>;
+    whereItBreaks: string;
+  };
+  doodle?: {
+    speaker: CastId;
+    mood: ComicPanel['mood'];
+    speech: string;
+    caption: string;
+  };
+  diagramId?: DiagramId;
+  examples: CodeExample[];
+  manualTrace?: {
+    title: string;
+    runtimeNote: string;
+    steps: TraceStep[];
+  };
+  whenToUse: string[];
+  whenNotToUse: string[];
+  alternatives: Array<{ name: string; tradeoffs: string }>;
+  advantages?: string[];
+  disadvantages?: string[];
+  commonMistakes: string[];
+  edgeCases: string[];
+  realWorldUse: string;
+  debugging?: {
+    symptom: string;
+    rootCause: string;
+    fix: string;
+    prevention: string;
+  };
+  crossCutting?: {
+    performance?: string;
+    security?: string;
+    accessibility?: string;
+    compatibility?: string;
+  };
+  linkedQuestionIds: string[];
+  linkedStudioIds?: string[];
+  revisionSummary: string[];
+  sources: string[];
+}
+
+export interface StudioStage {
+  order: number;
+  title: string;
+  actor: 'User' | 'Browser' | 'JS Runtime' | 'Network' | 'Server' | 'Storage';
+  summary: string;
+  jsConcepts: string;
+  relatedLessons?: string[];
+}
+
+export interface EngineeringStudio {
+  id: string; // e.g. 'ST-01'
+  slug: string; // e.g. 'youtube'
+  title: string;
+  inspiredBy: string;
+  category: string;
+  readingMinutes: number;
+  epistemicLabel: string;
+  overview: string;
+  relatedChapters: string[];
+  relatedLessons: string[];
+  stages: StudioStage[];
+  examples: CodeExample[];
+  failureModes: Array<{ scenario: string; impact: string; recovery: string }>;
+  alternatives: string[];
+  accessibilityNotes: string[];
+  performanceNotes: string[];
+  securityNotes: string[];
+  exercises: string[];
+  diagramId?: DiagramId;
+  sources: string[];
 }
 
 export interface AnalogyBlock {

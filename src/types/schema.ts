@@ -186,6 +186,39 @@ export interface StudioStage {
   relatedLessons?: string[];
 }
 
+export interface StudioHotspot {
+  id: string;
+  region: 'Header / URL' | 'Primary View' | 'Sidebar / Controls' | 'Action Bar' | 'Async Status / Toast' | 'Background / Network';
+  label: string;
+  summary: string;
+  jsApi: string;
+  events: string;
+  network?: string;
+  failure: string;
+  security: string;
+  relatedLessons?: string[];
+}
+
+export interface ConceptDiagramSpec {
+  id: string;
+  chapterId: string;
+  title: string;
+  layout: 'flow' | 'sequence' | 'layers' | 'state';
+  objective: string;
+  nodes: Array<{ id: string; label: string; sub?: string; tone?: 'core' | 'browser' | 'warn' | 'teal' | 'ink' }>;
+  edges?: Array<{ from: string; to: string; label?: string }>;
+  textFallback: string;
+  mermaidSource: string;
+}
+
+export interface ProjectGuide {
+  projectId: string;
+  relatedLessons: string[];
+  debuggingClinic: Array<{ symptom: string; cause: string; fix: string }>;
+  testingPlan: string[];
+  completionRubric: string[];
+}
+
 export interface EngineeringStudio {
   id: string; // e.g. 'ST-01'
   slug: string; // e.g. 'youtube'
@@ -198,6 +231,7 @@ export interface EngineeringStudio {
   relatedChapters: string[];
   relatedLessons: string[];
   stages: StudioStage[];
+  hotspots?: StudioHotspot[];
   examples: CodeExample[];
   failureModes: Array<{ scenario: string; impact: string; recovery: string }>;
   alternatives: string[];
@@ -206,6 +240,7 @@ export interface EngineeringStudio {
   securityNotes: string[];
   exercises: string[];
   diagramId?: DiagramId;
+  extraDiagramIds?: string[];
   sources: string[];
 }
 

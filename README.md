@@ -32,10 +32,10 @@
 See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation. Phase trackers below record completed milestones honestly — they do **not** claim final target completeness until audited in `T2.1-13`.
 
 - [x] **T2.1-01** — Persistent backlog (`docs/TRACE21_BACKLOG.md`) & `README.md` TRACE 2.1 tracker
-- [ ] **T2.1-02** — Reusable CSP-safe `ConceptDiagram` SVG engine + Interactive Studio Hotspot Wireframe widget
+- [x] **T2.1-02** — Reusable CSP-safe `ConceptDiagram` SVG engine + Interactive Studio Hotspot Wireframe widget (+ first 42 semantic SVG diagrams in `src/data/diagrams-extra*.ts` → **61 total**)
 - [ ] **T2.1-03** — Complete remaining 12 Engineering Studios (`18/18`) + interactive hotspots on all 18 studios
 - [ ] **T2.1-04** — Add 20 new interactive Concept Lab simulations (`42` → `62` visualizers)
-- [ ] **T2.1-05** — Add semantic educational SVG diagrams (`19` → `100+` target; stage 1: `67+`+ diagrams)
+- [ ] **T2.1-05** — Add remaining semantic educational SVG diagrams (`61` → `100+` total)
 - [ ] **T2.1-06** — Deep Lesson Expansion Wave A (`CH03`–`CH06`)
 - [ ] **T2.1-07** — Deep Lesson Expansion Wave B (`CH07`–`CH11`)
 - [ ] **T2.1-08** — Deep Lesson Expansion Wave C (`CH12`–`CH16`, `CH18`)

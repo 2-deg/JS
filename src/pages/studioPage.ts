@@ -1,8 +1,66 @@
 import { createCodeBlock } from '../components/codeBlock';
+import { renderConceptDiagram } from '../components/conceptDiagram';
 import { createDiagramViewer } from '../components/diagramViewer';
+import { EXTRA_DIAGRAMS_BY_ID } from '../data/diagrams-extra';
 import { STUDIO_SUMMARIES } from '../data/studios';
-import type { EngineeringStudio } from '../types/schema';
+import type { EngineeringStudio, StudioHotspot } from '../types/schema';
 import { h } from '../utils/dom';
+
+function renderHotspotExplorer(hotspots: StudioHotspot[]): HTMLElement {
+  let active = hotspots[0]!;
+  const detail = h('div', { className: 'hotspot-detail', 'aria-live': 'polite' });
+  const buttons: HTMLButtonElement[] = [];
+
+  const drawDetail = () => {
+    detail.replaceChildren(
+      h('div', { className: 'row-between' }, h('h3', null, active.label), h('span', { className: 'badge badge-browser' }, active.region)),
+      h('p', { className: 'lesson-prose' }, active.summary),
+      h(
+        'div',
+        { className: 'hotspot-grid-meta' },
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'JS & Web APIs'), h('span', null, active.jsApi)),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'DOM / Lifecycle Events'), h('span', null, active.events)),
+        ...(active.network ? [h('div', { className: 'hotspot-kv' }, h('strong', null, 'Network / Sync'), h('span', null, active.network))] : []),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Failure & Edge Handling'), h('span', null, active.failure)),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Security & A11y'), h('span', null, active.security))
+      ),
+      ...(active.relatedLessons && active.relatedLessons.length > 0
+        ? [h('div', { className: 'row-wrap' }, ...active.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge' }, lid)))]
+        : [])
+    );
+    buttons.forEach((b, i) => {
+      const isCur = hotspots[i]!.id === active.id;
+      b.setAttribute('aria-pressed', String(isCur));
+      b.classList.toggle('is-active', isCur);
+    });
+  };
+
+  hotspots.forEach((hs) => {
+    const btn = h(
+      'button',
+      {
+        type: 'button',
+        className: 'hotspot-btn',
+        'aria-pressed': String(hs.id === active.id),
+        onClick: () => {
+          active = hs;
+          drawDetail();
+        },
+      },
+      h('span', { className: 'hotspot-region' }, hs.region),
+      h('span', { className: 'hotspot-label' }, hs.label)
+    );
+    buttons.push(btn);
+  });
+
+  drawDetail();
+  return h(
+    'div',
+    { className: 'hotspot-explorer' },
+    h('div', { className: 'hotspot-wireframe', role: 'group', 'aria-label': 'Interactive UI regions' }, ...buttons),
+    detail
+  );
+}
 
 export function renderStudiosIndexPage(): HTMLElement {
   return h(
@@ -104,6 +162,20 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
       'div',
       { className: 'container section stack-lg' },
       studio.diagramId ? h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Architecture Diagram'), createDiagramViewer(studio.diagramId)) : null,
+      ...(studio.extraDiagramIds ?? [])
+        .map((id) => EXTRA_DIAGRAMS_BY_ID[id])
+        .filter((d): d is NonNullable<typeof d> => Boolean(d))
+        .map((d) => h('section', { className: 'chapter-section' }, h('span', { className: 'section-index' }, 'Studio Architecture & Sequence Diagram'), renderConceptDiagram(d))),
+      studio.hotspots && studio.hotspots.length > 0
+        ? h(
+            'section',
+            { className: 'chapter-section' },
+            h('span', { className: 'section-index' }, 'Interactive Website Feature Explorer'),
+            h('h2', null, 'Inspect how each visible UI region works'),
+            h('p', { className: 'lesson-prose muted' }, 'Select any region below to reveal the JavaScript APIs, events, network calls, failure recovery, and security boundary behind it (hypothetical reconstruction).'),
+            renderHotspotExplorer(studio.hotspots)
+          )
+        : null,
       h(
         'section',
         { className: 'chapter-section' },

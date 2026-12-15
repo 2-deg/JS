@@ -21,11 +21,11 @@
 
 ## Task Sequence (One Atomic Task & Commit at a Time)
 
-- [ ] **T2.1-01** — Persistent backlog (`docs/TRACE21_BACKLOG.md`) + `README.md` TRACE 2.1 tracker
-- [ ] **T2.1-02** — Reusable CSP-safe `ConceptDiagram` renderer + **Interactive Website Hotspot Wireframe** widget inside `src/pages/studioPage.ts`
+- [x] **T2.1-01** — Persistent backlog (`docs/TRACE21_BACKLOG.md`) + `README.md` TRACE 2.1 tracker
+- [x] **T2.1-02** — Reusable CSP-safe `ConceptDiagram` renderer + **Interactive Website Hotspot Wireframe** widget inside `src/pages/studioPage.ts` (+ 42 semantic SVG diagrams in `src/data/diagrams-extra*.ts` → `61` total)
 - [ ] **T2.1-03** — Complete **remaining 12 Engineering Studios** (`ST-04` Netflix, `ST-05` WhatsApp Web, `ST-06` GitHub, `ST-07` Google Maps, `ST-08` Forms, `ST-10` Spotify, `ST-11` Instagram, `ST-12` Flipkart Flash-Sale, `ST-13` Payment PCI, `ST-14` Food Delivery, `ST-15` Document Editor, `ST-18` Observability Dashboard) + enrich `ST-01..03, ST-09, ST-16, ST-17` with interactive hotspot feature maps → **`18/18` studios live**
 - [ ] **T2.1-04** — Add **20 new interactive Concept Lab simulations** (`src/data/lab-sims-part4.ts`) from `VISUAL_LEARNING_PLAN.md` (`LAB-SCRIPT`, `LAB-PREC`, `LAB-LOOP`, `LAB-REGEX`, `LAB-UNICODE`, `LAB-ARR`, `LAB-ITER`, `LAB-CORS`, `LAB-WS`, `LAB-IDB`, `LAB-SW`, `LAB-THRASH`, `LAB-STORE`, `LAB-REALM`, `LAB-SAB`, `LAB-PROMISE-COMB`, `LAB-ABORT-RACE`, `LAB-CSP-SINK`, `LAB-PROXY-TRAP`, `LAB-CSS-BOX`) → **`62` total visualizers**
-- [ ] **T2.1-05** — Add **48+ new semantic SVG educational diagrams** (`src/data/diagrams-extra.ts` — architecture, flow, memory, sequence & state-machine SVGs for core lessons AND all 18 studios) + render on `/lessons/:id` & `/studios/:slug` → **`67+`+ diagrams** (continuing toward `100+`!)
+- [ ] **T2.1-05** — Expand semantic SVG educational diagrams (`61` currently → `100+` target; add remaining core/lesson/state SVGs + render inline inside `/lessons/:id`)
 - [ ] **T2.1-06** — Deep Lesson Expansion Wave A: **`CH03`–`CH06`** (`+14` comprehensive lessons with rich annotated examples + state tables + debugging + cross-links)
 - [ ] **T2.1-07** — Deep Lesson Expansion Wave B: **`CH07`–`CH11`** (`+18` comprehensive lessons: async iterators, circular ESM, callbacks, combinators, Event Loop starvation, DOM nodes/attrs, `<dialog>`/focus, Observers, HTTP caching/auth/CSRF, retries/idempotency, History/Navigation API, SW lifecycle/PWA, Canvas/Media)
 - [ ] **T2.1-08** — Deep Lesson Expansion Wave C: **`CH12`–`CH16`, `CH18`** (`+16` comprehensive lessons: DevTools debugging, testing pyramid & jsdom limits, Git branching/PRs, bundlers/source maps, rAF/compositor/profiling, heap leak classes, CSP3/Trusted Types, CSRF/Clickjacking/postMessage/URL allowlisting, reducers/signals vs VDOM, client routing/optimistic UI, Node `libuv`, TypeScript structural typing/erasure, frameworks vs WASM, release gates & observability)

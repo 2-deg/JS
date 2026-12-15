@@ -259,6 +259,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
       { term: 'Unidirectional Data Flow', explanation: 'User Event -> dispatch(action) -> pure reducer(state, action) -> new immutable state -> subscribers render -> ready for next event.' },
       { term: 'MVC vs Pub/Sub vs Signals', explanation: 'MVC separates Model/View/Controller; Pub/Sub decouples emitters via named events; fine-grained Signals auto-track dependencies to update only exact DOM bindings.' },
       { term: 'URL as State', explanation: 'Keep filters, sort order, search queries, and pagination inside URLSearchParams so views are bookmarkable, shareable, and Back-button friendly.' },
+      { term: 'Client-Side Routing', explanation: 'SPA routers intercept same-origin link clicks, call history.pushState(), listen to popstate for Back/Forward navigation, update document.title, move focus to <main> for screen readers, and rely on server fallback (or prerendered route shells) so deep links reload cleanly.' },
       { term: 'Optimistic UI & Rollback', explanation: 'Update UI immediately for snappy perceived INP, capture prior snapshot, send request with idempotency key, and roll back cleanly with accessible error feedback on failure.' },
     ],
     comparisonTable: {

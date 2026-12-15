@@ -45,6 +45,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'Temporal Dead Zone (TDZ)', definition: 'Region between entering a block scope and executing a let/const declaration during which referencing the binding throws ReferenceError.', layer: 'CORE', relatedChapters: ['CH04'] },
   { term: 'Throttle', definition: 'Rate-limiting pattern ensuring a handler fires at most once per specified time interval during continuous activity (e.g. scroll progress).', layer: 'CORE', relatedChapters: ['CH13'] },
   { term: 'Tree-Shaking', definition: 'Bundler dead-code elimination removing unused ES Module exports via static analysis.', layer: 'TOOLING', relatedChapters: ['CH12'] },
+  { term: 'Client-Side Routing', definition: 'Intercepting same-origin link navigations via History API (pushState/popstate), updating document.title, resetting focus to main content, and pairing with server/prerendered deep-link shells.', layer: 'BROWSER', relatedChapters: ['CH11', 'CH15'] },
+  { term: 'DataView', definition: 'Low-level binary view over an ArrayBuffer allowing explicit endianness reads and writes of mixed integer/float types (e.g. network packets or file headers).', layer: 'CORE', relatedChapters: ['CH05'] },
   { term: 'Trusted Types', definition: 'Browser security API enforced by CSP (require-trusted-types-for "script") blocking raw strings from entering DOM XSS sinks like innerHTML.', layer: 'BROWSER', relatedChapters: ['CH14'] },
   { term: 'XSS (Cross-Site Scripting)', definition: 'Vulnerability allowing attacker-controlled strings to execute as script inside a victim origin; prevented with safe sinks (textContent), sanitizers, and CSP.', layer: 'BROWSER', relatedChapters: ['CH09', 'CH14'] },
 ];

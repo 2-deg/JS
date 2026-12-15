@@ -193,3 +193,17 @@ button {
 .page-enter {
   animation: traceFadeUp 280ms var(--ease);
 }
+
+/* Coordinated light/dark View Transitions (disabled under prefers-reduced-motion) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

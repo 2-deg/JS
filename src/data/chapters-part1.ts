@@ -521,6 +521,7 @@ export const CHAPTERS_PART_1: ChapterContent[] = [
       { term: 'ES2025 Set Algebra', explanation: 'Set.prototype adds union, intersection, difference, symmetricDifference, isSubsetOf, isSupersetOf, and isDisjointFrom.' },
       { term: 'ES2025 RegExp.escape()', explanation: 'Safely escapes dynamic user input before building new RegExp(pattern), preventing regex injection and ReDoS syntax crashes.' },
       { term: 'ES2026 Math.sumPrecise() & Uint8Array Base64', explanation: 'Math.sumPrecise avoids catastrophic cancellation ([1e20, 0.1, -1e20] -> 0.1). Native Uint8Array Base64/Hex avoids atob/btoa Latin-1 traps.' },
+      { term: 'ArrayBuffer, TypedArrays & DataView', explanation: 'ArrayBuffer allocates raw bytes. TypedArrays (Uint8Array, Float16Array) interpret homogeneous elements in host endianness; DataView reads/writes mixed binary fields (e.g. getUint32(offset, true) for little-endian) cleanly across network protocols and file formats.' },
       { term: 'JSON.stringify Traps', explanation: 'Drops undefined keys, functions, and Symbols; throws TypeError on BigInt or circular refs; converts NaN/Infinity to null.' },
     ],
     comparisonTable: {

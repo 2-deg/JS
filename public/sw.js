@@ -1,7 +1,20 @@
 // Read-only static cache Service Worker for offline studying.
 // Strictly caches same-origin GET static assets; never executes untrusted code.
-const CACHE_NAME = 'tracejs-static-v1';
-const CORE_ASSETS = ['/', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'tracejs-static-v2';
+const CORE_ASSETS = [
+  '/',
+  '/roadmap',
+  '/story',
+  '/atlas',
+  '/case-studies',
+  '/practice',
+  '/projects',
+  '/revision',
+  '/glossary',
+  '/sources',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

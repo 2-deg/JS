@@ -35,9 +35,10 @@ export function createFooter(): HTMLElement {
             'ul',
             { className: 'footer-links' },
             h('li', null, h('a', { href: '/roadmap' }, '18-Chapter Roadmap')),
-            h('li', null, h('a', { href: '/atlas' }, 'Visual Concept Atlas')),
-            h('li', null, h('a', { href: '/case-studies' }, 'Real Website Case Studies')),
-            h('li', null, h('a', { href: '/projects' }, 'Project Library (P01–P09)'))
+            h('li', null, h('a', { href: '/story' }, 'Trace Crew & Storyboards')),
+            h('li', null, h('a', { href: '/atlas' }, 'Interactive Concept Lab (33)')),
+            h('li', null, h('a', { href: '/case-studies' }, 'Engineering Lab (20 + 8)')),
+            h('li', null, h('a', { href: '/projects' }, 'Project Ecosystem (P01–P21)'))
           )
         ),
         h(
@@ -47,8 +48,8 @@ export function createFooter(): HTMLElement {
           h(
             'ul',
             { className: 'footer-links' },
-            h('li', null, h('a', { href: '/practice' }, 'Question & Solution Bank')),
-            h('li', null, h('a', { href: '/revision' }, 'Revision Center')),
+            h('li', null, h('a', { href: '/practice' }, 'Practice Bank (583 Items)')),
+            h('li', null, h('a', { href: '/revision' }, 'Mastery Dashboard')),
             h('li', null, h('a', { href: '/glossary' }, 'Glossary')),
             h('li', null, h('a', { href: '/sources' }, 'Sources, Standards & Audit'))
           )

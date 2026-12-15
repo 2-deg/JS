@@ -14,6 +14,7 @@
 - **`docs/FINAL_SYSTEM_AUDIT.md`** — Final reconciliation (**94.6% = 35/37** applicable mandatory requirements verified, up from baseline **86.5% = 32/37**; 1 partial awaiting live HTTPS host verification, 1 blocked by missing Chromium binary)
 - **`e2e/README.md`** — Instructions for running the reproducible Playwright real-browser suite (`playwright.config.ts`, `e2e/trace.spec.ts`)
 - **`docs/DEPLOYMENT.md`** — Static hosting guide (Cloudflare Pages, Netlify, Vercel, Nginx, Apache), cache/SW behavior, post-deploy verification, and rollback procedure
+- **TRACE 2.0 Planning Suite:** `docs/TEXTBOOK_EXPANSION_PLAN.md`, `docs/CONCEPT_COVERAGE_MATRIX.md`, `docs/REAL_WORLD_CASE_STUDY_PLAN.md`, `docs/VISUAL_LEARNING_PLAN.md`, `docs/EDUCATIONAL_QUALITY_RUBRIC.md`
 - `docs/Javascript_Complete_Master_Research.md` — Primary master specification (*preserved untouched*)
 - `docs/JavaScript_Master_Research_Prompt.md` — Original user research prompt (*preserved untouched*)
 
@@ -26,7 +27,22 @@
 - **Quality & Bundle:** `npm run check` green (**11/11 Vitest suites, 50/50 tests passed**, 73 `src/` files validated, **27 prerendered non-root route shells + `/` + `404.html`**), `npm audit` = **0 vulnerabilities**, entry JS **`78.54 kB` raw / `26.28 kB` gzip**, CSS **`45.02 kB` raw / `10.89 kB` gzip**, **0 Vite warnings** (lazy question bank split into 3 chapter packs: `159.17–165.47 kB` raw + shared `31.67 kB` `legacy-enrichment`).
 - **Honest Blockers:** No Chromium/Playwright binary exists in this sandbox, so real-browser E2E (`REQ-TST-02`), visual screenshots, real-browser offline SW reload, Trusted Types report check, and live HTTPS HSTS verification remain pending outside the sandbox. Branch stays local on `arena/671cd6f7-js` (not merged, pushed, or deployed).
 
-## Release Candidate Tracker (`arena/671cd6f7-js`)
+## TRACE 2.0 Roadmap & Persistent Progress Tracker (`arena/671cd6f7-js`)
+
+- [x] **Phase 1** — Research verification (ES2026 June 2026 + Stage 4/3/2.7), concept inventory & 5 master planning docs
+- [ ] **Phase 2** — Textbook schema, `AnnotatedCodeBlock` (line-by-line inert teaching), `/lessons/:id` & `/studios/:slug` routes, lazy loaders & validator upgrades
+- [ ] **Phase 3** — Absolute beginner foundations & missing syntax (`CH01`–`CH02`: DNS/HTTP/HTTPS, browser arch, comments, operators/precedence, `if`/`switch`, loops, error handling)
+- [ ] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: functions, scope/closures/`this`, strings/arrays/collections/RegExp/Date/Intl/Unicode/binary, prototypes/classes/immutability/Proxy)
+- [ ] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17`: iterators/generators/modules/circular deps, abstract ops, realms, GC, ES2025/ES2026/Stage 4/3/2.7)
+- [ ] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`)
+- [ ] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`)
+- [ ] **Phase 8** — Real-World Website Engineering Studios (`ST-01`–`ST-18`, upgrading `CS-01`–`CS-08` + new flagship studios)
+- [ ] **Phase 9** — Inline doodles, SVG diagrams & new interactive Concept Labs (filling all 9 zero-sim chapters first)
+- [ ] **Phase 10** — Project expansion (`P01`–`P21`), question-to-lesson cross-linking (`668` Qs), glossary & learning paths
+- [ ] **Phase 11** — UI refinement, progressive disclosure, accessibility & lazy-chunk performance check
+- [ ] **Phase 12** — Independent educational depth audit, word-count recount & research reconciliation
+
+## Release Candidate Tracker (`arena/671cd6f7-js`, baseline `a63ff4a`)
 
 - [x] RC Task 1 — Final repository consistency (stale SW hash & file count synced)
 - [x] RC Task 2 — Performance optimization: split lazy `questions` chunk (`516.31 kB` → 3 chapter packs)

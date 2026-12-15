@@ -69,22 +69,22 @@ npm run check             # Full quality gate suite
 
 ## Persistent Phase 2–10 Development Tracker
 
-- **Current Phase:** Phase 6 — Real-World Website Engineering Laboratory
-- **Current Task:** Adding 20 interactive first-party UI demos with Before (HTML/CSS only) vs After (JS) toggles inside `/case-studies`
+- **Current Phase:** Phase 7 — Project-Based Learning Ecosystem
+- **Current Task:** Expanding project library from 9 to 21 progressive projects (7 Beginner, 7 Intermediate, 7 Advanced) with problem statements, objectives, progression links, manual tests, common mistakes, and extension challenges
 - **Baseline Commit:** `7b7ab0b` on `arena/671cd6f7-js`
-- **Last Successful Commit:** `7e78c8e` (Phase 2 & 4)
+- **Last Successful Commit:** `796e64e` (Phase 5)
 - **Blocked Tasks:** Headless real-browser Chromium/Playwright screenshot verification (no browser binary in sandbox; outbound allowlist blocks Chromium CDN downloads — documented honestly for Phase 10)
 - **Important Decisions:**
   - Preserve strict zero-learner-code-execution invariant and CSP `script-src 'self'; style-src 'self'`.
   - Keep schema backward-compatible (`sanitizeImportedProgress` migrates v1 backups cleanly to v2 mastery fields).
-  - Lazy-load expanded 540+ question bank chunk so initial landing bundle stays fast.
+  - Lazy-load heavy routes & expanded 540+ question bank chunk in Phase 9/10 so initial landing bundle stays fast.
 
 - [x] **Phase 1 (Baseline `7b7ab0b`):** Foundation, 18 chapters, 61 questions, 19 SVG diagrams, 5 interactive steppers, 8 case studies, 9 projects, revision queue, glossary, sources, CSP guard, 5 Vitest suites
 - [x] **Phase 2:** Comprehensive curriculum depth expansion (`src/data/curriculum-depth.ts` — 3-tier Beginner/Intermediate/Advanced switcher, history, internals, perf/security, interview lens, spec vs community note, focus mode, native `<progress>` reading bar)
 - [ ] **Phase 3:** Complete Question & Assessment System (540+ unique non-repetitive questions across 6 categories + Assessment Runner with timed/untimed/mistake-review/bookmarked/weak-topic/history modes)
 - [x] **Phase 4:** Visual Storytelling & Character Universe (10 recurring hand-drawn SVG doodle characters, 18 chapter comic strips, analogy limits, `/story` page, indexed in Cmd+K search)
 - [x] **Phase 5:** Interactive Concept Laboratory (`src/components/labEngine.ts`, `src/data/lab-sims*.ts` — 28 JSON sims + 5 bespoke steppers = **33 interactive visualizers**, Play/Pause/Prev/Next/Reset/Speed/Timeline scrubber/Memory & Queue inspector/Compare/Fullscreen `<dialog>`)
-- [ ] **Phase 6:** Real-World Website Engineering Laboratory (20 interactive first-party UI demos with Before HTML/CSS vs After JS toggle)
+- [x] **Phase 6:** Real-World Website Engineering Laboratory (`src/data/eng-lab.ts`, `src/components/engLabDemos.ts` — **20 interactive first-party UI demos** with Before HTML/CSS vs After JS toggle + 8 deep architectural reconstructions)
 - [ ] **Phase 7:** Project-Based Learning Ecosystem (21 progressive projects: 7 beginner, 7 intermediate, 7 advanced)
 - [ ] **Phase 8:** Personalised Learning & Mastery System (study duration, daily/weekly goals, honest streak math, mastery calculation, weak-topic detection, activity feed, rule-based recommendations)
 - [ ] **Phase 9:** Premium UI/UX Audit, Cinematic 7-section Landing, Focus Mode & View-Transition Theme Switching

@@ -1,9 +1,39 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
+import { createEngLabCard } from '../components/engLabDemos';
 import { CASE_STUDIES, IDIOM_COMPARISONS, LAYER_COMPARISONS } from '../data/case-studies';
+import { ENG_LAB_SPECS } from '../data/eng-lab';
 import { h } from '../utils/dom';
 
 export function renderCaseStudiesPage(): HTMLElement {
+  const categories = ['All', ...new Set(ENG_LAB_SPECS.map((s) => s.category))];
+  let activeCat = 'All';
+  const catBar = h('div', { className: 'filter-bar' });
+  const demoGrid = h('div', { className: 'grid-2' });
+
+  const renderDemos = () => {
+    catBar.replaceChildren(
+      ...categories.map((cat) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pill',
+            'aria-pressed': String(activeCat === cat),
+            onClick: () => {
+              activeCat = cat;
+              renderDemos();
+            },
+          },
+          cat === 'All' ? `All (${ENG_LAB_SPECS.length})` : cat
+        )
+      )
+    );
+    const list = activeCat === 'All' ? ENG_LAB_SPECS : ENG_LAB_SPECS.filter((s) => s.category === activeCat);
+    demoGrid.replaceChildren(...list.map((s) => createEngLabCard(s)));
+  };
+  renderDemos();
+
   return h(
     'div',
     { className: 'page-enter' },
@@ -13,18 +43,18 @@ export function renderCaseStudiesPage(): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, 'Real Websites as Architectural Case Studies'),
-        h('h1', null, 'Familiar interfaces, decoded'),
+        h('span', { className: 'eyebrow' }, 'Real-World Website Engineering Laboratory'),
+        h('h1', null, 'Familiar interfaces, decoded & rebuilt'),
         h(
           'p',
           { className: 'lead' },
-          'Eight hypothetical educational reconstructions grounded in public WHATWG and W3C standards. No proprietary source code is ever inferred or claimed.'
+          '20 interactive first-party UI demos comparing Before (HTML/CSS only) vs After (+ JavaScript), plus 8 detailed hypothetical architectural reconstructions grounded in public WHATWG and W3C standards.'
         ),
         h(
           'div',
           { className: 'callout callout-amber' },
           h('span', { className: 'callout-title' }, 'Epistemic transparency label'),
-          h('p', null, 'Every snippet below is an original illustrative reconstruction showing how standard Web APIs solve the interaction — not proprietary code from YouTube, Amazon, Google, WhatsApp, GitHub, or Netflix.')
+          h('p', null, 'Every demo and snippet below is an original educational reconstruction showing how standard Web APIs solve the interaction — not proprietary source code from YouTube, Amazon, Google, WhatsApp, GitHub, Notion, or Netflix.')
         )
       )
     ),
@@ -34,6 +64,15 @@ export function renderCaseStudiesPage(): HTMLElement {
       h(
         'div',
         { className: 'container stack-lg' },
+        // Phase 6: 20 Interactive Before/After Demos
+        h(
+          'section',
+          { className: 'stack-md' },
+          h('h2', null, `Interactive Engineering Lab (${ENG_LAB_SPECS.length} Before/After Demos)`),
+          catBar,
+          demoGrid
+        ),
+        h('h2', { className: 'section-border section-tight' }, '8 Deep Architectural Reconstructions'),
         ...CASE_STUDIES.map((cs) =>
           h(
             'article',

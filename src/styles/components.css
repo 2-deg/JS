@@ -1404,6 +1404,82 @@ dialog.zoom-dialog::backdrop {
   gap: 14px;
 }
 
+/* ---------- Phase 6: Real-World Engineering Lab ---------- */
+.demo-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.demo-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 0.95rem;
+}
+
+.demo-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grid-3-compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .grid-3-compact {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reading-progress-inline {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--border);
+}
+
+.reading-progress-inline::-webkit-progress-bar {
+  background: var(--border);
+}
+
+.reading-progress-inline::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.reading-progress-inline::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.demo-theme-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f8f6f1;
+  color: #16181d;
+  border: 1px solid #d5d0c6;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.demo-theme-dark {
+  background: #0f1115;
+  color: #e9ecf1;
+  border-color: #2f3542;
+}
+
 /* Form controls */
 .input,
 .select,

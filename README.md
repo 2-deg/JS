@@ -39,7 +39,7 @@ See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation
 - [x] **T2.1-06** — Deep Lesson Expansion Wave A (`CH03`–`CH06`, `+14` lessons / `+28` Node-v22-verified annotated examples)
 - [x] **T2.1-07** — Deep Lesson Expansion Wave B (`CH07`–`CH11`, `+16` lessons / `18/18` Node-v22 snippets verified)
 - [x] **T2.1-08** — Deep Lesson Expansion Wave C (`CH12`–`CH16`, `CH18`, `+16` lessons / `16/16` Node-v22 snippets verified → **`94` total lessons**)
-- [ ] **T2.1-09** — Trace Crew Storyboard & inline comic expansion (`54` → `150+` panels)
+- [x] **T2.1-09** — Trace Crew Storyboard & inline comic expansion (`54` → **`162` panels** across `54` strips)
 - [ ] **T2.1-10** — Glossary expansion (`81` → `250+` terms)
 - [ ] **T2.1-11** — Guided Project Experiences (`P01`–`P21`)
 - [ ] **T2.1-12** — Educationally relevant question-to-lesson linking across all `668` questions

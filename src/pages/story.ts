@@ -1,9 +1,49 @@
 import { createComicStrip, renderCastAvatar } from '../components/storyCast';
 import { CHAPTER_STORYBOARDS, TRACE_CREW } from '../data/characters';
+import { EXTRA_STORYBOARDS } from '../data/characters-extra';
 import { h } from '../utils/dom';
 
 export function renderStoryPage(): HTMLElement {
-  const boards = Object.values(CHAPTER_STORYBOARDS);
+  const baseBoards = Object.values(CHAPTER_STORYBOARDS);
+  const allBoards = [...baseBoards, ...EXTRA_STORYBOARDS].sort((a, b) => a.chapterId.localeCompare(b.chapterId));
+  const totalPanels = allBoards.reduce((sum, b) => sum + b.panels.length, 0);
+
+  let selectedCh = 'ALL';
+  const chList = ['ALL', ...Array.from(new Set(allBoards.map((b) => b.chapterId))).sort()];
+  const filterBar = h('div', { className: 'filter-bar' });
+  const boardsHost = h('div', { className: 'stack-md' });
+
+  const renderBoards = () => {
+    filterBar.replaceChildren(
+      ...chList.map((ch) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pill',
+            'aria-pressed': String(selectedCh === ch),
+            onClick: () => {
+              selectedCh = ch;
+              renderBoards();
+            },
+          },
+          ch === 'ALL' ? `All (${allBoards.length} strips)` : `${ch} (${allBoards.filter((b) => b.chapterId === ch).length})`
+        )
+      )
+    );
+    const list = selectedCh === 'ALL' ? allBoards : allBoards.filter((b) => b.chapterId === selectedCh);
+    boardsHost.replaceChildren(
+      ...list.map((board) =>
+        h(
+          'div',
+          { className: 'stack-xs' },
+          createComicStrip(board),
+          h('div', null, h('a', { href: `/chapters/${board.chapterId.toLowerCase()}`, className: 'btn btn-sm' }, `Open full ${board.chapterId} lesson →`))
+        )
+      )
+    );
+  };
+  renderBoards();
 
   return h(
     'div',
@@ -14,12 +54,12 @@ export function renderStoryPage(): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, 'Visual Storytelling Universe'),
+        h('span', { className: 'eyebrow' }, `Visual Storytelling Universe · ${allBoards.length} Strips · ${totalPanels} Panels`),
         h('h1', null, 'Meet the Trace Crew'),
         h(
           'p',
           { className: 'lead' },
-          'Ten recurring hand-drawn characters represent every major layer of JavaScript and the browser — paired with 18 chapter storyboards that explicitly mark where each metaphor stops being technically exact.'
+          `Ten recurring hand-drawn characters represent every major layer of JavaScript and the browser — paired with ${allBoards.length} chapter storyboards (${totalPanels} panels) that explicitly mark where each metaphor stops being technically exact.`
         )
       )
     ),
@@ -59,15 +99,9 @@ export function renderStoryPage(): HTMLElement {
         h(
           'section',
           { className: 'stack-md section-border section-tight' },
-          h('h2', null, `All ${boards.length} Chapter Comic Storyboards`),
-          ...boards.map((board) =>
-            h(
-              'div',
-              { className: 'stack-xs' },
-              createComicStrip(board),
-              h('div', null, h('a', { href: `/chapters/${board.chapterId.toLowerCase()}`, className: 'btn btn-sm' }, `Open full ${board.chapterId} lesson →`))
-            )
-          )
+          h('h2', null, `All ${allBoards.length} Chapter Comic Storyboards (${totalPanels} Panels)`),
+          filterBar,
+          boardsHost
         )
       )
     )

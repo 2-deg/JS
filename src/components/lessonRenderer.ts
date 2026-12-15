@@ -1,4 +1,5 @@
 import { CAST_BY_ID } from '../data/characters';
+import { getExtraStoryboardsForChapter } from '../data/characters-extra';
 import { EXTRA_DIAGRAMS } from '../data/diagrams-extra';
 import { SOURCES } from '../data/sources';
 import type { ConceptLesson } from '../types/schema';
@@ -6,7 +7,7 @@ import { h } from '../utils/dom';
 import { createCodeBlock } from './codeBlock';
 import { renderConceptDiagram } from './conceptDiagram';
 import { createDiagramViewer } from './diagramViewer';
-import { renderCastAvatar } from './storyCast';
+import { createComicStrip, renderCastAvatar } from './storyCast';
 
 export function renderInlineDoodle(
   doodle: NonNullable<ConceptLesson['doodle']>
@@ -104,7 +105,17 @@ export function renderConceptLessonBody(lesson: ConceptLesson): HTMLElement {
         : null,
       h('p', { className: 'lesson-prose' }, lesson.whyItExists),
       lesson.historicalMotivation ? h('p', { className: 'lesson-prose muted' }, lesson.historicalMotivation) : null,
-      lesson.doodle ? renderInlineDoodle(lesson.doodle) : null
+      lesson.doodle ? renderInlineDoodle(lesson.doodle) : null,
+      (() => {
+        const strips = getExtraStoryboardsForChapter(lesson.chapterId);
+        if (strips.length === 0) return null;
+        return h(
+          'details',
+          { className: 'lesson-details' },
+          h('summary', null, `Read ${strips.length} Trace Crew concept comic${strips.length > 1 ? 's' : ''} (${lesson.chapterId})`),
+          h('div', { className: 'stack-md' }, ...strips.map((st) => createComicStrip(st)))
+        );
+      })()
     ),
 
     // 3. Analogy + mapping + where it breaks

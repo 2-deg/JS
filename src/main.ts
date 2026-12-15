@@ -8,7 +8,7 @@ import './styles/components.css';
 import './styles/textbook.css';
 
 import { createFooter } from './components/footer';
-import { createHeader } from './components/header';
+import { createHeader, createMobileBottomNav } from './components/header';
 import { renderHomePage } from './pages/home';
 import { h } from './utils/dom';
 import { getCurrentRoute, initRouter, onRouteChange, type RouteMatch } from './utils/router';
@@ -150,9 +150,10 @@ function bootstrap(): void {
 
   const mainEl = h('main', { id: 'main-content', className: 'main-content', tabindex: -1 });
   const headerSlot = h('div');
+  const mobileNavSlot = h('div');
   const footerEl = createFooter();
 
-  root.replaceChildren(headerSlot, mainEl, footerEl);
+  root.replaceChildren(headerSlot, mainEl, footerEl, mobileNavSlot);
 
   let renderSeq = 0;
   const updateView = (route: RouteMatch) => {
@@ -164,6 +165,7 @@ function bootstrap(): void {
           ? `${route.id} — Trace JavaScript`
           : TITLE_MAP[route.name];
     headerSlot.replaceChildren(createHeader(route, () => void openSearchLazy()));
+    mobileNavSlot.replaceChildren(createMobileBottomNav(route));
 
     if (route.name === 'home') {
       mainEl.replaceChildren(renderHomePage());

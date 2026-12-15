@@ -12,7 +12,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run validate:content && npm run test && npm run build"
+    "check": "npm run typecheck && npm run validate:content && npm run build && npm run test"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",

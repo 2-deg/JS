@@ -13,6 +13,7 @@
 - **`docs/RESEARCH_GAP_ANALYSIS.md`** — All 13 defects/gaps remediated (`6f40e09`–Task 10), honest remaining blockers/notes, and resolved plan conflicts
 - **`docs/FINAL_SYSTEM_AUDIT.md`** — Final reconciliation (**94.6% = 35/37** applicable mandatory requirements verified, up from baseline **86.5% = 32/37**; 1 partial awaiting live HTTPS host verification, 1 blocked by missing Chromium binary)
 - **`e2e/README.md`** — Instructions for running the reproducible Playwright real-browser suite (`playwright.config.ts`, `e2e/trace.spec.ts`)
+- **`docs/DEPLOYMENT.md`** — Static hosting guide (Cloudflare Pages, Netlify, Vercel, Nginx, Apache), cache/SW behavior, post-deploy verification, and rollback procedure
 - `docs/Javascript_Complete_Master_Research.md` — Primary master specification (*preserved untouched*)
 - `docs/JavaScript_Master_Research_Prompt.md` — Original user research prompt (*preserved untouched*)
 
@@ -31,7 +32,7 @@
 - [x] RC Task 2 — Performance optimization: split lazy `questions` chunk (`516.31 kB` → 3 chapter packs)
 - [x] RC Task 3 — Real-browser verification check (no browser binary in sandbox; Playwright suite preserved, `REQ-TST-02` remains `BLOCKED`)
 - [x] RC Task 4 — Final security configuration verification across 5 host profiles (fixed Nginx `add_header` inheritance, Apache `sw.js` exclusion & HTTPS redirect, removed deprecated `interest-cohort=()`)
-- [ ] RC Task 5 — Deployment readiness guide (`docs/DEPLOYMENT.md`)
+- [x] RC Task 5 — Deployment readiness guide (`docs/DEPLOYMENT.md`)
 - [ ] RC Task 6 — Final verification suite & audit doc sync
 - [ ] RC Task 7 — Final release handover
 

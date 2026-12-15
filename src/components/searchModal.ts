@@ -2,6 +2,7 @@ import { CASE_STUDIES } from '../data/case-studies';
 import { CHAPTERS } from '../data/chapters';
 import { TRACE_CREW } from '../data/characters';
 import { GLOSSARY } from '../data/glossary';
+import { LAB_SIMULATIONS } from '../data/lab-sims';
 import { PROJECTS } from '../data/projects';
 import { QUESTIONS } from '../data/questions';
 import { SOURCES } from '../data/sources';
@@ -45,6 +46,17 @@ export function buildSearchIndex(): SearchDocument[] {
       subtitle: `${viz.id} · ${viz.chapterId} · ${viz.subtitle}`,
       keywords: viz.subtitle + ' stepper interactive diagram ' + viz.chapterId,
       route: `/atlas?viz=${viz.id}`,
+    });
+  }
+
+  for (const sim of LAB_SIMULATIONS) {
+    docs.push({
+      id: sim.id,
+      kind: 'Visualizer',
+      title: sim.title,
+      subtitle: `${sim.id} · ${sim.chapterId} · ${sim.subtitle}`,
+      keywords: `${sim.domain} ${sim.subtitle} lab simulation interactive`,
+      route: '/atlas',
     });
   }
 

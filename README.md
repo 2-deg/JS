@@ -69,10 +69,10 @@ npm run check             # Full quality gate suite
 
 ## Persistent Phase 2–10 Development Tracker
 
-- **Current Phase:** Phase 5 — Interactive JavaScript Concept Laboratory
-- **Current Task:** Expanding visual atlas into 30+ interactive predefined JSON simulations with Play/Pause/Speed/Timeline scrubber/Memory inspector/Comparison/Fullscreen
+- **Current Phase:** Phase 6 — Real-World Website Engineering Laboratory
+- **Current Task:** Adding 20 interactive first-party UI demos with Before (HTML/CSS only) vs After (JS) toggles inside `/case-studies`
 - **Baseline Commit:** `7b7ab0b` on `arena/671cd6f7-js`
-- **Last Successful Commit:** Phase 2 & 4 commit (pending below)
+- **Last Successful Commit:** `7e78c8e` (Phase 2 & 4)
 - **Blocked Tasks:** Headless real-browser Chromium/Playwright screenshot verification (no browser binary in sandbox; outbound allowlist blocks Chromium CDN downloads — documented honestly for Phase 10)
 - **Important Decisions:**
   - Preserve strict zero-learner-code-execution invariant and CSP `script-src 'self'; style-src 'self'`.
@@ -83,7 +83,7 @@ npm run check             # Full quality gate suite
 - [x] **Phase 2:** Comprehensive curriculum depth expansion (`src/data/curriculum-depth.ts` — 3-tier Beginner/Intermediate/Advanced switcher, history, internals, perf/security, interview lens, spec vs community note, focus mode, native `<progress>` reading bar)
 - [ ] **Phase 3:** Complete Question & Assessment System (540+ unique non-repetitive questions across 6 categories + Assessment Runner with timed/untimed/mistake-review/bookmarked/weak-topic/history modes)
 - [x] **Phase 4:** Visual Storytelling & Character Universe (10 recurring hand-drawn SVG doodle characters, 18 chapter comic strips, analogy limits, `/story` page, indexed in Cmd+K search)
-- [ ] **Phase 5:** Interactive Concept Laboratory (32 predefined JSON simulators with play/pause/speed/scrubber/memory inspector/comparison/fullscreen `<dialog>`)
+- [x] **Phase 5:** Interactive Concept Laboratory (`src/components/labEngine.ts`, `src/data/lab-sims*.ts` — 28 JSON sims + 5 bespoke steppers = **33 interactive visualizers**, Play/Pause/Prev/Next/Reset/Speed/Timeline scrubber/Memory & Queue inspector/Compare/Fullscreen `<dialog>`)
 - [ ] **Phase 6:** Real-World Website Engineering Laboratory (20 interactive first-party UI demos with Before HTML/CSS vs After JS toggle)
 - [ ] **Phase 7:** Project-Based Learning Ecosystem (21 progressive projects: 7 beginner, 7 intermediate, 7 advanced)
 - [ ] **Phase 8:** Personalised Learning & Mastery System (study duration, daily/weekly goals, honest streak math, mastery calculation, weak-topic detection, activity feed, rule-based recommendations)

@@ -48,7 +48,7 @@ const FEATURE_LABS = [
     cta: 'Launch Engineering Lab',
   },
   {
-    tag: '583 Unique Questions',
+    tag: '668 Unique Questions',
     title: 'Assessment & Practice Engine',
     desc: '213 conceptual MCQs, 98 predict-output, 99 coding rubrics, 61 debugging, 58 scenario, and 54 interview prep items with timed runner.',
     href: '/practice',
@@ -104,7 +104,7 @@ export function renderHomePage(): HTMLElement {
               { className: 'row-wrap' },
               h('span', { className: 'badge badge-core' }, '18 Chapters'),
               h('span', { className: 'badge badge-browser' }, '33 Visualizers'),
-              h('span', { className: 'badge badge-verified' }, '583 Questions'),
+              h('span', { className: 'badge badge-verified' }, '668 Questions'),
               h('span', { className: 'badge' }, '21 Projects · 20 Live UI Demos')
             )
           ),

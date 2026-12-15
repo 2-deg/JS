@@ -48,7 +48,7 @@ export function createFooter(): HTMLElement {
           h(
             'ul',
             { className: 'footer-links' },
-            h('li', null, h('a', { href: '/practice' }, 'Practice Bank (583 Items)')),
+            h('li', null, h('a', { href: '/practice' }, 'Practice Bank (668 Items)')),
             h('li', null, h('a', { href: '/revision' }, 'Mastery Dashboard')),
             h('li', null, h('a', { href: '/glossary' }, 'Glossary')),
             h('li', null, h('a', { href: '/sources' }, 'Sources, Standards & Audit'))

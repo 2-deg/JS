@@ -249,6 +249,9 @@ export interface QuestionItem {
   expectedOutput?: string;
   solutionCode?: string;
   alternativeSolution?: string;
+  alternativeComparison?: string;
+  modelAnswer?: string;
+  keyPoints?: string[];
   solutionExplanation: string;
   complexity?: string;
   testCases?: ManualTestCase[];

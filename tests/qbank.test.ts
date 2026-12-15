@@ -59,4 +59,20 @@ describe('Expanded 540+ Question Bank Quality & Uniqueness', () => {
       }
     }
   });
+
+  it('covers all 18 chapters with >= 5 standalone open-ended conceptual questions (>= 90 total) and keeps all 208 MCQs', () => {
+    const mcqs = QUESTIONS.filter((q) => q.type === 'mcq-single' || q.type === 'mcq-multi');
+    expect(mcqs.length).toBeGreaterThanOrEqual(208);
+
+    const open = QUESTIONS.filter((q) => q.type === 'conceptual');
+    expect(open.length).toBeGreaterThanOrEqual(90);
+    for (let i = 1; i <= 18; i++) {
+      const ch = `CH${String(i).padStart(2, '0')}`;
+      const count = open.filter((q) => q.chapterId === ch).length;
+      expect(count, `${ch} should have >= 5 standalone conceptual questions`).toBeGreaterThanOrEqual(5);
+    }
+    for (const q of open) {
+      expect(q.solutionExplanation.trim().length, `${q.id} explanation missing`).toBeGreaterThan(20);
+    }
+  });
 });

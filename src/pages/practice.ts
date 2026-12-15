@@ -18,7 +18,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
   let chapterFilter = initialChapterId
     ? initialChapterId.toUpperCase()
     : params.get('chapter')?.toUpperCase() || 'ALL';
-  let categoryFilter: 'ALL' | QuestionCategory = 'ALL';
+  let categoryFilter: 'ALL' | QuestionCategory | 'open-conceptual' = 'ALL';
   let diffFilter: 'ALL' | DifficultyTier = 'ALL';
   let query = '';
   let page = 1;
@@ -48,7 +48,8 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     'select',
     { className: 'select', 'aria-label': 'Filter by category' },
     h('option', { value: 'ALL' }, 'All 6 categories'),
-    h('option', { value: 'conceptual' }, 'Conceptual MCQs'),
+    h('option', { value: 'conceptual' }, 'Conceptual (MCQ + open-ended)'),
+    h('option', { value: 'open-conceptual' }, 'Open-ended conceptual (self-check)'),
     h('option', { value: 'predict' }, 'Predict the output'),
     h('option', { value: 'coding' }, 'Coding problems (manual rubric)'),
     h('option', { value: 'debugging' }, 'Debugging exercises'),
@@ -307,7 +308,8 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
       if (mode === 'bookmarked' && !st.bookmarkedQuestions.includes(q.id)) return false;
       if (mode === 'weak' && !weakSet.has(q.chapterId)) return false;
       if (chapterFilter !== 'ALL' && q.chapterId !== chapterFilter) return false;
-      if (categoryFilter !== 'ALL' && getQuestionCategory(q) !== categoryFilter) return false;
+      if (categoryFilter === 'open-conceptual' && q.type !== 'conceptual') return false;
+      if (categoryFilter !== 'ALL' && categoryFilter !== 'open-conceptual' && getQuestionCategory(q) !== categoryFilter) return false;
       if (diffFilter !== 'ALL' && q.difficulty !== diffFilter) return false;
       if (qText && !`${q.id} ${q.prompt} ${q.subtopic ?? ''} ${q.tags.join(' ')}`.toLowerCase().includes(qText)) return false;
       return true;
@@ -370,7 +372,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
   };
 
   chSelect.addEventListener('change', () => { chapterFilter = chSelect.value; page = 1; render(); });
-  catSelect.addEventListener('change', () => { categoryFilter = catSelect.value as 'ALL' | QuestionCategory; page = 1; render(); });
+  catSelect.addEventListener('change', () => { categoryFilter = catSelect.value as 'ALL' | QuestionCategory | 'open-conceptual'; page = 1; render(); });
   diffSelect.addEventListener('change', () => { diffFilter = diffSelect.value as 'ALL' | DifficultyTier; page = 1; render(); });
   searchInput.addEventListener('input', () => { query = searchInput.value; page = 1; render(); });
 

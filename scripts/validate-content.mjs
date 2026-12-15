@@ -103,8 +103,15 @@ if (visited !== chapters.length) {
   errors.push(`[DAG] Cycle detected among chapter prerequisites (${visited}/${chapters.length} sorted)`);
 }
 
-// Unique Question IDs & valid chapter refs (base + expanded 540+ bank)
-const qFiles = ['questions-part1.ts', 'questions-part2.ts', 'questions-part3.ts'];
+// Unique Question IDs & valid chapter refs (base + open-ended conceptual + expanded qbank)
+const qFiles = [
+  'questions-part1.ts',
+  'questions-part2.ts',
+  'questions-part3.ts',
+  'qbank/conceptual-part1.ts',
+  'qbank/conceptual-part2.ts',
+  'qbank/conceptual-part3.ts',
+];
 const qbFiles = fs.readdirSync(path.join(SRC_DIR, 'data', 'qbank')).filter((f) => f.startsWith('ch') && f.endsWith('.ts'));
 const qIds = new Set();
 let qCount = 0;

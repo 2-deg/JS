@@ -209,11 +209,27 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
       q.expectedOutput
         ? h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Expected Output'), h('pre', { className: 'code-pre' }, h('code', null, q.expectedOutput)))
         : null,
+      q.modelAnswer
+        ? h(
+            'div',
+            { className: 'callout callout-teal' },
+            h('span', { className: 'callout-title' }, 'Model Answer'),
+            h('p', null, q.modelAnswer)
+          )
+        : null,
+      q.keyPoints && q.keyPoints.length > 0
+        ? h(
+            'div',
+            { className: 'stack-sm' },
+            h('strong', null, 'Key points to cover:'),
+            h('ul', null, ...q.keyPoints.map((kp) => h('li', null, kp)))
+          )
+        : null,
       q.solutionCode
         ? createCodeBlock({
             code: q.solutionCode,
             language: q.language ?? 'js',
-            label: 'Reference Solution',
+            label: q.type === 'conceptual' ? 'Illustrative Example' : 'Reference Solution',
             role: 'fix',
             verification: q.verification,
           })
@@ -227,6 +243,9 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             role: 'alternative',
             verification: q.verification,
           })
+        : null,
+      q.alternativeComparison
+        ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Trade-off comparison: '), q.alternativeComparison)
         : null,
       q.complexity ? h('p', null, h('strong', null, 'Complexity: '), q.complexity) : null,
       q.commonMistakes && q.commonMistakes.length > 0

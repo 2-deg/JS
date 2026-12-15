@@ -1,4 +1,7 @@
 import type { QuestionCategory, QuestionItem } from '../types/schema';
+import { CONCEPTUAL_PART_1 } from './qbank/conceptual-part1';
+import { CONCEPTUAL_PART_2 } from './qbank/conceptual-part2';
+import { CONCEPTUAL_PART_3 } from './qbank/conceptual-part3';
 import { QBANK_CH01_03 } from './qbank/ch01-03';
 import { QBANK_CH04_06 } from './qbank/ch04-06';
 import { QBANK_CH07_09 } from './qbank/ch07-09';
@@ -13,6 +16,9 @@ export const QUESTIONS: QuestionItem[] = [
   ...QUESTIONS_PART_1,
   ...QUESTIONS_PART_2,
   ...QUESTIONS_PART_3,
+  ...CONCEPTUAL_PART_1,
+  ...CONCEPTUAL_PART_2,
+  ...CONCEPTUAL_PART_3,
   ...QBANK_CH01_03,
   ...QBANK_CH04_06,
   ...QBANK_CH07_09,

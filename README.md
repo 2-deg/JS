@@ -25,6 +25,16 @@
 - **Quality & Bundle:** `npm run check` green (**11/11 Vitest suites, 49/49 tests passed**, 69 `src/` files validated, **27 prerendered static routes + `404.html`**), `npm audit` = **0 vulnerabilities**, entry JS **`78.21 kB` raw / `26.12 kB` gzip**, CSS **`45.02 kB` raw / `10.89 kB` gzip** (`questions-*.js` lazy chunk: `516.31 kB` raw / `180.69 kB` gzip).
 - **Honest Blockers:** No Chromium/Playwright binary exists in this sandbox, so real-browser E2E (`REQ-TST-02`), visual screenshots, real-browser offline SW reload, Trusted Types report check, and live HTTPS HSTS verification remain pending outside the sandbox. Branch stays local on `arena/671cd6f7-js` (not merged, pushed, or deployed).
 
+## Release Candidate Tracker (`arena/671cd6f7-js`)
+
+- [x] RC Task 1 — Final repository consistency (stale SW hash & file count synced)
+- [ ] RC Task 2 — Performance evaluation of lazy `questions` chunk (`516.31 kB` raw / `180.69 kB` gzip)
+- [ ] RC Task 3 — Real-browser verification check (Chromium availability & blocker documentation)
+- [ ] RC Task 4 — Final security configuration verification across 5 host profiles
+- [ ] RC Task 5 — Deployment readiness guide (`docs/DEPLOYMENT.md`)
+- [ ] RC Task 6 — Final verification suite & audit doc sync
+- [ ] RC Task 7 — Final release handover
+
 ## Scripts
 
 ```bash

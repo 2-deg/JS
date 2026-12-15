@@ -35,7 +35,7 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 | **UI/UX, Search, Perf, Security & Testing** (`REQ-UX-01`–`03`, `REQ-SEC-01`, `REQ-TST-01`–`02`) | 6 | 4 | 1 | 1 | **66.7%** |
 | **TOTAL APPLICABLE MANDATORY** | **37** | **35** | **1** | **1** | **94.6%** |
 
-*Recommended (`REQ-OFF-01` — Service Worker offline caching):* **Verified in isolated Node VM + build manifest** (`tracejs-static-7b221faa18e1`, 37 hashed assets), **real-browser offline reload remains `BLOCKED` pending Chromium**.
+*Recommended (`REQ-OFF-01` — Service Worker offline caching):* **Verified in isolated Node VM + build manifest** (`tracejs-static-31a4b65aeb21`, 37 hashed assets), **real-browser offline reload remains `BLOCKED` pending Chromium**.
 
 ---
 
@@ -67,7 +67,7 @@ Formula (unchanged denominator — **37 applicable mandatory requirements**, exc
 |---|---|---|---|
 | Strict no-learner-code-execution (`src/` scan) | Yes (`validate-content.mjs`) | **Yes** (69 `src/` files, 0 sinks) | Pending Chromium CSP console audit |
 | HTTP Security Headers (`_headers`, `vercel.json`, `.htaccess`, `nginx.conf.example`) | **Yes** (all 4 configs) | **Yes** (`verify-headers.mjs` on `127.0.0.1:4173` — CSP, `frame-ancestors 'none'`, `Report-Only` Trusted Types, `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`) | **NO** — HTTPS `Strict-Transport-Security`, `upgrade-insecure-requests`, and Trusted Types browser enforcement pending live deploy + Chromium |
-| Offline Service Worker (`dist/sw.js`) | **Yes** (`tracejs-static-7b221faa18e1`, 37 assets) | **Yes** (`tests/sw.test.ts` isolated VM: install resilience, cache eviction, offline `503` + `/` fallback) | **BLOCKED** — real Chromium SW offline reload pending |
+| Offline Service Worker (`dist/sw.js`) | **Yes** (`tracejs-static-31a4b65aeb21`, 37 assets) | **Yes** (`tests/sw.test.ts` isolated VM: install resilience, cache eviction, offline `503` + `/` fallback) | **BLOCKED** — real Chromium SW offline reload pending |
 | Reference Coding Solutions (`src/data/`) | **Yes** (99 coding, 41 w/ alternatives) | **Yes** (`tests/solutions.test.ts` isolated Node `vm` verifying actual snippets) | N/A (dev-side verification only; browser stays inert) |
 | Visual Layout, Responsive Breakpoints, A11y / Screen Reader, Lighthouse | **Yes** (`e2e/trace.spec.ts`, `playwright.config.ts`, `e2e/README.md`) | `jsdom` DOM/focus tests only (**not** substituted for real browser) | **BLOCKED** — zero Chromium/Playwright binary in sandbox |
 

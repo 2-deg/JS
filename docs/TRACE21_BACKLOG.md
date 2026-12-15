@@ -33,7 +33,7 @@
 - [x] **T2.1-10** — Expand **Glossary** (`81` → **`266` terms**, zero duplicates, `CORE`/`BROWSER`/`SERVER`/`TOOLING`/`FRAMEWORK` tags in `src/data/glossary-extra-{a,b}.ts`)
 - [x] **T2.1-11** — **Guided Project Experiences** (`21/21` `P01`–`P21` clinics in `src/data/project-guides.ts`: `72` valid lesson refs, debugging clinics, test plans & rubrics inside `src/pages/projects.ts`)
 - [x] **T2.1-12** — **Question-to-Lesson Integration** — High-precision same-chapter overlay (`src/data/textbook/questionLinks.ts`, `≥2` exact domain-token matches to lesson titles → `178` + `83` = **`261` verified links**, `407` cross-cutting kept at Chapter Practice level; zero forced padding)
-- [ ] **T2.1-13** — Independent final TRACE 2.1 depth audit (`docs/TRACE21_FINAL_AUDIT.md`), recounting every category separately, syncing `home.ts`/`footer.ts`/`README.md`, running full `npm run check`, and reporting honestly what is Complete, Partial, Blocked, or Deferred.
+- [x] **T2.1-13** — Independent final TRACE 2.1 depth audit (`docs/TRACE21_FINAL_AUDIT.md`), UI/README exact count sync, `EXTRA_DIAGRAMS` + `ch*b.ts` checks in `scripts/validate-content.mjs`, full `npm run check` + `npm audit` (`0` vulnerabilities)
 
 ## Non-Negotiable Constraints
 - Zero learner code execution (`eval`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `srcdoc`, `unsafe-inline`/`unsafe-eval`).

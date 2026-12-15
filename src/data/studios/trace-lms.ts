@@ -8,7 +8,7 @@ export const TRACE_LMS_STUDIO: EngineeringStudio = {
   category: 'Architecture & Security',
   readingMinutes: 6,
   epistemicLabel: 'Verified Source Code — every claim in this studio corresponds directly to real files in this repository (2-deg/JS).',
-  overview: 'Instead of hand-waving about distant tech companies, inspect the exact platform you are reading right now! Trace proves you can build a rich 18-chapter textbook, 668-item quiz runner, 42 visualizers, and offline Service Worker with ZERO runtime npm dependencies and ZERO code execution.',
+  overview: 'Instead of hand-waving about distant tech companies, inspect the exact platform you are reading right now! Trace proves you can build a rich 18-chapter, 94-lesson textbook, 668-item quiz runner, 62 visualizers, 101 semantic SVG diagrams, and offline Service Worker with ZERO runtime npm dependencies and ZERO code execution.',
   relatedChapters: ['CH01', 'CH07', 'CH11', 'CH12', 'CH14', 'CH15'],
   relatedLessons: ['LES-01-06', 'LES-07-02', 'LES-11-01', 'LES-12-01', 'LES-14-01', 'LES-15-01'],
   extraDiagramIds: ['DIAG-ST16-TRACE'],

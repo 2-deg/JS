@@ -41,7 +41,7 @@ const FEATURE_LABS = [
     cta: 'Open Concept Lab',
   },
   {
-    tag: '6 Studios + 20 Demos',
+    tag: '18 Studios + 20 Demos',
     title: 'Real-World Engineering Studios',
     desc: 'End-to-end architecture walkthroughs (YouTube, Search, Checkout, Gmail, Trace LMS, AI Chat) with annotated code, failure matrices & live UI demos.',
     href: '/studios',
@@ -102,10 +102,10 @@ export function renderHomePage(): HTMLElement {
             h(
               'div',
               { className: 'row-wrap' },
-              h('span', { className: 'badge badge-core' }, '18 Chapters · 48 Lessons'),
-              h('span', { className: 'badge badge-browser' }, '42 Visualizers'),
+              h('span', { className: 'badge badge-core' }, '18 Chapters · 94 Lessons'),
+              h('span', { className: 'badge badge-browser' }, '62 Visualizers · 101 SVGs'),
               h('span', { className: 'badge badge-verified' }, '668 Questions'),
-              h('span', { className: 'badge' }, '6 Studios · 21 Projects')
+              h('span', { className: 'badge' }, '18 Studios · 21 Projects')
             )
           ),
           createEventLoopStepper(true)

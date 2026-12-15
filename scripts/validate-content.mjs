@@ -189,18 +189,20 @@ for (const file of sourceFiles) {
 
 // Verify TRACE 2.0 textbook lessons (if any packs exist) have unique LES-* IDs & valid line annotation bounds
 const textbookDir = path.join(SRC_DIR, 'data', 'textbook');
+let lessonCount = 0;
 if (fs.existsSync(textbookDir)) {
   const lessonIds = new Set();
-  for (const fname of fs.readdirSync(textbookDir).filter((f) => /^ch\d{2}\.ts$/.test(f))) {
+  for (const fname of fs.readdirSync(textbookDir).filter((f) => /^ch\d{2}b?\.ts$/.test(f))) {
     const text = fs.readFileSync(path.join(textbookDir, fname), 'utf8');
     for (const m of text.matchAll(/id:\s*'(LES-\d{2}-\d{2})'/g)) {
       if (lessonIds.has(m[1])) errors.push(`[TEXTBOOK] Duplicate lesson ID: ${m[1]} in ${fname}`);
       lessonIds.add(m[1]);
     }
   }
+  lessonCount = lessonIds.size;
 }
 
-// Verify ALL diagrams include non-empty mermaidSource and textFallback
+// Verify ALL core diagrams include non-empty mermaidSource and textFallback
 const dvText = fs.readFileSync(path.join(SRC_DIR, 'components', 'diagramViewer.ts'), 'utf8');
 const mermaidMatches = [...dvText.matchAll(/mermaidSource:\s*(['"`])([\s\S]*?)\1/g)];
 const fallbackMatches = [...dvText.matchAll(/textFallback:\s*(['"`])([\s\S]*?)\1/g)];
@@ -213,6 +215,27 @@ for (const m of [...mermaidMatches, ...fallbackMatches]) {
   }
 }
 
+// Verify ALL extra ConceptDiagram SVG specs (unique IDs + textFallback)
+const extraDiagFiles = fs.readdirSync(path.join(SRC_DIR, 'data')).filter((f) => /^diagrams-extra-.*\.ts$/.test(f));
+const extraDiagIds = new Set();
+let extraFallbackCount = 0;
+for (const fname of extraDiagFiles) {
+  const text = fs.readFileSync(path.join(SRC_DIR, 'data', fname), 'utf8');
+  for (const m of text.matchAll(/id:\s*'(DIAG-[A-Z0-9-]+)'/g)) {
+    if (extraDiagIds.has(m[1])) errors.push(`[EXTRA_DIAGRAMS] Duplicate diagram ID: ${m[1]} in ${fname}`);
+    extraDiagIds.add(m[1]);
+  }
+  for (const m of text.matchAll(/textFallback:\s*(['"`])([\s\S]*?)\1/g)) {
+    extraFallbackCount++;
+    if (!m[2] || m[2].trim().length < 8) {
+      errors.push(`[EXTRA_DIAGRAMS] Empty/too-short textFallback in ${fname}`);
+    }
+  }
+}
+if (extraDiagIds.size < 82 || extraFallbackCount < extraDiagIds.size) {
+  errors.push(`[EXTRA_DIAGRAMS] Expected >=82 unique extra diagrams with textFallback, got ${extraDiagIds.size} IDs / ${extraFallbackCount} fallbacks`);
+}
+
 if (errors.length > 0) {
   console.error('Content & Security Validation FAILED:');
   for (const err of errors) console.error('  ✗ ' + err);
@@ -220,7 +243,7 @@ if (errors.length > 0) {
 }
 
 console.log(`✓ Security guard passed (${sourceFiles.length} src files scanned, strict CSP verified)`);
-console.log(`✓ Chapter DAG valid (${chapters.length} chapters, 0 cycles, all SRC-* refs across src/data verified)`);
-console.log(`✓ Links & Diagrams valid (0 broken static hrefs, ${mermaidMatches.length} diagrams with text fallbacks)`);
+console.log(`✓ Chapter DAG valid (${chapters.length} chapters, 0 cycles, ${lessonCount} unique lessons, all SRC-* refs across src/data verified)`);
+console.log(`✓ Links & Diagrams valid (0 broken static hrefs, ${mermaidMatches.length} core + ${extraDiagIds.size} extra = ${mermaidMatches.length + extraDiagIds.size} diagrams with text fallbacks)`);
 console.log(`✓ Question bank valid (${qCount} unique questions verified)`);
 console.log(`✓ Sources bibliography indexed (${sourceIds.size} deduplicated sources)`);

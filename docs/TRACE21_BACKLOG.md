@@ -30,7 +30,7 @@
 - [x] **T2.1-07** — Deep Lesson Expansion Wave B: **`CH07`–`CH11`** (`+16` comprehensive lessons in `ch07b.ts`–`ch11b.ts`, `18/18` Node-v22 snippets verified → **`78` lessons total**)
 - [x] **T2.1-08** — Deep Lesson Expansion Wave C: **`CH12`–`CH16`, `CH18`** (`+16` comprehensive lessons in `ch12b.ts`–`ch16b.ts`, `ch18b.ts`, `16/16` Node-v22 snippets verified → **`94` lessons total**)
 - [x] **T2.1-09** — Expand **Trace Crew Storyboards & Inline Concept Comics** (`54` → **`162` panels** across `54` strips in `src/data/characters-extra*.ts`, filterable on `/story` & surfaced inside `/lessons/:id`)
-- [ ] **T2.1-10** — Expand **Glossary** (`81` → **`250+` terms** in `src/data/glossary-extra.ts`) with layer badges, chapter links & crisp definitions
+- [x] **T2.1-10** — Expand **Glossary** (`81` → **`266` terms**, zero duplicates, `CORE`/`BROWSER`/`SERVER`/`TOOLING`/`FRAMEWORK` tags in `src/data/glossary-extra-{a,b}.ts`)
 - [ ] **T2.1-11** — **Guided Project Experiences** (`P01`–`P21` enrichment: architecture walkthrough, annotated starter/reference snippets, debugging clinic, test plan, completion rubric, linked lessons)
 - [ ] **T2.1-12** — **Question-to-Lesson Integration** — Audit & wire all educationally relevant remaining questions from the `668`-item bank into matching `ConceptLesson` records (`src/data/textbook/questionLinks.ts` overlay so lessons stay lean & zero fake links!)
 - [ ] **T2.1-13** — Independent final TRACE 2.1 depth audit (`docs/TRACE21_FINAL_AUDIT.md`), recounting every category separately, syncing `home.ts`/`footer.ts`/`README.md`, running full `npm run check`, and reporting honestly what is Complete, Partial, Blocked, or Deferred.

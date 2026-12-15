@@ -1,6 +1,8 @@
 import type { GlossaryEntry } from '../types/schema';
+import { GLOSSARY_EXTRA_A } from './glossary-extra-a';
+import { GLOSSARY_EXTRA_B } from './glossary-extra-b';
 
-export const GLOSSARY: GlossaryEntry[] = [
+const BASE_GLOSSARY: GlossaryEntry[] = [
   { term: 'AbortController', definition: 'Web API emitting an AbortSignal to cancel in-flight fetch requests, event listeners, or custom async tasks cleanly.', layer: 'BROWSER', relatedChapters: ['CH08', 'CH10'] },
   { term: 'Abstract Operation', definition: 'Internal specification algorithm in ECMA-262 (such as ToPrimitive or IsStrictlyEqual) defining exact semantics; not directly callable from JavaScript.', layer: 'CORE', relatedChapters: ['CH02', 'CH17'] },
   { term: 'aria-live', definition: 'ARIA attribute marking a DOM region so assistive technologies announce dynamic updates (polite waits for pause; assertive interrupts).', layer: 'BROWSER', relatedChapters: ['CH09', 'CH15'] },
@@ -83,3 +85,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'Web Worker', definition: 'Background OS thread running JavaScript without DOM access to keep CPU-heavy tasks off the Main Thread.', layer: 'BROWSER', relatedChapters: ['CH11'] },
   { term: 'WeakRef & FinalizationRegistry', definition: 'Advanced weak-reference primitives letting caches drop entries automatically; GC timing is non-deterministic, never rely on it for critical cleanup.', layer: 'CORE', relatedChapters: ['CH17'] },
 ];
+
+export const GLOSSARY: GlossaryEntry[] = [
+  ...BASE_GLOSSARY,
+  ...GLOSSARY_EXTRA_A,
+  ...GLOSSARY_EXTRA_B,
+].sort((a, b) => a.term.localeCompare(b.term, 'en'));

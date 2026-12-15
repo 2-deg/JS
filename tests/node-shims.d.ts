@@ -26,3 +26,5 @@ declare module 'node:path' {
   const path: { resolve: typeof resolve; join: typeof join };
   export default path;
 }
+
+declare const process: { cwd(): string };

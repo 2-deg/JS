@@ -1,3 +1,4 @@
+import { createCodeBlock } from '../components/codeBlock';
 import { createQuestionCard } from '../components/questionCard';
 import { CHAPTERS } from '../data/chapters';
 import { getCategoryCounts, getQuestionCategory, QUESTIONS } from '../data/questions';
@@ -10,8 +11,13 @@ type PracticeMode = 'browse' | 'mistakes' | 'bookmarked' | 'weak' | 'interview' 
 const PAGE_SIZE = 15;
 
 export function renderPracticePage(initialChapterId?: string): HTMLElement {
-  let mode: PracticeMode = 'browse';
-  let chapterFilter = initialChapterId ? initialChapterId.toUpperCase() : 'ALL';
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const modeParam = params.get('mode');
+  const validModes: PracticeMode[] = ['browse', 'mistakes', 'bookmarked', 'weak', 'interview', 'history'];
+  let mode: PracticeMode = validModes.includes(modeParam as PracticeMode) ? (modeParam as PracticeMode) : 'browse';
+  let chapterFilter = initialChapterId
+    ? initialChapterId.toUpperCase()
+    : params.get('chapter')?.toUpperCase() || 'ALL';
   let categoryFilter: 'ALL' | QuestionCategory = 'ALL';
   let diffFilter: 'ALL' | DifficultyTier = 'ALL';
   let query = '';
@@ -168,6 +174,17 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
         ),
         h('progress', { className: 'reading-progress-inline', max: quizItems.length, value: quizIdx + 1 }),
         h('h3', null, item.prompt),
+        item.runtimeContext
+          ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Runtime context: '), item.runtimeContext)
+          : null,
+        item.code
+          ? createCodeBlock({
+              code: item.code,
+              language: item.language ?? 'js',
+              label: 'Quiz Snippet',
+              verification: item.verification,
+            })
+          : null,
         h(
           'div',
           { className: 'mcq-options', role: 'radiogroup', 'aria-label': item.prompt },
@@ -325,12 +342,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
       )
     );
 
-    mainHost.replaceChildren(
-      pager,
-      ...slice.map((q) => createQuestionCard(q)),
-      totalPages > 1 ? pager.cloneNode(true) : h('div')
-    );
-    // Attach real listeners to bottom pager cleanly
+    mainHost.replaceChildren(pager, ...slice.map((q) => createQuestionCard(q)));
     if (totalPages > 1) {
       mainHost.replaceChildren(
         h(

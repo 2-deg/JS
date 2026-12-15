@@ -133,7 +133,20 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             'div',
             { className: `callout ${allMatch ? 'callout-teal' : 'callout-crimson'}` },
             h('span', { className: 'callout-title' }, allMatch ? 'Correct — matches static key' : `Review needed — expected ${correctIds.join(', ')}`),
-            h('p', null, q.solutionExplanation)
+            h('p', null, q.solutionExplanation),
+            q.commonMistakes && q.commonMistakes.length > 0
+              ? h('p', null, h('strong', null, 'Common pitfall: '), q.commonMistakes.join(' · '))
+              : null,
+            q.references && q.references.length > 0
+              ? h(
+                  'p',
+                  { className: 'manifesto-desc' },
+                  'Refs: ',
+                  ...q.references.flatMap((ref, idx) =>
+                    idx > 0 ? [' · ', h('a', { href: '/sources' }, ref)] : [h('a', { href: '/sources' }, ref)]
+                  )
+                )
+              : null
           )
         );
         checkBtn.hidden = true;
@@ -206,7 +219,34 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
           })
         : null,
       h('p', null, q.solutionExplanation),
+      q.alternativeSolution
+        ? createCodeBlock({
+            code: q.alternativeSolution,
+            language: q.language ?? 'js',
+            label: 'Alternative Approach',
+            role: 'alternative',
+            verification: q.verification,
+          })
+        : null,
       q.complexity ? h('p', null, h('strong', null, 'Complexity: '), q.complexity) : null,
+      q.commonMistakes && q.commonMistakes.length > 0
+        ? h(
+            'div',
+            { className: 'callout callout-amber' },
+            h('span', { className: 'callout-title' }, 'Common mistakes to watch for'),
+            h('ul', null, ...q.commonMistakes.map((m) => h('li', null, m)))
+          )
+        : null,
+      q.references && q.references.length > 0
+        ? h(
+            'p',
+            { className: 'manifesto-desc' },
+            'References: ',
+            ...q.references.flatMap((ref, idx) =>
+              idx > 0 ? [' · ', h('a', { href: '/sources' }, ref)] : [h('a', { href: '/sources' }, ref)]
+            )
+          )
+        : null,
       q.testCases && q.testCases.length > 0
         ? h(
             'div',

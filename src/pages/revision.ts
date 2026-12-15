@@ -82,8 +82,8 @@ export function renderRevisionPage(): HTMLElement {
       recommendations.push({
         title: `Strengthen ${w.chapterId}: ${w.title}`,
         reason: `MCQ accuracy is ${Math.round((w.mcqCorrect / w.mcqAttempted) * 100)}% (${w.mcqCorrect}/${w.mcqAttempted}), below the 70% threshold.`,
-        href: `/practice`,
-        cta: 'Review mistakes',
+        href: '/practice?mode=weak',
+        cta: 'Review weak topics',
       });
     }
     if (nextSuggested) {

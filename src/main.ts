@@ -8,18 +8,7 @@ import './styles/components.css';
 
 import { createFooter } from './components/footer';
 import { createHeader } from './components/header';
-import { createSearchModal } from './components/searchModal';
-import { renderAtlasPage } from './pages/atlas';
-import { renderCaseStudiesPage } from './pages/caseStudies';
-import { renderChapterReaderPage } from './pages/chapterReader';
-import { renderGlossaryPage } from './pages/glossary';
 import { renderHomePage } from './pages/home';
-import { renderPracticePage } from './pages/practice';
-import { renderProjectsPage } from './pages/projects';
-import { renderRevisionPage } from './pages/revision';
-import { renderRoadmapPage } from './pages/roadmap';
-import { renderSourcesPage } from './pages/sources';
-import { renderStoryPage } from './pages/story';
 import { h } from './utils/dom';
 import { getCurrentRoute, initRouter, onRouteChange, type RouteMatch } from './utils/router';
 import { initTheme } from './utils/theme';
@@ -39,30 +28,50 @@ const TITLE_MAP: Record<RouteMatch['name'], string> = {
   'not-found': 'Page Not Found — Trace',
 };
 
-function renderPage(route: RouteMatch): HTMLElement {
+async function loadPage(route: RouteMatch): Promise<HTMLElement> {
   switch (route.name) {
     case 'home':
       return renderHomePage();
-    case 'roadmap':
-      return renderRoadmapPage();
-    case 'chapter':
-      return renderChapterReaderPage(route.slug);
-    case 'story':
-      return renderStoryPage();
-    case 'atlas':
-      return renderAtlasPage(route.focusId);
-    case 'case-studies':
-      return renderCaseStudiesPage();
-    case 'practice':
-      return renderPracticePage(route.chapterId);
-    case 'projects':
-      return renderProjectsPage();
-    case 'revision':
-      return renderRevisionPage();
-    case 'glossary':
-      return renderGlossaryPage();
-    case 'sources':
-      return renderSourcesPage();
+    case 'roadmap': {
+      const m = await import('./pages/roadmap');
+      return m.renderRoadmapPage();
+    }
+    case 'chapter': {
+      const m = await import('./pages/chapterReader');
+      return m.renderChapterReaderPage(route.slug);
+    }
+    case 'story': {
+      const m = await import('./pages/story');
+      return m.renderStoryPage();
+    }
+    case 'atlas': {
+      const m = await import('./pages/atlas');
+      return m.renderAtlasPage(route.focusId);
+    }
+    case 'case-studies': {
+      const m = await import('./pages/caseStudies');
+      return m.renderCaseStudiesPage();
+    }
+    case 'practice': {
+      const m = await import('./pages/practice');
+      return m.renderPracticePage(route.chapterId);
+    }
+    case 'projects': {
+      const m = await import('./pages/projects');
+      return m.renderProjectsPage();
+    }
+    case 'revision': {
+      const m = await import('./pages/revision');
+      return m.renderRevisionPage();
+    }
+    case 'glossary': {
+      const m = await import('./pages/glossary');
+      return m.renderGlossaryPage();
+    }
+    case 'sources': {
+      const m = await import('./pages/sources');
+      return m.renderSourcesPage();
+    }
     case 'not-found':
       return h(
         'div',
@@ -91,8 +100,15 @@ function bootstrap(): void {
   initTheme();
   initRouter();
 
-  const searchModal = createSearchModal();
-  document.body.appendChild(searchModal.element);
+  let searchCtrl: { element: HTMLElement; open: () => void } | null = null;
+  const openSearchLazy = async () => {
+    if (!searchCtrl) {
+      const m = await import('./components/searchModal');
+      searchCtrl = m.createSearchModal();
+      document.body.appendChild(searchCtrl.element);
+    }
+    searchCtrl.open();
+  };
 
   const mainEl = h('main', { id: 'main-content', className: 'main-content', tabindex: -1 });
   const headerSlot = h('div');
@@ -100,23 +116,36 @@ function bootstrap(): void {
 
   root.replaceChildren(headerSlot, mainEl, footerEl);
 
+  let renderSeq = 0;
   const updateView = (route: RouteMatch) => {
+    const seq = ++renderSeq;
     document.title =
       route.name === 'chapter'
         ? `${route.slug.toUpperCase()} — Trace JavaScript`
         : TITLE_MAP[route.name];
-    headerSlot.replaceChildren(createHeader(route, searchModal.open));
-    mainEl.replaceChildren(renderPage(route));
+    headerSlot.replaceChildren(createHeader(route, () => void openSearchLazy()));
+
+    if (route.name === 'home') {
+      mainEl.replaceChildren(renderHomePage());
+      return;
+    }
+
+    mainEl.replaceChildren(
+      h('div', { className: 'container section' }, h('p', { className: 'manifesto-desc', 'aria-live': 'polite' }, 'Loading section…'))
+    );
+    void loadPage(route).then((el) => {
+      if (seq === renderSeq) mainEl.replaceChildren(el);
+    });
   };
 
   onRouteChange(updateView);
   updateView(getCurrentRoute());
 
-  // Global Cmd/Ctrl + K search shortcut
+  // Global Cmd/Ctrl + K search shortcut (lazy-loads search index on demand)
   document.addEventListener('keydown', (ev) => {
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
-      searchModal.open();
+      void openSearchLazy();
     }
   });
 

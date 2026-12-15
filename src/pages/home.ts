@@ -1,9 +1,7 @@
 import { iconArrowRight } from '../components/icons';
+import { renderCastAvatar } from '../components/storyCast';
 import { createEventLoopStepper } from '../components/stepperWidgets';
-import { CASE_STUDIES } from '../data/case-studies';
-import { CHAPTERS, TOTAL_STUDY_HOURS } from '../data/chapters';
-import { PROJECTS } from '../data/projects';
-import { QUESTIONS } from '../data/questions';
+import { TRACE_CREW } from '../data/characters';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 
@@ -34,17 +32,48 @@ const CORE_ANALOGIES = [
   },
 ];
 
+const FEATURE_LABS = [
+  {
+    tag: '33 Visualizers',
+    title: 'Interactive Concept Lab',
+    desc: 'Play, scrub, inspect Stack/Heap frames, and compare execution models across 5 bespoke steppers and 28 JSON simulators.',
+    href: '/atlas',
+    cta: 'Open Concept Lab',
+  },
+  {
+    tag: '20 Before/After Demos',
+    title: 'Real-World Engineering Lab',
+    desc: 'Toggle HTML/CSS-only vs JavaScript on shopping carts, search debounce, drag-and-drop, auth state, offline queues, and 15 more.',
+    href: '/case-studies',
+    cta: 'Launch Engineering Lab',
+  },
+  {
+    tag: '583 Unique Questions',
+    title: 'Assessment & Practice Engine',
+    desc: '213 conceptual MCQs, 98 predict-output, 99 coding rubrics, 61 debugging, 58 scenario, and 54 interview prep items with timed runner.',
+    href: '/practice',
+    cta: 'Start Practice',
+  },
+];
+
+const TIER_BANDS = [
+  { tier: 'Beginner · 7 Projects', range: 'CH01–CH05', desc: 'DOM semantics, bindings, closures, prototypes, and array pipelines — from Tip Calculator to Bookmark Manager.' },
+  { tier: 'Intermediate · 7 Projects', range: 'CH06–CH12', desc: 'Async orchestration, AbortController search, Web Storage, Canvas, Accessibility, and event delegation architecture.' },
+  { tier: 'Advanced · 7 Projects', range: 'CH13–CH18', desc: 'Realms, Workers, IndexedDB sync queues, CSP sanitizers, virtualization, and ES2026 spec-accurate systems.' },
+];
+
 export function renderHomePage(): HTMLElement {
   const state = progressStore.getState();
   const completedCount = state.completedChapters.length;
   const dueCount = progressStore.getDueReviews().length;
   const mcqTotal = Object.keys(state.mcqAttempts).length;
   const mcqCorrect = Object.values(state.mcqAttempts).filter((a) => a.correct).length;
+  const streak = progressStore.getStreakDays();
 
   return h(
     'div',
     { className: 'page-enter' },
-    // Hero
+    // 1. Editorial Hero + Live Inert Event Loop Preview
     h(
       'section',
       { className: 'home-hero' },
@@ -62,28 +91,28 @@ export function renderHomePage(): HTMLElement {
             h(
               'p',
               { className: 'lead' },
-              'An editorial learning studio built around mental models, explicit analogies, manual execution traces, and real website architecture — from web foundations to realms and ES2026.'
+              'An editorial learning studio built around mental models, recurring visual characters, inert execution simulators, and real website architecture — from web foundations to realms and ES2026.'
             ),
             h(
               'div',
               { className: 'row-wrap' },
               h('a', { href: '/roadmap', className: 'btn btn-primary' }, 'Explore 18-Chapter Roadmap', iconArrowRight(16)),
-              h('a', { href: '/atlas', className: 'btn' }, 'Open Visual Atlas')
+              h('a', { href: '/atlas', className: 'btn' }, 'Open Concept Lab')
             ),
             h(
               'div',
               { className: 'row-wrap' },
-              h('span', { className: 'badge badge-core' }, `${CHAPTERS.length} Chapters`),
-              h('span', { className: 'badge badge-browser' }, `${TOTAL_STUDY_HOURS} Study Hours`),
-              h('span', { className: 'badge badge-verified' }, `${QUESTIONS.length} Verified Items`),
-              h('span', { className: 'badge' }, `${PROJECTS.length} Projects`)
+              h('span', { className: 'badge badge-core' }, '18 Chapters'),
+              h('span', { className: 'badge badge-browser' }, '33 Visualizers'),
+              h('span', { className: 'badge badge-verified' }, '583 Questions'),
+              h('span', { className: 'badge' }, '21 Projects · 20 Live UI Demos')
             )
           ),
           createEventLoopStepper(true)
         )
       )
     ),
-    // Manifesto Strip
+    // 2. Manifesto Strip (Learning Philosophy)
     h(
       'section',
       { className: 'manifesto-strip', 'aria-label': 'Learning philosophy' },
@@ -97,7 +126,7 @@ export function renderHomePage(): HTMLElement {
             'div',
             { className: 'manifesto-item' },
             h('span', { className: 'manifesto-label' }, '01 · Zero Learner Code Execution'),
-            h('span', { className: 'manifesto-desc' }, 'No eval, no sandboxes, no trial-and-error guessing. Code is inert text — you build durable tracing skill.')
+            h('span', { className: 'manifesto-desc' }, 'No eval, no sandboxes, no trial-and-error guessing. Code is inert tokenized text so you master tracing.')
           ),
           h(
             'div',
@@ -108,13 +137,13 @@ export function renderHomePage(): HTMLElement {
           h(
             'div',
             { className: 'manifesto-item' },
-            h('span', { className: 'manifesto-label' }, '03 · Private, Local-Only Progress'),
-            h('span', { className: 'manifesto-desc' }, 'Bookmarks, confidence ratings, notes, and spaced repetition live strictly inside your browser storage.')
+            h('span', { className: 'manifesto-label' }, '03 · Private, Local-Only Mastery'),
+            h('span', { className: 'manifesto-desc' }, 'Mastery math, streaks, goals, notes, and spaced repetition stay strictly inside your browser storage.')
           )
         )
       )
     ),
-    // Progress Snapshot
+    // 3. Honest Local Progress Snapshot
     h(
       'section',
       { className: 'section-tight' },
@@ -124,14 +153,76 @@ export function renderHomePage(): HTMLElement {
         h(
           'div',
           { className: 'stats-grid' },
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, `${completedCount}/${CHAPTERS.length}`), h('span', { className: 'stat-label' }, 'Chapters completed')),
+          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, `${completedCount}/18`), h('span', { className: 'stat-label' }, 'Chapters completed')),
           h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, mcqTotal ? `${mcqCorrect}/${mcqTotal}` : '0'), h('span', { className: 'stat-label' }, 'MCQs matched key')),
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, String(state.bookmarkedChapters.length)), h('span', { className: 'stat-label' }, 'Bookmarks saved')),
+          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, `${streak}d`), h('span', { className: 'stat-label' }, 'Honest local streak')),
           h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, String(dueCount)), h('span', { className: 'stat-label' }, 'Spaced reviews due'))
         )
       )
     ),
-    // Core Mental Models / Analogies
+    // 4. Visual Labs Showcase (Concept Lab, Engineering Lab, Practice Engine)
+    h(
+      'section',
+      { className: 'section section-border' },
+      h(
+        'div',
+        { className: 'container stack-lg' },
+        h(
+          'div',
+          { className: 'stack-sm' },
+          h('span', { className: 'eyebrow' }, 'Three Hands-On Studios'),
+          h('h2', null, 'See every layer before you write a line'),
+          h('p', { className: 'lead' }, 'Built with predefined JSON state machines and pure semantic DOM — zero opaque magic.')
+        ),
+        h(
+          'div',
+          { className: 'grid-3' },
+          ...FEATURE_LABS.map((lab) =>
+            h(
+              'article',
+              { className: 'sheet stack-sm' },
+              h('span', { className: 'badge badge-browser' }, lab.tag),
+              h('h3', null, lab.title),
+              h('p', null, lab.desc),
+              h('a', { href: lab.href, className: 'btn btn-sm' }, lab.cta, iconArrowRight(14))
+            )
+          )
+        )
+      )
+    ),
+    // 5. Meet the Trace Crew (Storytelling Cast)
+    h(
+      'section',
+      { className: 'section section-border' },
+      h(
+        'div',
+        { className: 'container stack-lg' },
+        h(
+          'div',
+          { className: 'row-between' },
+          h(
+            'div',
+            { className: 'stack-sm' },
+            h('span', { className: 'eyebrow' }, 'Visual Storytelling Cast'),
+            h('h2', null, 'Ten recurring characters demystify runtime internals')
+          ),
+          h('a', { href: '/story', className: 'btn' }, 'Meet all 10 characters', iconArrowRight(15))
+        ),
+        h(
+          'div',
+          { className: 'grid-3' },
+          ...TRACE_CREW.slice(0, 3).map((member) =>
+            h(
+              'article',
+              { className: 'sheet stack-sm' },
+              h('div', { className: 'row-wrap' }, renderCastAvatar(member.id, 'calm', 56), h('div', { className: 'stack-sm' }, h('h3', null, member.name), h('span', { className: 'badge badge-core' }, member.role))),
+              h('p', { className: 'manifesto-desc' }, member.tagline)
+            )
+          )
+        )
+      )
+    ),
+    // 6. Core Mental Models / Analogies with Explicit Boundaries
     h(
       'section',
       { className: 'section section-border' },
@@ -170,7 +261,7 @@ export function renderHomePage(): HTMLElement {
         )
       )
     ),
-    // Case Studies Teaser
+    // 7. Progressive Path & Launch CTA
     h(
       'section',
       { className: 'section section-border' },
@@ -179,52 +270,32 @@ export function renderHomePage(): HTMLElement {
         { className: 'container stack-lg' },
         h(
           'div',
-          { className: 'row-between' },
-          h(
-            'div',
-            { className: 'stack-sm' },
-            h('span', { className: 'eyebrow' }, 'Real Websites as Architecture'),
-            h('h2', null, 'How familiar interfaces map to Web APIs')
-          ),
-          h('a', { href: '/case-studies', className: 'btn' }, 'View all 8 case studies', iconArrowRight(15))
+          { className: 'grid-3' },
+          ...TIER_BANDS.map((b) =>
+            h(
+              'article',
+              { className: 'sheet-flat stack-sm' },
+              h('span', { className: 'badge badge-core' }, b.range),
+              h('h3', null, b.tier),
+              h('p', { className: 'manifesto-desc' }, b.desc)
+            )
+          )
         ),
         h(
           'div',
-          { className: 'grid-3' },
-          ...CASE_STUDIES.slice(0, 3).map((cs) =>
-            h(
-              'article',
-              { className: 'sheet stack-sm' },
-              h('span', { className: 'badge badge-browser' }, `Case 0${cs.number}`),
-              h('h3', null, cs.title),
-              h('p', null, cs.familiarInterface),
-              h('div', { className: 'row-wrap' }, ...cs.apis.slice(0, 2).map((api) => h('span', { className: 'badge' }, api)))
-            )
-          )
-        )
-      )
-    ),
-    // First Step CTA
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container' },
-        h(
-          'div',
-          { className: 'sheet-flat row-between' },
+          { className: 'sheet row-between' },
           h(
             'div',
             { className: 'stack-sm' },
             h('h2', null, 'Ready to trace from the ground up?'),
-            h('p', null, 'Start with CH01: Web Foundations & Browser Architecture, or jump straight into Closures (CH04) or the Event Loop (CH08).')
+            h('p', null, 'Start with CH01: Web Foundations & Browser Architecture, check your local mastery dashboard, or jump straight into Closures (CH04) or Event Loop (CH08).')
           ),
           h(
             'div',
             { className: 'row-wrap' },
             h('a', { href: '/chapters/ch01', className: 'btn btn-primary' }, 'Start CH01'),
-            h('a', { href: '/practice', className: 'btn' }, 'Browse Practice Bank')
+            h('a', { href: '/projects', className: 'btn' }, 'Explore 21 Projects'),
+            h('a', { href: '/revision', className: 'btn' }, 'Mastery Dashboard')
           )
         )
       )

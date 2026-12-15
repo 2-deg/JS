@@ -45,7 +45,19 @@ export function setThemeMode(mode: ThemeMode): 'light' | 'dark' {
 export function cycleThemeMode(): { mode: ThemeMode; resolved: 'light' | 'dark' } {
   const current = getResolvedTheme(getSavedThemeMode());
   const next: ThemeMode = current === 'dark' ? 'light' : 'dark';
-  const resolved = setThemeMode(next);
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const docWithVT = document as Document & { startViewTransition?: (cb: () => void) => void };
+  let resolved: 'light' | 'dark' = next;
+  if (!prefersReduced && typeof docWithVT.startViewTransition === 'function') {
+    docWithVT.startViewTransition(() => {
+      resolved = setThemeMode(next);
+    });
+  } else {
+    resolved = setThemeMode(next);
+  }
   return { mode: next, resolved };
 }
 

@@ -7,7 +7,7 @@ import { LAB_SIMULATIONS } from '../data/lab-sims';
 import { PROJECTS } from '../data/projects';
 import { QUESTIONS } from '../data/questions';
 import { SOURCES } from '../data/sources';
-import { STUDIO_SUMMARIES } from '../data/studios';
+import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import { loadLessonsForChapter, registerTextbookChapters } from '../data/textbook';
 import { VISUALIZATIONS_META } from '../data/visualizations';
 import type { SearchDocument } from '../types/schema';

@@ -39,7 +39,7 @@
 - [x] **T2.2-06** — Engineering Studios sequential stage stepper + ConceptDiagram fullscreen dialog + responsive SVG scaling
 - [x] **T2.2-07** — Unified grouped Search (incl. 94 lessons & 18 studios) + Practice / Projects / My Learning polish
 - [x] **T2.2-08** — Single-active-modal discipline & clutter cleanup across shared shells
-- [ ] **T2.2-09** — Final verification (`npm run check`, count preservation check, `npm audit`; honest note on no Chromium screenshots)
+- [x] **T2.2-09** — Final verification (`npm run check` exit 0, 12/12 Vitest / 56/56, `npm audit` 0, entry JS `29.38 kB` gzip after splitting `chapter-meta.ts` & `studios/summaries.ts`, 0 warnings; no Chromium binary in sandbox so visual screenshots remain pending)
 
 ## TRACE 2.1 Active Expansion Backlog (`arena/671cd6f7-js`, entry `035d8c5`)
 

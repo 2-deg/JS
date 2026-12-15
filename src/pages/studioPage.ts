@@ -2,7 +2,7 @@ import { createCodeBlock } from '../components/codeBlock';
 import { renderConceptDiagram } from '../components/conceptDiagram';
 import { createDiagramViewer } from '../components/diagramViewer';
 import { EXTRA_DIAGRAMS_BY_ID } from '../data/diagrams-extra';
-import { STUDIO_SUMMARIES } from '../data/studios';
+import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import type { EngineeringStudio, StudioHotspot } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderBreadcrumbs } from '../utils/learningNav';

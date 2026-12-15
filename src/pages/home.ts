@@ -1,8 +1,8 @@
 import { iconArrowRight } from '../components/icons';
 import { createEventLoopStepper } from '../components/stepperWidgets';
 import { renderCastAvatar } from '../components/storyCast';
-import { CHAPTERS } from '../data/chapters';
-import { STUDIO_SUMMARIES } from '../data/studios';
+import { CHAPTER_META } from '../data/chapter-meta';
+import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import { h } from '../utils/dom';
 import { getContinueLearningTarget } from '../utils/learningNav';
 import { progressStore } from '../utils/storage';
@@ -100,7 +100,7 @@ export function renderHomePage(): HTMLElement {
           'div',
           { className: 'grid-3' },
           ...ROADMAP_TIERS.map((stage, i) => {
-            const chIds = i === 0 ? CHAPTERS.slice(0, 6) : i === 1 ? CHAPTERS.slice(6, 12) : CHAPTERS.slice(12, 18);
+            const chIds = i === 0 ? CHAPTER_META.slice(0, 6) : i === 1 ? CHAPTER_META.slice(6, 12) : CHAPTER_META.slice(12, 18);
             const doneInTier = chIds.filter((c) => completedSet.has(c.id)).length;
             return h(
               'a',

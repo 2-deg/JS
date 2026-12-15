@@ -1,4 +1,4 @@
-import { CHAPTERS } from '../data/chapters';
+import { CHAPTER_META } from '../data/chapter-meta';
 import { h } from './dom';
 import { progressStore } from './storage';
 
@@ -17,17 +17,17 @@ export interface ContinueTarget {
 export function getContinueLearningTarget(): ContinueTarget {
   const state = progressStore.getState();
   const completed = new Set(state.completedChapters);
-  const completedCount = CHAPTERS.filter((c) => completed.has(c.id)).length;
+  const completedCount = CHAPTER_META.filter((c) => completed.has(c.id)).length;
   const isReturning = completedCount > 0 || state.activityLog.length > 0 || Object.keys(state.mcqAttempts).length > 0;
 
   // Prefer the next uncompleted chapter in curriculum order
-  const nextChapter = CHAPTERS.find((c) => !completed.has(c.id)) ?? CHAPTERS[CHAPTERS.length - 1]!;
+  const nextChapter = CHAPTER_META.find((c) => !completed.has(c.id)) ?? CHAPTER_META[CHAPTER_META.length - 1]!;
   return {
     href: `/chapters/${nextChapter.slug}`,
-    label: completedCount === 0 ? `Start ${nextChapter.id}` : completedCount === CHAPTERS.length ? `Review ${nextChapter.id}` : `Continue ${nextChapter.id}`,
-    sublabel: `${nextChapter.title} (${completedCount}/${CHAPTERS.length} chapters done)`,
+    label: completedCount === 0 ? `Start ${nextChapter.id}` : completedCount === CHAPTER_META.length ? `Review ${nextChapter.id}` : `Continue ${nextChapter.id}`,
+    sublabel: `${nextChapter.title} (${completedCount}/${CHAPTER_META.length} chapters done)`,
     completedCount,
-    totalChapters: CHAPTERS.length,
+    totalChapters: CHAPTER_META.length,
     isReturning,
   };
 }

@@ -538,5 +538,15 @@ export function renderChapterReaderPage(slug: string): HTMLElement {
       )
     )
   );
+
+  // Honest local study duration tracker (logs 15s chunks only while chapter is mounted and tab visible)
+  const studyTimer = window.setInterval(() => {
+    if (!pageRoot.isConnected) {
+      window.clearInterval(studyTimer);
+      return;
+    }
+    if (!document.hidden) progressStore.addStudySeconds(15);
+  }, 15_000);
+
   return pageRoot;
 }

@@ -52,4 +52,45 @@ describe('Local-Only Progress & Spaced Repetition Store', () => {
     const polluted = JSON.parse('{"version":1,"chapterNotes":{"__proto__":"bad"}}');
     expect(sanitizeImportedProgress(polluted)?.chapterNotes).toEqual({});
   });
+
+  it('migrates v1 backups to v2 safely and computes honest streaks, goals, and assessment history', () => {
+    const v1 = JSON.stringify({
+      version: 1,
+      completedChapters: ['CH01', 'CH03'],
+      bookmarkedChapters: ['CH03'],
+      chapterNotes: { CH01: 'Legacy note' },
+      chapterConfidence: { CH01: 'high' },
+      reviewQueue: {},
+      mcqAttempts: { 'MCQ-01-01': { selectedIds: ['B'], correct: true, checkedAt: '2026-12-10T00:00:00.000Z' } },
+      revealedSolutions: [],
+      selfAssessedQuestions: {},
+      projectChecks: {},
+    });
+    expect(progressStore.importJson(v1).ok).toBe(true);
+    expect(progressStore.getState().version).toBe(2);
+    expect(progressStore.getState().completedChapters).toEqual(['CH01', 'CH03']);
+    expect(progressStore.getState().chapterNotes.CH01).toBe('Legacy note');
+    expect(progressStore.getState().bookmarkedQuestions).toEqual([]);
+
+    progressStore.toggleQuestionBookmark('QB-01-M01');
+    expect(progressStore.getState().bookmarkedQuestions).toEqual(['QB-01-M01']);
+
+    progressStore.setGoals(30, 3);
+    expect(progressStore.getState().dailyGoalMinutes).toBe(30);
+    expect(progressStore.getState().weeklyGoalChapters).toBe(3);
+
+    progressStore.addStudySeconds(120, '2026-12-14');
+    progressStore.addStudySeconds(90, '2026-12-15');
+    expect(progressStore.getStreakDays(new Date('2026-12-15T12:00:00Z'))).toBeGreaterThanOrEqual(2);
+
+    progressStore.recordAssessment({
+      title: 'Test Run',
+      mode: 'timed',
+      total: 10,
+      correct: 8,
+      durationSeconds: 180,
+      weakTags: ['CH04'],
+    });
+    expect(progressStore.getState().assessmentHistory[0]?.correct).toBe(8);
+  });
 });

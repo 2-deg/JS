@@ -1,6 +1,7 @@
 import { CASE_STUDIES } from '../data/case-studies';
 import { CHAPTERS } from '../data/chapters';
 import { TRACE_CREW } from '../data/characters';
+import { ENG_LAB_SPECS } from '../data/eng-lab';
 import { GLOSSARY } from '../data/glossary';
 import { LAB_SIMULATIONS } from '../data/lab-sims';
 import { PROJECTS } from '../data/projects';
@@ -57,6 +58,17 @@ export function buildSearchIndex(): SearchDocument[] {
       subtitle: `${sim.id} · ${sim.chapterId} · ${sim.subtitle}`,
       keywords: `${sim.domain} ${sim.subtitle} lab simulation interactive`,
       route: '/atlas',
+    });
+  }
+
+  for (const demo of ENG_LAB_SPECS) {
+    docs.push({
+      id: demo.id,
+      kind: 'Case Study',
+      title: demo.title,
+      subtitle: `${demo.id} · ${demo.relatedChapters.join(', ')} · ${demo.category}`,
+      keywords: `${demo.whatUserSees} ${demo.behindTheInterface} ${demo.category} engineering lab demo before after`,
+      route: '/case-studies',
     });
   }
 

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta
+      name="description"
+      content="Trace — A zero-learner-code-execution JavaScript learning platform built around mental models, manual execution traces, analogies, real website case studies, and spaced retrieval practice."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Trace — Learn JavaScript by Seeing How It Works</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div id="app"></div>
+    <noscript>
+      <div class="noscript-banner">
+        <h1>Trace — JavaScript Learning Platform</h1>
+        <p>
+          Interactive navigation, diagram steppers, MCQ checking, and local progress saving require
+          first-party UI JavaScript. Trace never executes learner-submitted code.
+        </p>
+        <p>
+          Full curriculum source material is preserved in
+          <code>docs/Javascript_Complete_Master_Research.md</code>.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

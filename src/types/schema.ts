@@ -1,0 +1,320 @@
+export type LayerTag = 'CORE' | 'BROWSER' | 'SERVER' | 'TOOLING' | 'FRAMEWORK' | 'ALL';
+
+export type DifficultyTier = 'beginner' | 'intermediate' | 'advanced';
+
+export type Classification = 'core' | 'advanced' | 'optional' | 'capstone';
+
+export type VerificationStatus =
+  | 'verified_node_v18_20_4'
+  | 'spec_reasoned_browser'
+  | 'spec_reasoned_es2025'
+  | 'spec_reasoned_es2026'
+  | 'spec_reasoned_stage4'
+  | 'spec_reasoned_stage3'
+  | 'illustrative_pattern';
+
+export type CodeLanguage = 'js' | 'ts' | 'html' | 'css' | 'json' | 'http' | 'text';
+
+export interface CodeExample {
+  id: string;
+  label: string;
+  role: 'minimal' | 'realistic' | 'alternative' | 'failure' | 'reference' | 'fix';
+  language: CodeLanguage;
+  runtimeLabel: string;
+  verification: VerificationStatus;
+  code: string;
+  caption: string;
+}
+
+export interface AnalogyBlock {
+  title: string;
+  summary: string;
+  mappings: Array<{ analogyPart: string; technicalConcept: string }>;
+  breaks: Array<{ analogyAspect: string; actualReality: string }>;
+}
+
+export interface TraceStep {
+  step: number;
+  label: string;
+  detail: string;
+  stateSnapshot?: string;
+}
+
+export interface ComparisonTable {
+  caption: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface MisconceptionItem {
+  myth: string;
+  counterexample: string;
+  accurateModel: string;
+}
+
+export interface DebuggingExample {
+  title: string;
+  brokenCode: string;
+  symptom: string;
+  rootCause: string;
+  fixCode: string;
+  prevention: string;
+  language?: CodeLanguage;
+}
+
+export type DiagramId =
+  | 'script-loading'
+  | 'equality-tree'
+  | 'composition-pipeline'
+  | 'closure-memory'
+  | 'data-structures'
+  | 'prototype-chain'
+  | 'iterator-flow'
+  | 'event-loop'
+  | 'dom-propagation'
+  | 'fetch-lifecycle'
+  | 'storage-map'
+  | 'testing-pyramid'
+  | 'render-pipeline'
+  | 'security-boundaries'
+  | 'unidirectional-store'
+  | 'ecosystem-layers'
+  | 'v8-pipeline'
+  | 'search-sequence'
+  | 'capstone-architecture';
+
+export interface DiagramSpec {
+  id: DiagramId;
+  title: string;
+  objective: string;
+  textFallback: string;
+  mermaidSource: string;
+  sourceRef?: string;
+  chapterId: string;
+}
+
+export interface ChapterContent {
+  id: string; // e.g. 'CH01'
+  slug: string; // e.g. 'ch01'
+  number: number;
+  title: string;
+  shortTitle: string;
+  layers: LayerTag[];
+  tier: DifficultyTier;
+  tierLabel: string;
+  estHours: number;
+  classification: Classification;
+  prerequisites: string[];
+  learningOutcomes: string[];
+  openingProblem: {
+    scenario: string;
+    predictionPrompt: string;
+    predictionReveal: string;
+  };
+  intuition: string;
+  whyItExists: string;
+  analogy: AnalogyBlock;
+  theoryPoints: Array<{ term: string; explanation: string }>;
+  comparisonTable?: ComparisonTable;
+  diagramId?: DiagramId;
+  linkedVisualizationId?: VisualizationId;
+  examples: CodeExample[];
+  manualTrace?: {
+    title: string;
+    runtimeNote: string;
+    steps: TraceStep[];
+  };
+  tradeoffs: {
+    whenToUse: string[];
+    whenNotToUse: string[];
+    whatBreaksIfRemoved: string;
+    alternatives: string[];
+    crossCuttingNotes: string[];
+  };
+  misconceptions: MisconceptionItem[];
+  debuggingExamples: DebuggingExample[];
+  miniProject: {
+    title: string;
+    brief: string;
+    checklist: string[];
+  };
+  revisionNotes: string[];
+  sources: string[];
+}
+
+export type QuestionType =
+  | 'mcq-single'
+  | 'mcq-multi'
+  | 'conceptual'
+  | 'predict'
+  | 'coding'
+  | 'debugging'
+  | 'design';
+
+export interface McqOption {
+  id: string;
+  text: string;
+  correct: boolean;
+  rationale: string;
+}
+
+export interface ManualTestCase {
+  input: string;
+  expected: string;
+  note?: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  chapterId: string;
+  type: QuestionType;
+  difficulty: DifficultyTier;
+  estMinutes: number;
+  tags: string[];
+  prompt: string;
+  code?: string;
+  language?: CodeLanguage;
+  runtimeContext?: string;
+  verification: VerificationStatus;
+  options?: McqOption[];
+  hints?: string[];
+  expectedOutput?: string;
+  solutionCode?: string;
+  solutionExplanation: string;
+  complexity?: string;
+  testCases?: ManualTestCase[];
+  selfCheckRubric?: string[];
+  commonMistakes?: string[];
+  misconceptionTarget?: string;
+}
+
+export type VisualizationId =
+  | 'VIZ-STACK-01'
+  | 'VIZ-LOOP-02'
+  | 'VIZ-PROTO-03'
+  | 'VIZ-DOM-04'
+  | 'VIZ-RENDER-05';
+
+export interface CaseStudyItem {
+  id: string;
+  number: number;
+  title: string;
+  familiarInterface: string;
+  epistemicLabel: string;
+  userAction: string;
+  browserEvent: string;
+  stateTransition: string;
+  apis: string[];
+  uiUpdate: string;
+  failureHandling: string;
+  alternatives: string[];
+  snippet: string;
+  diagramId?: DiagramId;
+  relatedChapters: string[];
+}
+
+export interface LayerComparisonRow {
+  layer: string;
+  browserSupport: string;
+  deployment: string;
+  interactivity: string;
+  performanceA11y: string;
+  bestFit: string;
+  inappropriateFit: string;
+}
+
+export interface IdiomComparisonRow {
+  topic: string;
+  recommended: string;
+  alternative: string;
+  tradeoffs: string;
+  relatedChapter: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  tier: DifficultyTier;
+  unlockedAfter: string[];
+  summary: string;
+  coreConcepts: string[];
+  dataModel: string;
+  architectureModules: string[];
+  incrementalTasks: string[];
+  checklist: string[];
+  edgeCases: string[];
+  a11ySecurityPerf: string[];
+  referenceSnippet: string;
+  referenceCaption: string;
+}
+
+export interface GlossaryEntry {
+  term: string;
+  definition: string;
+  layer: LayerTag;
+  relatedChapters: string[];
+}
+
+export interface SourceEntry {
+  id: string;
+  authors: string;
+  title: string;
+  url?: string;
+  category: 'Standard' | 'Browser / MDN' | 'Engine / Runtime' | 'Security' | 'Book' | 'Learning Science' | 'Compatibility & Tests';
+  notes: string;
+}
+
+export interface StandardsAuditRow {
+  feature: string;
+  status: string;
+  edition: string;
+  chapterId: string;
+  notes: string;
+}
+
+export interface BookAuditRow {
+  title: string;
+  author: string;
+  edition: string;
+  year: string;
+  enduringValue: string;
+  retiredAdvice: string;
+}
+
+export interface DisagreementRow {
+  topic: string;
+  positions: string;
+  resolution: string;
+}
+
+export type ConfidenceLevel = 'low' | 'medium' | 'high';
+
+export interface ReviewItemState {
+  chapterId: string;
+  confidence: ConfidenceLevel;
+  intervalStep: number; // 0=1d, 1=3d, 2=7d, 3=21d
+  nextReviewAt: string; // ISO date string
+  lastReviewedAt: string;
+}
+
+export interface LearnerProgressState {
+  version: number;
+  completedChapters: string[];
+  bookmarkedChapters: string[];
+  chapterConfidence: Record<string, ConfidenceLevel>;
+  chapterNotes: Record<string, string>;
+  mcqAttempts: Record<string, { selectedIds: string[]; correct: boolean; checkedAt: string }>;
+  revealedSolutions: string[];
+  selfAssessedQuestions: Record<string, ConfidenceLevel>;
+  projectChecks: Record<string, number[]>; // projectId -> checked indices
+  reviewQueue: Record<string, ReviewItemState>;
+}
+
+export interface SearchDocument {
+  id: string;
+  kind: 'Chapter' | 'Question' | 'Glossary' | 'Case Study' | 'Project' | 'Visualizer' | 'Source';
+  title: string;
+  subtitle: string;
+  keywords: string;
+  route: string;
+}

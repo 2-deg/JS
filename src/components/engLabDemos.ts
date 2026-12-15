@@ -424,13 +424,13 @@ function buildInteractiveWidget(id: string): HTMLElement {
 export function createEngLabCard(spec: EngLabDemoSpec): HTMLElement {
   let mode: 'after' | 'before' = 'after';
   const stage = h('div', { className: 'stack-sm' });
-  const modeBar = h('div', { className: 'row-wrap' });
+  const beforeBtn = h('button', { type: 'button', className: 'pill', 'aria-pressed': 'false' }, 'Before (HTML/CSS only)');
+  const afterBtn = h('button', { type: 'button', className: 'pill', 'aria-pressed': 'true' }, 'After (+ JavaScript)');
+  const modeBar = h('div', { className: 'row-wrap' }, beforeBtn, afterBtn);
 
   const draw = () => {
-    modeBar.replaceChildren(
-      h('button', { type: 'button', className: 'pill', 'aria-pressed': String(mode === 'before'), onClick: () => { mode = 'before'; draw(); } }, 'Before (HTML/CSS only)'),
-      h('button', { type: 'button', className: 'pill', 'aria-pressed': String(mode === 'after'), onClick: () => { mode = 'after'; draw(); } }, 'After (+ JavaScript)')
-    );
+    beforeBtn.setAttribute('aria-pressed', String(mode === 'before'));
+    afterBtn.setAttribute('aria-pressed', String(mode === 'after'));
     if (mode === 'before') {
       stage.replaceChildren(
         h('div', { className: 'callout callout-amber' }, h('strong', null, 'Without JS: '), spec.beforeSummary)
@@ -442,6 +442,8 @@ export function createEngLabCard(spec: EngLabDemoSpec): HTMLElement {
       );
     }
   };
+  beforeBtn.addEventListener('click', () => { mode = 'before'; draw(); });
+  afterBtn.addEventListener('click', () => { mode = 'after'; draw(); });
   draw();
 
   return h(

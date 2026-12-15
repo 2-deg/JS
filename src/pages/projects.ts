@@ -1,4 +1,5 @@
 import { createCodeBlock } from '../components/codeBlock';
+import { PROJECT_GUIDES } from '../data/project-guides';
 import { PROJECTS } from '../data/projects';
 import type { DifficultyTier } from '../types/schema';
 import { h } from '../utils/dom';
@@ -113,6 +114,39 @@ export function renderProjectsPage(): HTMLElement {
             verification: 'illustrative_pattern',
             caption: proj.referenceCaption,
           }),
+          (() => {
+            const guide = PROJECT_GUIDES[proj.id];
+            if (!guide) return null;
+            return h(
+              'details',
+              { className: 'lesson-details' },
+              h('summary', null, `Guided Build Clinic · Debugging, Testing & Rubric (${proj.id})`),
+              h(
+                'div',
+                { className: 'stack-md' },
+                h(
+                  'div',
+                  { className: 'row-wrap' },
+                  h('span', { className: 'manifesto-desc' }, 'Core lessons: '),
+                  ...guide.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge badge-core' }, lid))
+                ),
+                h(
+                  'div',
+                  { className: 'stack-xs' },
+                  h('h4', null, 'Debugging clinic'),
+                  ...guide.debuggingClinic.map((d) =>
+                    h('p', { className: 'callout callout-amber' }, h('strong', null, d.symptom), ' — Cause: ', d.cause, ' Fix: ', d.fix)
+                  )
+                ),
+                h(
+                  'div',
+                  { className: 'two-col' },
+                  h('div', null, h('h4', null, 'Verification / test plan'), h('ul', null, ...guide.testingPlan.map((t) => h('li', null, t)))),
+                  h('div', null, h('h4', null, 'Completion rubric'), h('ul', null, ...guide.completionRubric.map((r) => h('li', null, r))))
+                )
+              )
+            );
+          })(),
           h('div', { className: 'stack-sm' }, h('h4', null, 'Manual verification checklist'), checkListHost)
         );
       })

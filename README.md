@@ -41,7 +41,7 @@ See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation
 - [x] **T2.1-08** — Deep Lesson Expansion Wave C (`CH12`–`CH16`, `CH18`, `+16` lessons / `16/16` Node-v22 snippets verified → **`94` total lessons**)
 - [x] **T2.1-09** — Trace Crew Storyboard & inline comic expansion (`54` → **`162` panels** across `54` strips)
 - [x] **T2.1-10** — Glossary expansion (`81` → **`266` terms**, zero duplicates)
-- [ ] **T2.1-11** — Guided Project Experiences (`P01`–`P21`)
+- [x] **T2.1-11** — Guided Project Experiences (`21/21` `P01`–`P21` build clinics, `72` verified lesson refs)
 - [ ] **T2.1-12** — Educationally relevant question-to-lesson linking across all `668` questions
 - [ ] **T2.1-13** — Independent final TRACE 2.1 educational depth audit (`docs/TRACE21_FINAL_AUDIT.md`)
 

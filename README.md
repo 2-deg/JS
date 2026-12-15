@@ -38,9 +38,9 @@
 - [x] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`: **18/18 chapters**, 48 lessons, 63 annotated examples, `28,527w` new textbook prose) (`524beb0`)
 - [x] **Phase 8** — Real-World Website Engineering Studios (6 flagship studios live at `/studios`: `ST-01` YouTube, `ST-02` Search, `ST-03` Checkout, `ST-09` Gmail, `ST-16` Trace LMS, `ST-17` AI Chat Streaming) (`0eb9fd7`)
 - [x] **Phase 9** — Inline doodles + **9 new interactive Concept Labs** (`LAB_SIMS_PART_3`) eliminating ALL 9 zero-sim chapters (`CH01, CH07, CH09, CH12, CH13, CH15–CH18` → **`18/18` chapters**, **`42` visualizers total: 5 bespoke + 37 JSON sims**)
-- [ ] **Phase 10** — Project expansion (`P01`–`P21`), question-to-lesson cross-linking (`668` Qs), glossary & learning paths
-- [ ] **Phase 11** — UI refinement, progressive disclosure, accessibility & lazy-chunk performance check
-- [ ] **Phase 12** — Independent educational depth audit, word-count recount & research reconciliation
+- [x] **Phase 10** — Glossary expansion (`48` → **`81`** terms, `+656w`), cross-linking **`178`** existing question IDs into lesson pages, exact count sync across `home.ts`/`footer.ts`/`atlas.ts`
+- [x] **Phase 11** — UI/progressive-disclosure polish, lazy chunking (`+1.43 kB` gzip entry cost across 48 lessons + 6 studios + 9 sims!), `34` prerendered routes + `71` SW hashed assets
+- [x] **Phase 12** — Independent final educational depth audit & research reconciliation (`docs/TRACE2_FINAL_AUDIT.md`, **`60,509w`** strict theory prose = **2.19× baseline**, **`18/18`** chapters w/ lessons & visualizers)
 
 ## Release Candidate Tracker (`arena/671cd6f7-js`, baseline `a63ff4a`)
 

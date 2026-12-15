@@ -36,9 +36,9 @@ export function createFooter(): HTMLElement {
             { className: 'footer-links' },
             h('li', null, h('a', { href: '/roadmap' }, '18-Chapter Roadmap')),
             h('li', null, h('a', { href: '/story' }, 'Trace Crew & Storyboards')),
-            h('li', null, h('a', { href: '/atlas' }, 'Interactive Concept Lab (33)')),
+            h('li', null, h('a', { href: '/atlas' }, 'Interactive Concept Lab (42)')),
             h('li', null, h('a', { href: '/case-studies' }, 'Engineering Lab (20 + 8)')),
-            h('li', null, h('a', { href: '/studios' }, 'Engineering Studios')),
+            h('li', null, h('a', { href: '/studios' }, 'Engineering Studios (6)')),
             h('li', null, h('a', { href: '/projects' }, 'Project Ecosystem (P01–P21)'))
           )
         ),

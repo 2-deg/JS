@@ -48,7 +48,7 @@ export function renderAtlasPage(focusVizId?: string): HTMLElement {
   };
   renderTabs();
 
-  // Phase 5: 28 Predefined JSON Concept Lab Simulations (total 33 interactive visualizers!)
+  // Phase 5 + TRACE 2.0 Phase 9: 37 Predefined JSON Concept Lab Simulations (total 42 interactive visualizers, 18/18 chapters!)
   let domainFilter: 'all' | LabDomain = 'all';
   let labQuery = '';
   let activeSimId = LAB_SIMULATIONS[0]?.id ?? '';

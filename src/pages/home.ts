@@ -34,23 +34,23 @@ const CORE_ANALOGIES = [
 
 const FEATURE_LABS = [
   {
-    tag: '33 Visualizers',
+    tag: '42 Visualizers · 18/18 Ch',
     title: 'Interactive Concept Lab',
-    desc: 'Play, scrub, inspect Stack/Heap frames, and compare execution models across 5 bespoke steppers and 28 JSON simulators.',
+    desc: 'Play, scrub, inspect Stack/Heap frames, and compare execution models across 5 bespoke steppers and 37 JSON simulators covering every chapter.',
     href: '/atlas',
     cta: 'Open Concept Lab',
   },
   {
-    tag: '20 Before/After Demos',
-    title: 'Real-World Engineering Lab',
-    desc: 'Toggle HTML/CSS-only vs JavaScript on shopping carts, search debounce, drag-and-drop, auth state, offline queues, and 15 more.',
-    href: '/case-studies',
-    cta: 'Launch Engineering Lab',
+    tag: '6 Studios + 20 Demos',
+    title: 'Real-World Engineering Studios',
+    desc: 'End-to-end architecture walkthroughs (YouTube, Search, Checkout, Gmail, Trace LMS, AI Chat) with annotated code, failure matrices & live UI demos.',
+    href: '/studios',
+    cta: 'Open Engineering Studios',
   },
   {
     tag: '668 Unique Questions',
     title: 'Assessment & Practice Engine',
-    desc: '213 conceptual MCQs, 98 predict-output, 99 coding rubrics, 61 debugging, 58 scenario, and 54 interview prep items with timed runner.',
+    desc: '208 MCQs with distinct option rationales, 90 open-ended conceptual, 98 predict-output, 99 coding rubrics, 61 debugging, 58 scenario & 54 interview items.',
     href: '/practice',
     cta: 'Start Practice',
   },
@@ -102,10 +102,10 @@ export function renderHomePage(): HTMLElement {
             h(
               'div',
               { className: 'row-wrap' },
-              h('span', { className: 'badge badge-core' }, '18 Chapters'),
-              h('span', { className: 'badge badge-browser' }, '33 Visualizers'),
+              h('span', { className: 'badge badge-core' }, '18 Chapters · 48 Lessons'),
+              h('span', { className: 'badge badge-browser' }, '42 Visualizers'),
               h('span', { className: 'badge badge-verified' }, '668 Questions'),
-              h('span', { className: 'badge' }, '21 Projects · 20 Live UI Demos')
+              h('span', { className: 'badge' }, '6 Studios · 21 Projects')
             )
           ),
           createEventLoopStepper(true)

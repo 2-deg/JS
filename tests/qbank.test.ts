@@ -44,4 +44,19 @@ describe('Expanded 540+ Question Bank Quality & Uniqueness', () => {
     expect(c.scenario).toBeGreaterThanOrEqual(54);
     expect(c.interview).toBeGreaterThanOrEqual(54);
   });
+
+  it('guarantees every single MCQ has distinct, non-empty, option-specific rationales (zero shared whyWrong)', () => {
+    const mcqs = QUESTIONS.filter((q) => q.type === 'mcq-single' || q.type === 'mcq-multi');
+    expect(mcqs.length).toBeGreaterThanOrEqual(208);
+    for (const q of mcqs) {
+      expect(q.options?.length).toBeGreaterThanOrEqual(2);
+      const seen = new Set<string>();
+      for (const opt of q.options!) {
+        const clean = opt.rationale.trim().toLowerCase();
+        expect(clean.length, `${q.id} option ${opt.id} rationale too short`).toBeGreaterThan(10);
+        expect(seen.has(clean), `${q.id} has duplicate option rationale: ${opt.rationale}`).toBe(false);
+        seen.add(clean);
+      }
+    }
+  });
 });

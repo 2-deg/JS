@@ -1,4 +1,13 @@
 import type { CodeLanguage, DifficultyTier, QuestionItem, VerificationStatus } from '../../types/schema';
+import { RATIONALES_PART_1 } from './rationales-part1';
+import { RATIONALES_PART_2 } from './rationales-part2';
+import { RATIONALES_PART_3 } from './rationales-part3';
+
+export const MCQ_RATIONALES: Record<string, [string, string, string, string]> = {
+  ...RATIONALES_PART_1,
+  ...RATIONALES_PART_2,
+  ...RATIONALES_PART_3,
+};
 
 export function mcq(
   id: string,
@@ -13,6 +22,10 @@ export function mcq(
   opts?: { code?: string; language?: CodeLanguage; hint?: string; v?: VerificationStatus; refs?: string[] }
 ): QuestionItem {
   const letters = ['A', 'B', 'C', 'D'] as const;
+  const bespoke = MCQ_RATIONALES[id];
+  if (!bespoke) {
+    throw new Error(`[QBANK] Missing option-specific rationales for ${id}`);
+  }
   return {
     id,
     chapterId,
@@ -32,7 +45,7 @@ export function mcq(
       id: letters[idx]!,
       text,
       correct: idx === correctIdx,
-      rationale: idx === correctIdx ? whyRight : whyWrong,
+      rationale: bespoke[idx]!,
     })),
     hints: opts?.hint ? [opts.hint] : [`Review ${chapterId} notes on ${subtopic}.`],
     solutionExplanation: whyRight,

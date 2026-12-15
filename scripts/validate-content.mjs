@@ -134,6 +134,22 @@ if (qCount < 540) {
   errors.push(`[QBANK] Expected at least 540 unique questions, found ${qCount}`);
 }
 
+// Verify option-specific rationales cover every qbank mcq() ID with 4 distinct entries
+const rationaleIds = new Set();
+for (const rname of ['rationales-part1.ts', 'rationales-part2.ts', 'rationales-part3.ts']) {
+  const rtext = fs.readFileSync(path.join(SRC_DIR, 'data', 'qbank', rname), 'utf8');
+  for (const m of rtext.matchAll(/'(QB-\d{2}-M\d{2})':\s*\[/g)) {
+    if (rationaleIds.has(m[1])) errors.push(`[RATIONALES] Duplicate rationale key: ${m[1]}`);
+    rationaleIds.add(m[1]);
+  }
+}
+for (const fname of qbFiles) {
+  const text = fs.readFileSync(path.join(SRC_DIR, 'data', 'qbank', fname), 'utf8');
+  for (const m of text.matchAll(/mcq\(\s*'(QB-\d{2}-M\d{2})'/g)) {
+    if (!rationaleIds.has(m[1])) errors.push(`[RATIONALES] Missing option-specific rationales for ${m[1]}`);
+  }
+}
+
 // Verify ALL SRC-* references across src/data/** exist in sources.ts
 const sourcesText = fs.readFileSync(path.join(SRC_DIR, 'data', 'sources.ts'), 'utf8');
 const sourceIds = new Set([...sourcesText.matchAll(/id:\s*'(SRC-[A-Z0-9-]+)'/g)].map((m) => m[1]));

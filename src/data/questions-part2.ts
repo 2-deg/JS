@@ -177,8 +177,8 @@ export const QUESTIONS_PART_2: QuestionItem[] = [
     prompt: 'When does fetch("https://api.example.test/missing") return a REJECTED Promise?',
     verification: 'spec_reasoned_browser',
     options: [
-      { id: 'A', text: 'Server responds with 404 Not Found.', correct: false, rationale: 'Resolves with response.ok === false.' },
-      { id: 'B', text: 'Server responds with 500 Internal Server Error.', correct: false, rationale: 'Resolves with response.ok === false.' },
+      { id: 'A', text: 'Server responds with 404 Not Found.', correct: false, rationale: 'A 404 is a valid HTTP response from the server, so fetch() resolves normally with response.status === 404 and response.ok === false.' },
+      { id: 'B', text: 'Server responds with 500 Internal Server Error.', correct: false, rationale: 'Even a 5xx server failure still delivered an HTTP response, so fetch() resolves with response.status === 500 and response.ok === false rather than rejecting.' },
       { id: 'C', text: 'User is offline, CORS blocks the call, or AbortController aborts it.', correct: true, rationale: 'Fetch rejects only on network/CORS/abort failures.' },
       { id: 'D', text: 'Response body contains invalid JSON.', correct: false, rationale: 'fetch() resolves; res.json() rejects afterward.' },
     ],

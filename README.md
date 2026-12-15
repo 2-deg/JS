@@ -1,91 +1,55 @@
 # Trace — JavaScript Learning Platform
 
-> **Trace the code. Own the mental model.**
-> A static, accessible, zero-learner-code-execution JavaScript learning platform taking learners from web foundations to advanced ECMAScript 2026 semantics through visual explanations, analogies with explicit boundaries, manual execution traces, real-world website case studies, and spaced retrieval practice.
+> **Stop guessing. Trace how JavaScript actually works.**
+> A static, accessible, zero-learner-code-execution JavaScript learning platform guiding learners from web foundations (`CH01`) to advanced ECMAScript 2026 semantics (`CH18`) through visual storytelling, analogies with explicit boundaries, predefined interactive simulations, real-world website reconstructions, 583 practice questions, 21 progressive projects, and honest local-first mastery tracking.
 
 ## Non-Negotiable Architectural Invariant
 
-**Strictly no learner code execution.** This platform never compiles, interprets, evaluates, or executes learner-submitted snippets (`eval`, `new Function`, sandboxed iframes, remote runners, or execution-based grading are prohibited and enforced by `scripts/validate-content.mjs`).
+**Strictly zero learner code execution.** This platform never compiles, interprets, evaluates, or executes learner-submitted code (`eval`, `new Function`, sandboxed iframes, remote runners, or execution-based grading are prohibited and enforced by `scripts/validate-content.mjs`).
 
-All code blocks are inert, deterministically tokenized DOM elements with syntax highlighting, runtime/verification badges, and copy controls. Interactive visualizations are strictly predefined state steppers powered by static JSON fixtures. MCQs are graded locally against static answer keys; coding, debugging, and design tasks use progressive hints and manual self-assessment rubrics.
+All code blocks are inert, deterministically tokenized DOM elements with syntax highlighting, runtime/verification badges, and copy controls. Interactive visualizations are predefined state steppers powered by static JSON fixtures. MCQs grade locally against static answer keys; coding, debugging, scenario, and interview items use progressive hints, manual test tables, and honest self-assessment rubrics.
 
-## Technology Stack
+## Phase 1–10 Delivery Tracker (All Completed on `arena/671cd6f7-js`)
 
-- **Build & Dev:** Vite 8 + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)
-- **UI Architecture:** Framework-free Vanilla TypeScript + Semantic HTML + Custom Editorial CSS (zero `innerHTML` anywhere in `src/`, strict CSP `script-src 'self'; style-src 'self'`)
-- **Typography:** Self-hosted `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono` (zero external CDNs, offline-ready)
-- **Diagrams:** 19 hand-crafted responsive semantic SVGs themed to CSS custom properties + accessible `<title>`/`<desc>` + text fallbacks + Mermaid source disclosure + zoom modal
-- **Persistence:** Client-side `localStorage` only (zero accounts, zero tracking, JSON export/import/reset with `__proto__` prototype-pollution sanitization)
-- **Testing & Quality Gates:** Vitest + `jsdom` (5 suites / 18 tests), strict TypeScript checking, DAG/schema/link/security static guard (`scripts/validate-content.mjs`), route pre-rendering (`scripts/prerender-routes.mjs`)
+- [x] **Phase 1 — Foundation (`7b7ab0b`):** Preserved `docs/`, Vite 8 + strict TS + self-hosted `@fontsource-variable` fonts, editorial design system, 18-chapter core, 19 semantic SVG diagrams, 5 bespoke steppers, 8 case studies, 46 glossary entries, 25 bibliography sources, strict CSP, `scripts/validate-content.mjs`, route pre-rendering
+- [x] **Phase 2 — Curriculum Expansion (`7e78c8e`):** Beginner/intermediate/advanced 3-tier depth guides across all 18 chapters (`CH01`–`CH18`) covering what/why/internals/history/security/performance/interview lens and authoritative spec vs community guidance
+- [x] **Phase 3 — Complete Question & Assessment System (`fb934ba`):** **583 unique, non-repetitive questions** (zero duplicate IDs or prompts, verified by `tests/qbank.test.ts`):
+  - **213** Conceptual MCQs · **98** Predict-the-output · **99** Coding problems (manual rubric) · **61** Debugging exercises · **58** Scenario-based · **54** Interview prep
+  - Upgraded Assessment Engine: chapter/category/difficulty/search filters, **Timed & Untimed Mixed Quiz Runner**, Interview Prep, Mistake Review, Bookmarks, Weak-Topic Practice, and Assessment History
+- [x] **Phase 4 — Visual Storytelling & Characters (`7e78c8e`):** 10 recurring original SVG characters (`Pip`, `Vee`, `Browsera`, `Stack`, `Heap`, `Looper`, `Courier`, `Vault`, `Sweeper`, `Arbor`), 18 chapter comic storyboards with explicit analogy limits, and dedicated `/story` page
+- [x] **Phase 5 — Interactive Concept Laboratory (`796e64e`):** **33 interactive visualizers** (5 bespoke steppers + 28 predefined JSON trace simulators) with play/pause/prev/next/reset/speed, timeline scrubber, Stack/Heap inspector, comparison overlays, and fullscreen `<dialog>`
+- [x] **Phase 6 — Real-World Website Engineering Lab (`7282f5d`):** **20 interactive educational reconstructions** (`ENG-01`–`ENG-20`) with Before (HTML/CSS only) vs After (JS) toggles, category filters, and transparency labels alongside 8 architecture case studies
+- [x] **Phase 7 — Project-Based Ecosystem (`97ddb8b`):** **21 guided projects** (7 Beginner, 7 Intermediate, 7 Advanced) with tier filters, prerequisite links, data models, architecture modules, manual tests, common mistakes, extensions, and persisted checklists
+- [x] **Phase 8 — Personalised Learning & Mastery System (`e279ee8`):** Local-first mastery matrix (transparent formula: 40% completion + 40% MCQ key accuracy + 20% confidence), real 15s-tick visible-tab study timer, editable daily/weekly goals, honest activity streaks, weak-topic detection, transparent next-step recommendations, spaced repetition (`1d/3d/7d/21d`), notes, question/chapter bookmarks, and prototype-pollution-safe JSON export/import (`v1 → v2` migration tested)
+- [x] **Phase 9 — Premium UI/UX & Identity (`a1e123a`):** 7-section editorial landing page, View Transitions API theme switching respecting `prefers-reduced-motion`, and route-level lazy code splitting cutting the initial JS bundle from `746.53 kB` (`253.91 kB` gzip) down to **`78.14 kB` (`26.11 kB` gzip)** with zero Vite chunk warnings
+- [x] **Phase 10 — Production Readiness & Audit:** `npm run check` green (62 `src/` files clean, 6 Vitest suites / 22 tests passed, 27 prerendered static routes + `404.html`), `npm audit` reported **0 vulnerabilities** (prod and dev), HTTP `200` confirmed across all 13 sampled live preview routes on `0.0.0.0:4173`
 
-## Preserved Research Material
+## Verified Bundle & Quality Metrics
 
-- `docs/Javascript_Complete_Master_Research.md` — Primary educational specification (CH01–CH18, standards audit, bibliography, case studies, project specs, QA ledger)
-- `docs/JavaScript_Master_Research_Prompt.md` — Historical reference prompt (research-only restriction superseded by implementation phase)
+- **Initial Entry JS:** `78.14 kB` raw / `26.11 kB` gzip (`index-C8ixUuC4.js`)
+- **CSS Bundle:** `44.69 kB` raw / `10.83 kB` gzip (`index-CX8B9HrC.css`)
+- **Largest Lazy Chunks (loaded on demand):** `questions` `249.69 kB` (`89.54 kB` gzip), `chapters` `144.29 kB` (`51.06 kB` gzip), `chapterReader` `51.29 kB` (`19.17 kB` gzip), `projects` `42.09 kB` (`15.91 kB` gzip)
+- **Automated Tests:** 6 Vitest test files, **22/22 passed** (`dag`, `highlight`, `qbank`, `render`, `search`, `storage`)
+- **Security & CSP:** Strict CSP in `index.html` (`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`); `scripts/validate-content.mjs` scans all non-data `src/` files for banned execution/HTML sinks; `npm audit` = **0 vulnerabilities**
+
+## Honest Verification Limitations
+
+- **Real-browser automation & screenshots:** No Chromium/Playwright binary exists in this sandbox environment, and outbound network access blocks browser binary downloads. Render tests ran under `jsdom` + Vitest, and HTTP `200` checks ran against `npm run preview` on `0.0.0.0:4173` — real-browser visual screenshots, pixel-level responsive layout audits, and screen-reader assistive-tech testing remain recommended in a local browser environment.
+- **Branch policy:** All work stays committed on `arena/671cd6f7-js`. Nothing has been merged to `main`, pushed externally, or deployed publicly.
 
 ## Scripts
 
 ```bash
 npm run dev               # Start Vite dev server on 0.0.0.0:5173
-npm run typecheck         # Strict TypeScript check
-npm run validate:content  # Validate DAG acyclicity, unique IDs, citations, CSP & no-execution guard
-npm run test              # Run Vitest unit & render smoke test suite
-npm run build             # Typecheck + validate + Vite production build + prerender 26 static routes
+npm run typecheck         # Strict TypeScript check (strict + noUncheckedIndexedAccess)
+npm run validate:content  # Validate DAG acyclicity, 583 unique IDs, citations, CSP & no-execution guard
+npm run test              # Run all 6 Vitest suites (22 tests)
+npm run build             # Typecheck + validate + Vite production build + prerender 27 routes
 npm run preview           # Preview production build on 0.0.0.0:4173
-npm run check             # Full quality gate suite
+npm run check             # Run full quality gate suite
 ```
 
-## Working Routes
+## Preserved Research Material
 
-| Route | Description |
-|---|---|
-| `/` | Editorial landing page with live inert Event Loop stepper preview, manifesto strip, mental-model analogies, case study teaser, and local progress snapshot |
-| `/roadmap` | Interactive clickable 18-chapter SVG prerequisite DAG, tier/layer filters, study-hour totals, and completion tracking |
-| `/chapters/ch01` – `/chapters/ch18` | Reusable 10-step learning arc reader with outline, prediction reveal, analogy + limits, spec theory, SVG diagram, interactive visualizer (where linked), inert code blocks, manual traces, misconceptions, debugging clinic, inline practice, mini-project, personal notes, and prev/next navigation |
-| `/atlas` | Visual Concept Atlas: all 5 predefined inert JSON steppers (`VIZ-STACK-01`, `VIZ-LOOP-02`, `VIZ-PROTO-03`, `VIZ-DOM-04`, `VIZ-RENDER-05`) + all 19 semantic SVG diagrams |
-| `/case-studies` | 8 real-world hypothetical website reconstructions + Search AbortController sequence diagram + Layer & Idiom comparison tables |
-| `/practice` | Filterable Question & Solution Bank (61 unique multi-type items across CH01–CH18) |
-| `/projects` | Project Library (P01–P09) with requirements, data models, architecture modules, reference snippets, and persisted manual checklists |
-| `/revision` | Spaced-repetition queue (1d/3d/7d/21d), bookmarks, private notes, and JSON export/import/reset |
-| `/glossary` | Searchable & filterable A–Z Glossary (46 core terms linked back to chapters) |
-| `/sources` | Deduplicated bibliography (25 sources), ES2025/2026 & Stage 4/3 audit, classic book audit, documented disagreements, verification ledger, and unverified leads |
-
-## Development Roadmap & Status Tracker
-
-- [x] **1. Working application foundation** — Vite + strict TypeScript + Vitest + zero-`innerHTML` DOM builder + deterministic tokenizer + strict CSP + `scripts/validate-content.mjs` + preserved `docs/`
-- [x] **2. Premium responsive landing page** — Editorial Newsreader/Inter/JetBrains Mono theme, live inert Event Loop preview, manifesto strip, analogies, case study teaser, real local progress tiles
-- [x] **3. Navigation and light/dark theme** — Sticky backdrop header, mobile `<dialog>` drawer, light/dark theme switcher honoring `prefers-color-scheme`, skip link, `Cmd/Ctrl+K` search modal
-- [x] **4. Learning roadmap (18 chapters)** — Interactive SVG prerequisite DAG with hover highlighting + keyboard links, tier/layer filters, progress bar
-- [x] **5. Reusable chapter reader** — 10-step learning arc, sticky section outline, bookmark/complete/confidence/notes controls, prev/next links
-- [x] **6. Complete integration of existing content** — All 18 chapters (CH01–CH18) structured from `docs/Javascript_Complete_Master_Research.md`
-- [x] **7. Diagrams, analogies & visual learning components** — 19 semantic vector SVG diagrams with text fallbacks, Mermaid source disclosure & zoom modal + 5 predefined inert JSON steppers
-- [x] **8. Real-world website case studies** — All 8 hypothetical reconstructions + sequence diagram + 6-layer & 6-idiom comparisons
-- [x] **9. MCQs, coding questions & revealable solutions** — 61 unique items across MCQ single/multi (key-checked with option-by-option rationales), output predictions, coding with manual test tables, debugging, conceptual & design tasks
-- [x] **10. Project library (P01–P09)** — Data models, incremental tasks, edge cases, a11y/security/perf guidance, reference snippets, and persisted checklists
-- [x] **11. Revision center & learning progress** — Spaced-repetition queue (1d/3d/7d/21d), bookmarks, confidence tracking, private notes, sanitized JSON export/import/reset
-- [x] **12. Search, glossary & source library** — Instant global full-text search, 46-term Glossary, 25-source Bibliography, ES2025/2026 & Stage 4/3 audit, classic book audit, disagreements & unverified leads
-- [x] **13. Expansion of missing educational content** — Expanded CH11–CH18 to full 10-step chapter parity (opening problem, analogy + limits, theory, diagram, manual trace, misconceptions, debugging) and balanced CH13–CH18 question bank items (55 → 61 total)
-- [x] **14. Performance, accessibility, security & final testing** — `npm run check` green (tsc, security guard, 5 Vitest suites / 18 tests, Vite build 163ms, 26 pre-rendered static routes + `404.html`); 6 coding reference solutions empirically verified in Node.js v22.22.3
-
-## Persistent Phase 2–10 Development Tracker
-
-- **Current Phase:** Phase 3 — Complete Question & Assessment System (540+ unique questions)
-- **Current Task:** Authoring modular 540+ unique, non-repetitive question bank across all 18 chapters (`conceptual`, `predict`, `coding`, `debugging`, `scenario`, `interview`) + full Assessment Runner UI
-- **Baseline Commit:** `7b7ab0b` on `arena/671cd6f7-js`
-- **Last Successful Commit:** `7282f5d` (Phase 6)
-- **Blocked Tasks:** Headless real-browser Chromium/Playwright screenshot verification (no browser binary in sandbox; outbound allowlist blocks Chromium CDN downloads — documented honestly for Phase 10)
-- **Important Decisions:**
-  - Preserve strict zero-learner-code-execution invariant and CSP `script-src 'self'; style-src 'self'`.
-  - Keep schema backward-compatible (`sanitizeImportedProgress` migrates v1 backups cleanly to v2 mastery fields).
-  - Lazy-load heavy routes & expanded 540+ question bank chunk in Phase 9/10 so initial landing bundle stays fast.
-
-- [x] **Phase 1 (Baseline `7b7ab0b`):** Foundation, 18 chapters, 61 questions, 19 SVG diagrams, 5 interactive steppers, 8 case studies, 9 projects, revision queue, glossary, sources, CSP guard, 5 Vitest suites
-- [x] **Phase 2:** Comprehensive curriculum depth expansion (`src/data/curriculum-depth.ts` — 3-tier Beginner/Intermediate/Advanced switcher, history, internals, perf/security, interview lens, spec vs community note, focus mode, native `<progress>` reading bar)
-- [ ] **Phase 3:** Complete Question & Assessment System (540+ unique non-repetitive questions across 6 categories + Assessment Runner with timed/untimed/mistake-review/bookmarked/weak-topic/history modes)
-- [x] **Phase 4:** Visual Storytelling & Character Universe (10 recurring hand-drawn SVG doodle characters, 18 chapter comic strips, analogy limits, `/story` page, indexed in Cmd+K search)
-- [x] **Phase 5:** Interactive Concept Laboratory (`src/components/labEngine.ts`, `src/data/lab-sims*.ts` — 28 JSON sims + 5 bespoke steppers = **33 interactive visualizers**, Play/Pause/Prev/Next/Reset/Speed/Timeline scrubber/Memory & Queue inspector/Compare/Fullscreen `<dialog>`)
-- [x] **Phase 6:** Real-World Website Engineering Laboratory (`src/data/eng-lab.ts`, `src/components/engLabDemos.ts` — **20 interactive first-party UI demos** with Before HTML/CSS vs After JS toggle + 8 deep architectural reconstructions)
-- [x] **Phase 7:** Project-Based Learning Ecosystem (`src/data/projects.ts`, `src/data/projects-extra.ts` — **21 progressive projects**: 7 Beginner, 7 Intermediate, 7 Advanced with tier filter, progression links, problem statements, objectives, manual tests, common mistakes, extensions, and checklists)
-- [ ] **Phase 8:** Personalised Learning & Mastery System (study duration, daily/weekly goals, honest streak math, mastery calculation, weak-topic detection, activity feed, rule-based recommendations)
-- [ ] **Phase 9:** Premium UI/UX Audit, Cinematic 7-section Landing, Focus Mode & View-Transition Theme Switching
-- [ ] **Phase 10:** Production Readiness, Security/CSP/Audit, Bundle Optimization & Full Verification Report
+- `docs/Javascript_Complete_Master_Research.md` — Primary educational specification (preserved untouched)
+- `docs/JavaScript_Master_Research_Prompt.md` — Historical reference prompt (preserved untouched)

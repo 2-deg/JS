@@ -34,7 +34,7 @@
 - [x] **T2.2-01** — Shared layout, navigation, CSS, search & storage audit + concise refinement plan
 - [x] **T2.2-02** — Design tokens (fix missing `--surface-sunk`, `--surface-subtle`, `--ink-tertiary`, `--code-bg`), refined typography, spacing, focus & theme harmony
 - [x] **T2.2-03** — 5-destination global navigation (`Home`, `Learn`, `Studios`, `Practice`, `My Learning`) + contextual sub-nav + compact mobile bottom bar + `Continue Learning` helper
-- [ ] **T2.2-04** — Calm, sequenced Homepage (Hero, Start/Continue, Roadmap, Featured Studios, Interactive Picks, Progress Preview)
+- [x] **T2.2-04** — Calm, sequenced Homepage (Hero, Start/Continue, Roadmap, Featured Studios, Interactive Picks, Progress Preview)
 - [ ] **T2.2-05** — Chapter & Lesson reading UX (breadcrumbs, collapsible contents, Focus Mode, smart Prev/Next, progress bar)
 - [ ] **T2.2-06** — Engineering Studios sequential stage stepper + ConceptDiagram fullscreen dialog + responsive SVG scaling
 - [ ] **T2.2-07** — Unified grouped Search (incl. 94 lessons & 18 studios) + Practice / Projects / My Learning polish

@@ -1,301 +1,245 @@
 import { iconArrowRight } from '../components/icons';
-import { renderCastAvatar } from '../components/storyCast';
 import { createEventLoopStepper } from '../components/stepperWidgets';
-import { TRACE_CREW } from '../data/characters';
+import { renderCastAvatar } from '../components/storyCast';
+import { CHAPTERS } from '../data/chapters';
+import { STUDIO_SUMMARIES } from '../data/studios';
 import { h } from '../utils/dom';
+import { getContinueLearningTarget } from '../utils/learningNav';
 import { progressStore } from '../utils/storage';
 
-const CORE_ANALOGIES = [
+const ROADMAP_TIERS = [
   {
-    chapter: 'CH02',
-    title: 'Lockers & Sticky-Notes',
-    metaphor: 'A variable holds a sticky-note with a locker number. const laminates the note so you cannot rewrite the number — it does NOT padlock the locker door.',
-    breakNote: 'Object identity checks (===) compare locker numbers, never matching contents.',
+    tier: 'Foundations',
+    range: 'CH01 – CH06',
+    href: '/chapters/ch01',
+    desc: 'Web architecture, values & coercion, functions, closures, collections, and prototypes.',
   },
   {
-    chapter: 'CH04',
-    title: 'Backpack of Walkie-Talkies',
-    metaphor: 'A closure carries live walkie-talkies tuned to outer Lexical Environment bindings — NOT frozen photocopies of variable values.',
-    breakNote: 'Engines may optimize out unreferenced outer bindings so GC can reclaim them.',
+    tier: 'Browser & Async',
+    range: 'CH07 – CH12',
+    href: '/chapters/ch07',
+    desc: 'Modules, iterators, the Event Loop, DOM, networking, offline storage, and dev tooling.',
   },
   {
-    chapter: 'CH08',
-    title: 'Chef & VIP Garnish Tray',
-    metaphor: 'One chef drains the entire VIP Microtask Queue before taking the next main Task ticket or painting a frame.',
-    breakNote: 'Promises are NOT extra chefs (threads); new Promise(fn) executes fn synchronously.',
-  },
-  {
-    chapter: 'CH09',
-    title: 'Building Receptionist',
-    metaphor: 'Station one listener in the lobby (<ul>) inspecting event.target.closest() rather than 1,000 guards at every door.',
-    breakNote: 'focus, blur, scroll, and mouseenter do not bubble — use focusin or capture.',
+    tier: 'Systems & Spec',
+    range: 'CH13 – CH18',
+    href: '/chapters/ch13',
+    desc: 'Testing, web security, Core Web Vitals, architecture, Node/TS, and ECMAScript 2026.',
   },
 ];
 
-const FEATURE_LABS = [
-  {
-    tag: '42 Visualizers · 18/18 Ch',
-    title: 'Interactive Concept Lab',
-    desc: 'Play, scrub, inspect Stack/Heap frames, and compare execution models across 5 bespoke steppers and 37 JSON simulators covering every chapter.',
-    href: '/atlas',
-    cta: 'Open Concept Lab',
-  },
-  {
-    tag: '18 Studios + 20 Demos',
-    title: 'Real-World Engineering Studios',
-    desc: 'End-to-end architecture walkthroughs (YouTube, Search, Checkout, Gmail, Trace LMS, AI Chat) with annotated code, failure matrices & live UI demos.',
-    href: '/studios',
-    cta: 'Open Engineering Studios',
-  },
-  {
-    tag: '668 Unique Questions',
-    title: 'Assessment & Practice Engine',
-    desc: '208 MCQs with distinct option rationales, 90 open-ended conceptual, 98 predict-output, 99 coding rubrics, 61 debugging, 58 scenario & 54 interview items.',
-    href: '/practice',
-    cta: 'Start Practice',
-  },
-];
-
-const TIER_BANDS = [
-  { tier: 'Beginner · 7 Projects', range: 'CH01–CH05', desc: 'DOM semantics, bindings, closures, prototypes, and array pipelines — from Tip Calculator to Bookmark Manager.' },
-  { tier: 'Intermediate · 7 Projects', range: 'CH06–CH12', desc: 'Async orchestration, AbortController search, Web Storage, Canvas, Accessibility, and event delegation architecture.' },
-  { tier: 'Advanced · 7 Projects', range: 'CH13–CH18', desc: 'Realms, Workers, IndexedDB sync queues, CSP sanitizers, virtualization, and ES2026 spec-accurate systems.' },
-];
+const FEATURED_STUDIO_SLUGS = ['youtube', 'checkout', 'trace-lms'];
 
 export function renderHomePage(): HTMLElement {
+  const next = getContinueLearningTarget();
   const state = progressStore.getState();
-  const completedCount = state.completedChapters.length;
-  const dueCount = progressStore.getDueReviews().length;
-  const mcqTotal = Object.keys(state.mcqAttempts).length;
-  const mcqCorrect = Object.values(state.mcqAttempts).filter((a) => a.correct).length;
-  const streak = progressStore.getStreakDays();
+  const completedSet = new Set(state.completedChapters);
+  const completedPct = Math.round((next.completedCount / next.totalChapters) * 100);
+  const attemptedQs = Object.keys(state.mcqAttempts).length;
+  const projectChecksDone = Object.values(state.projectChecks).reduce((sum, arr) => sum + arr.length, 0);
+  const featuredStudios = STUDIO_SUMMARIES.filter((s) => FEATURED_STUDIO_SLUGS.includes(s.slug));
 
   return h(
     'div',
     { className: 'page-enter' },
-    // 1. Editorial Hero + Live Inert Event Loop Preview
+    // 1. Hero Section
     h(
       'section',
       { className: 'home-hero' },
       h(
         'div',
-        { className: 'container' },
+        { className: 'container home-hero-grid' },
         h(
           'div',
-          { className: 'home-hero-grid' },
+          { className: 'stack-md' },
+          h('span', { className: 'eyebrow' }, 'Digital JavaScript Textbook & Lab'),
+          h('h1', null, 'Stop guessing. Trace how JavaScript actually works.'),
           h(
-            'div',
-            { className: 'stack-md' },
-            h('span', { className: 'eyebrow' }, 'ECMAScript 2026 · Zero Code Execution Platform'),
-            h('h1', null, 'Stop guessing. Trace how JavaScript actually works.'),
-            h(
-              'p',
-              { className: 'lead' },
-              'An editorial learning studio built around mental models, recurring visual characters, inert execution simulators, and real website architecture — from web foundations to realms and ES2026.'
-            ),
-            h(
-              'div',
-              { className: 'row-wrap' },
-              h('a', { href: '/roadmap', className: 'btn btn-primary' }, 'Explore 18-Chapter Roadmap', iconArrowRight(16)),
-              h('a', { href: '/atlas', className: 'btn' }, 'Open Concept Lab')
-            ),
-            h(
-              'div',
-              { className: 'row-wrap' },
-              h('span', { className: 'badge badge-core' }, '18 Chapters · 94 Lessons'),
-              h('span', { className: 'badge badge-browser' }, '62 Visualizers · 101 SVGs'),
-              h('span', { className: 'badge badge-verified' }, '668 Questions'),
-              h('span', { className: 'badge' }, '18 Studios · 21 Projects')
-            )
-          ),
-          createEventLoopStepper(true)
-        )
-      )
-    ),
-    // 2. Manifesto Strip (Learning Philosophy)
-    h(
-      'section',
-      { className: 'manifesto-strip', 'aria-label': 'Learning philosophy' },
-      h(
-        'div',
-        { className: 'container' },
-        h(
-          'div',
-          { className: 'manifesto-items' },
-          h(
-            'div',
-            { className: 'manifesto-item' },
-            h('span', { className: 'manifesto-label' }, '01 · Zero Learner Code Execution'),
-            h('span', { className: 'manifesto-desc' }, 'No eval, no sandboxes, no trial-and-error guessing. Code is inert tokenized text so you master tracing.')
-          ),
-          h(
-            'div',
-            { className: 'manifesto-item' },
-            h('span', { className: 'manifesto-label' }, '02 · Predict Before Explanation'),
-            h('span', { className: 'manifesto-desc' }, 'Every chapter opens with a recognizable web bug and asks for a hypothesis before revealing the spec.')
-          ),
-          h(
-            'div',
-            { className: 'manifesto-item' },
-            h('span', { className: 'manifesto-label' }, '03 · Private, Local-Only Mastery'),
-            h('span', { className: 'manifesto-desc' }, 'Mastery math, streaks, goals, notes, and spaced repetition stay strictly inside your browser storage.')
-          )
-        )
-      )
-    ),
-    // 3. Honest Local Progress Snapshot
-    h(
-      'section',
-      { className: 'section-tight' },
-      h(
-        'div',
-        { className: 'container' },
-        h(
-          'div',
-          { className: 'stats-grid' },
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, `${completedCount}/18`), h('span', { className: 'stat-label' }, 'Chapters completed')),
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, mcqTotal ? `${mcqCorrect}/${mcqTotal}` : '0'), h('span', { className: 'stat-label' }, 'MCQs matched key')),
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, `${streak}d`), h('span', { className: 'stat-label' }, 'Honest local streak')),
-          h('div', { className: 'stat-tile' }, h('span', { className: 'stat-value' }, String(dueCount)), h('span', { className: 'stat-label' }, 'Spaced reviews due'))
-        )
-      )
-    ),
-    // 4. Visual Labs Showcase (Concept Lab, Engineering Lab, Practice Engine)
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container stack-lg' },
-        h(
-          'div',
-          { className: 'stack-sm' },
-          h('span', { className: 'eyebrow' }, 'Three Hands-On Studios'),
-          h('h2', null, 'See every layer before you write a line'),
-          h('p', { className: 'lead' }, 'Built with predefined JSON state machines and pure semantic DOM — zero opaque magic.')
-        ),
-        h(
-          'div',
-          { className: 'grid-3' },
-          ...FEATURE_LABS.map((lab) =>
-            h(
-              'article',
-              { className: 'sheet stack-sm' },
-              h('span', { className: 'badge badge-browser' }, lab.tag),
-              h('h3', null, lab.title),
-              h('p', null, lab.desc),
-              h('a', { href: lab.href, className: 'btn btn-sm' }, lab.cta, iconArrowRight(14))
-            )
-          )
-        )
-      )
-    ),
-    // 5. Meet the Trace Crew (Storytelling Cast)
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container stack-lg' },
-        h(
-          'div',
-          { className: 'row-between' },
-          h(
-            'div',
-            { className: 'stack-sm' },
-            h('span', { className: 'eyebrow' }, 'Visual Storytelling Cast'),
-            h('h2', null, 'Ten recurring characters demystify runtime internals')
-          ),
-          h('a', { href: '/story', className: 'btn' }, 'Meet all 10 characters', iconArrowRight(15))
-        ),
-        h(
-          'div',
-          { className: 'grid-3' },
-          ...TRACE_CREW.slice(0, 3).map((member) =>
-            h(
-              'article',
-              { className: 'sheet stack-sm' },
-              h('div', { className: 'row-wrap' }, renderCastAvatar(member.id, 'calm', 56), h('div', { className: 'stack-sm' }, h('h3', null, member.name), h('span', { className: 'badge badge-core' }, member.role))),
-              h('p', { className: 'manifesto-desc' }, member.tagline)
-            )
-          )
-        )
-      )
-    ),
-    // 6. Core Mental Models / Analogies with Explicit Boundaries
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container stack-lg' },
-        h(
-          'div',
-          { className: 'stack-sm' },
-          h('span', { className: 'eyebrow' }, 'Nontraditional Teaching System'),
-          h('h2', null, 'Analogies with explicit boundaries'),
-          h('p', { className: 'lead' }, 'Every analogy accelerates understanding — and every analogy breaks somewhere. We always state where so myths never stick.')
-        ),
-        h(
-          'div',
-          { className: 'grid-2' },
-          ...CORE_ANALOGIES.map((a) =>
-            h(
-              'article',
-              { className: 'sheet stack-sm' },
-              h(
-                'div',
-                { className: 'row-between' },
-                h('h3', null, a.title),
-                h('a', { href: `/chapters/${a.chapter.toLowerCase()}`, className: 'badge badge-core' }, a.chapter)
-              ),
-              h('p', null, a.metaphor),
-              h(
-                'div',
-                { className: 'callout callout-amber' },
-                h('span', { className: 'callout-title' }, 'Where it breaks'),
-                h('p', null, a.breakNote)
-              )
-            )
-          )
-        )
-      )
-    ),
-    // 7. Progressive Path & Launch CTA
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container stack-lg' },
-        h(
-          'div',
-          { className: 'grid-3' },
-          ...TIER_BANDS.map((b) =>
-            h(
-              'article',
-              { className: 'sheet-flat stack-sm' },
-              h('span', { className: 'badge badge-core' }, b.range),
-              h('h3', null, b.tier),
-              h('p', { className: 'manifesto-desc' }, b.desc)
-            )
-          )
-        ),
-        h(
-          'div',
-          { className: 'sheet row-between' },
-          h(
-            'div',
-            { className: 'stack-sm' },
-            h('h2', null, 'Ready to trace from the ground up?'),
-            h('p', null, 'Start with CH01: Web Foundations & Browser Architecture, check your local mastery dashboard, or jump straight into Closures (CH04) or Event Loop (CH08).')
+            'p',
+            { className: 'lead' },
+            'A calm, structured curriculum from URL resolution to ECMAScript 2026 — taught through mental models, annotated code, real website reconstructions, and zero learner code execution.'
           ),
           h(
             'div',
             { className: 'row-wrap' },
-            h('a', { href: '/chapters/ch01', className: 'btn btn-primary' }, 'Start CH01'),
-            h('a', { href: '/projects', className: 'btn' }, 'Explore 21 Projects'),
-            h('a', { href: '/revision', className: 'btn' }, 'Mastery Dashboard')
+            h(
+              'a',
+              { href: next.href, className: 'btn btn-primary' },
+              next.isReturning ? next.label : 'Start Learning',
+              iconArrowRight(16)
+            ),
+            h('a', { href: next.isReturning ? '/roadmap' : '/studios', className: 'btn' }, next.isReturning ? 'Browse Roadmap' : 'Explore Studios')
+          ),
+          next.isReturning
+            ? h('p', { className: 'manifesto-desc' }, `Next up: ${next.sublabel}`)
+            : h('p', { className: 'manifesto-desc' }, '18 chapters · 94 lessons · 18 studios · progress stays local in your browser.')
+        ),
+        createEventLoopStepper(true)
+      )
+    ),
+
+    // 2. Beginner-to-Advanced Learning Roadmap
+    h(
+      'section',
+      { className: 'section' },
+      h(
+        'div',
+        { className: 'container' },
+        h(
+          'div',
+          { className: 'home-section-head' },
+          h(
+            'div',
+            { className: 'stack-xs' },
+            h('span', { className: 'eyebrow' }, 'Structured Path'),
+            h('h2', null, 'Beginner to advanced roadmap')
+          ),
+          h('a', { href: '/roadmap', className: 'nav-link' }, 'View all 18 chapters →')
+        ),
+        h(
+          'div',
+          { className: 'grid-3' },
+          ...ROADMAP_TIERS.map((stage, i) => {
+            const chIds = i === 0 ? CHAPTERS.slice(0, 6) : i === 1 ? CHAPTERS.slice(6, 12) : CHAPTERS.slice(12, 18);
+            const doneInTier = chIds.filter((c) => completedSet.has(c.id)).length;
+            return h(
+              'a',
+              { href: stage.href, className: 'card-interactive' },
+              h(
+                'div',
+                { className: 'row-between' },
+                h('span', { className: 'badge badge-core' }, stage.range),
+                doneInTier > 0 ? h('span', { className: 'mono-meta' }, `${doneInTier}/${chIds.length} done`) : null
+              ),
+              h('h3', null, `${i + 1}. ${stage.tier}`),
+              h('p', null, stage.desc)
+            );
+          })
+        )
+      )
+    ),
+
+    // 3. Featured Engineering Studios
+    h(
+      'section',
+      { className: 'section section-border' },
+      h(
+        'div',
+        { className: 'container' },
+        h(
+          'div',
+          { className: 'home-section-head' },
+          h(
+            'div',
+            { className: 'stack-xs' },
+            h('span', { className: 'eyebrow' }, 'Real-World Architecture'),
+            h('h2', null, 'Featured engineering studios')
+          ),
+          h('a', { href: '/studios', className: 'nav-link' }, 'All 18 studios →')
+        ),
+        h(
+          'div',
+          { className: 'grid-3' },
+          ...featuredStudios.map((studio) =>
+            h(
+              'a',
+              { href: `/studios/${studio.slug}`, className: 'card-interactive' },
+              h('span', { className: 'badge badge-browser' }, studio.category),
+              h('h3', null, studio.title),
+              h('p', null, `${studio.inspiredBy} · ${studio.stageCount} stages · ~${studio.readingMinutes} min`)
+            )
+          )
+        )
+      )
+    ),
+
+    // 4. Selected Interactive Experiences
+    h(
+      'section',
+      { className: 'section section-border' },
+      h(
+        'div',
+        { className: 'container' },
+        h(
+          'div',
+          { className: 'home-section-head' },
+          h(
+            'div',
+            { className: 'stack-xs' },
+            h('span', { className: 'eyebrow' }, 'Interactive Laboratory'),
+            h('h2', null, 'See every concept in motion')
+          )
+        ),
+        h(
+          'div',
+          { className: 'grid-3' },
+          h(
+            'a',
+            { href: '/atlas', className: 'card-interactive' },
+            h('span', { className: 'badge badge-core' }, 'Atlas & Labs'),
+            h('h3', null, 'Visual Concept Lab'),
+            h('p', null, 'Step through 62 deterministic visualizers and 101 semantic SVG diagrams without running untrusted code.')
+          ),
+          h(
+            'a',
+            { href: '/story', className: 'card-interactive' },
+            h(
+              'div',
+              { className: 'row-wrap' },
+              renderCastAvatar('pip', 'curious', 36),
+              renderCastAvatar('vee', 'aha', 36),
+              h('span', { className: 'badge' }, 'Trace Crew')
+            ),
+            h('h3', null, 'Illustrated Storyboards'),
+            h('p', null, '54 short comic strips showing engine internals alongside explicit notes on where each metaphor stops.')
+          ),
+          h(
+            'a',
+            { href: '/practice', className: 'card-interactive' },
+            h('span', { className: 'badge badge-verified' }, 'Retrieval Practice'),
+            h('h3', null, 'Practice & Projects'),
+            h('p', null, '668 diagnostic questions with option-level rationales plus 21 guided build clinics with rubrics.')
+          )
+        )
+      )
+    ),
+
+    // 5. Learning Progress Preview
+    h(
+      'section',
+      { className: 'section section-border' },
+      h(
+        'div',
+        { className: 'container' },
+        h(
+          'div',
+          { className: 'sheet stack-md' },
+          h(
+            'div',
+            { className: 'row-between' },
+            h(
+              'div',
+              { className: 'stack-xs' },
+              h('span', { className: 'eyebrow' }, 'Your Local Progress'),
+              h('h2', null, next.isReturning ? `${completedPct}% of curriculum completed` : 'Track your mastery privately')
+            ),
+            h('a', { href: '/revision', className: 'btn' }, 'Open My Learning')
+          ),
+          h('progress', {
+            className: 'trace-progress',
+            max: next.totalChapters,
+            value: next.completedCount,
+            'aria-label': 'Overall chapter completion progress',
+          }),
+          h(
+            'div',
+            { className: 'row-between' },
+            h(
+              'span',
+              { className: 'manifesto-desc' },
+              `${next.completedCount} / ${next.totalChapters} chapters · ${attemptedQs} MCQs checked · ${projectChecksDone} project checkpoints`
+            ),
+            h('a', { href: next.href, className: 'nav-link' }, `${next.label} →`)
           )
         )
       )

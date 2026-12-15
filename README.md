@@ -31,8 +31,8 @@
 
 - [x] **Phase 1** — Research verification (ES2026 June 2026 + Stage 4/3/2.7), concept inventory & 5 master planning docs (`723f65e`)
 - [x] **Phase 2** — Textbook schema, `AnnotatedCodeBlock` (line-by-line inert teaching), `/lessons/:id` & `/studios/:slug` routes, lazy loaders & validator upgrades (`01d955d`)
-- [x] **Phase 3** — Absolute beginner foundations & missing syntax (`CH01` `LES-01-01..07` + `CH02` `LES-02-01..08` — 15 lessons, 22 annotated examples, `10,409w` prose)
-- [ ] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: functions, scope/closures/`this`, strings/arrays/collections/RegExp/Date/Intl/Unicode/binary, prototypes/classes/immutability/Proxy)
+- [x] **Phase 3** — Absolute beginner foundations & missing syntax (`CH01` `LES-01-01..07` + `CH02` `LES-02-01..08` — 15 lessons, 22 annotated examples, `10,409w` prose) (`dde6b3e`)
+- [x] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: functions, scope, closures, `this`, UTF-16/Intl, arrays/ES2023–2024, `Map`/ES2025–2026, RegExp/`Temporal`/JSON, descriptors/freeze, classes/`#private`, Proxy/Reflect)
 - [ ] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17`: iterators/generators/modules/circular deps, abstract ops, realms, GC, ES2025/ES2026/Stage 4/3/2.7)
 - [ ] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`)
 - [ ] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`)

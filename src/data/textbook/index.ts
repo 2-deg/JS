@@ -14,6 +14,10 @@ export interface TextbookChapterMeta {
 const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH01: async () => (await import('./ch01')).CH01_LESSONS,
   CH02: async () => (await import('./ch02')).CH02_LESSONS,
+  CH03: async () => (await import('./ch03')).CH03_LESSONS,
+  CH04: async () => (await import('./ch04')).CH04_LESSONS,
+  CH05: async () => (await import('./ch05')).CH05_LESSONS,
+  CH06: async () => (await import('./ch06')).CH06_LESSONS,
 };
 
 export function registerTextbookChapters(): string[] {

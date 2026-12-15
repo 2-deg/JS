@@ -1,4 +1,5 @@
 import type { ConceptLesson } from '../../types/schema';
+import { EXTRA_QUESTION_LINKS } from './questionLinks';
 
 export interface TextbookChapterMeta {
   chapterId: string;
@@ -43,7 +44,15 @@ export function hasTextbookPack(chapterId: string): boolean {
 export async function loadLessonsForChapter(chapterId: string): Promise<ConceptLesson[]> {
   const loader = CHAPTER_PACKS[chapterId.toUpperCase()];
   if (!loader) return [];
-  return loader();
+  const raw = await loader();
+  return raw.map((lesson) => {
+    const extra = EXTRA_QUESTION_LINKS[lesson.id];
+    if (!extra || extra.length === 0) return lesson;
+    const merged = Array.from(new Set([...lesson.linkedQuestionIds, ...extra]));
+    return merged.length === lesson.linkedQuestionIds.length
+      ? lesson
+      : { ...lesson, linkedQuestionIds: merged };
+  });
 }
 
 export async function loadLessonById(lessonId: string): Promise<{

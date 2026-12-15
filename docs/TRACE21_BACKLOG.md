@@ -32,7 +32,7 @@
 - [x] **T2.1-09** — Expand **Trace Crew Storyboards & Inline Concept Comics** (`54` → **`162` panels** across `54` strips in `src/data/characters-extra*.ts`, filterable on `/story` & surfaced inside `/lessons/:id`)
 - [x] **T2.1-10** — Expand **Glossary** (`81` → **`266` terms**, zero duplicates, `CORE`/`BROWSER`/`SERVER`/`TOOLING`/`FRAMEWORK` tags in `src/data/glossary-extra-{a,b}.ts`)
 - [x] **T2.1-11** — **Guided Project Experiences** (`21/21` `P01`–`P21` clinics in `src/data/project-guides.ts`: `72` valid lesson refs, debugging clinics, test plans & rubrics inside `src/pages/projects.ts`)
-- [ ] **T2.1-12** — **Question-to-Lesson Integration** — Audit & wire all educationally relevant remaining questions from the `668`-item bank into matching `ConceptLesson` records (`src/data/textbook/questionLinks.ts` overlay so lessons stay lean & zero fake links!)
+- [x] **T2.1-12** — **Question-to-Lesson Integration** — High-precision same-chapter overlay (`src/data/textbook/questionLinks.ts`, `≥2` exact domain-token matches to lesson titles → `178` + `83` = **`261` verified links**, `407` cross-cutting kept at Chapter Practice level; zero forced padding)
 - [ ] **T2.1-13** — Independent final TRACE 2.1 depth audit (`docs/TRACE21_FINAL_AUDIT.md`), recounting every category separately, syncing `home.ts`/`footer.ts`/`README.md`, running full `npm run check`, and reporting honestly what is Complete, Partial, Blocked, or Deferred.
 
 ## Non-Negotiable Constraints

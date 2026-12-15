@@ -2,6 +2,7 @@ import type { QuestionCategory, QuestionItem } from '../types/schema';
 import { CONCEPTUAL_PART_1 } from './qbank/conceptual-part1';
 import { CONCEPTUAL_PART_2 } from './qbank/conceptual-part2';
 import { CONCEPTUAL_PART_3 } from './qbank/conceptual-part3';
+import { CODING_ALTERNATIVES, LEGACY_REFERENCES } from './qbank/legacy-enrichment';
 import { QBANK_CH01_03 } from './qbank/ch01-03';
 import { QBANK_CH04_06 } from './qbank/ch04-06';
 import { QBANK_CH07_09 } from './qbank/ch07-09';
@@ -12,7 +13,7 @@ import { QUESTIONS_PART_1 } from './questions-part1';
 import { QUESTIONS_PART_2 } from './questions-part2';
 import { QUESTIONS_PART_3 } from './questions-part3';
 
-export const QUESTIONS: QuestionItem[] = [
+const RAW_QUESTIONS: QuestionItem[] = [
   ...QUESTIONS_PART_1,
   ...QUESTIONS_PART_2,
   ...QUESTIONS_PART_3,
@@ -26,6 +27,22 @@ export const QUESTIONS: QuestionItem[] = [
   ...QBANK_CH13_15,
   ...QBANK_CH16_18,
 ];
+
+export const QUESTIONS: QuestionItem[] = RAW_QUESTIONS.map((q) => {
+  const refs = q.references && q.references.length > 0 ? q.references : LEGACY_REFERENCES[q.id];
+  const alt = CODING_ALTERNATIVES[q.id];
+  if (!refs && !alt) return q;
+  return {
+    ...q,
+    ...(refs ? { references: refs } : {}),
+    ...(alt
+      ? {
+          alternativeSolution: q.alternativeSolution ?? alt.alternativeSolution,
+          alternativeComparison: q.alternativeComparison ?? alt.alternativeComparison,
+        }
+      : {}),
+  };
+});
 
 export function getQuestionCategory(q: QuestionItem): QuestionCategory {
   if (q.category) return q.category;

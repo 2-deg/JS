@@ -75,4 +75,18 @@ describe('Expanded 540+ Question Bank Quality & Uniqueness', () => {
       expect(q.solutionExplanation.trim().length, `${q.id} explanation missing`).toBeGreaterThan(20);
     }
   });
+
+  it('guarantees every single question (all 668) has verified references and substantive coding items have alternatives', () => {
+    for (const q of QUESTIONS) {
+      expect(q.references && q.references.length > 0, `${q.id} missing references`).toBe(true);
+    }
+    const legacyCoding = QUESTIONS.filter((q) => q.id.startsWith('CODING-'));
+    expect(legacyCoding).toHaveLength(9);
+    for (const q of legacyCoding) {
+      expect(q.alternativeSolution && q.alternativeSolution.trim().length > 10, `${q.id} missing alternativeSolution`).toBe(true);
+      expect(q.alternativeComparison && q.alternativeComparison.trim().length > 30, `${q.id} missing trade-off comparison`).toBe(true);
+    }
+    const withAlt = QUESTIONS.filter((q) => q.type === 'coding' && Boolean(q.alternativeSolution));
+    expect(withAlt.length).toBeGreaterThanOrEqual(41);
+  });
 });

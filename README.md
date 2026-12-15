@@ -36,8 +36,8 @@
 - [x] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17` — stale Stage 3 labels fixed to Stage 2.7) (`72ea514`)
 - [x] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`) (`d9a7302`)
 - [x] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`: **18/18 chapters**, 48 lessons, 63 annotated examples, `28,527w` new textbook prose) (`524beb0`)
-- [x] **Phase 8** — Real-World Website Engineering Studios (flagship batch live at `/studios`: `ST-01` YouTube, `ST-02` Search, `ST-03` Checkout, `ST-09` Gmail, `ST-16` Trace LMS, `ST-17` AI Chat Streaming — lazy per-studio chunks, annotated code, failure matrices)
-- [ ] **Phase 9** — Inline doodles, SVG diagrams & new interactive Concept Labs (filling all 9 zero-sim chapters first)
+- [x] **Phase 8** — Real-World Website Engineering Studios (6 flagship studios live at `/studios`: `ST-01` YouTube, `ST-02` Search, `ST-03` Checkout, `ST-09` Gmail, `ST-16` Trace LMS, `ST-17` AI Chat Streaming) (`0eb9fd7`)
+- [x] **Phase 9** — Inline doodles + **9 new interactive Concept Labs** (`LAB_SIMS_PART_3`) eliminating ALL 9 zero-sim chapters (`CH01, CH07, CH09, CH12, CH13, CH15–CH18` → **`18/18` chapters**, **`42` visualizers total: 5 bespoke + 37 JSON sims**)
 - [ ] **Phase 10** — Project expansion (`P01`–`P21`), question-to-lesson cross-linking (`668` Qs), glossary & learning paths
 - [ ] **Phase 11** — UI refinement, progressive disclosure, accessibility & lazy-chunk performance check
 - [ ] **Phase 12** — Independent educational depth audit, word-count recount & research reconciliation

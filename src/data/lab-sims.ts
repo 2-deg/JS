@@ -1,8 +1,9 @@
 import type { LabDomain, LabSimulation } from '../types/schema';
 import { LAB_SIMS_PART_1 } from './lab-sims-part1';
 import { LAB_SIMS_PART_2 } from './lab-sims-part2';
+import { LAB_SIMS_PART_3 } from './lab-sims-part3';
 
-export const LAB_SIMULATIONS: LabSimulation[] = [...LAB_SIMS_PART_1, ...LAB_SIMS_PART_2];
+export const LAB_SIMULATIONS: LabSimulation[] = [...LAB_SIMS_PART_1, ...LAB_SIMS_PART_2, ...LAB_SIMS_PART_3];
 
 export const LAB_DOMAIN_LABELS: Record<LabDomain, string> = {
   fundamentals: 'Language Fundamentals',

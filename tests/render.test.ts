@@ -65,13 +65,14 @@ describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
     }
   });
 
-  it('renders all 5 bespoke steppers and all 28 concept lab simulations cleanly (33 total)', () => {
+  it('renders all 5 bespoke steppers and all 37 concept lab simulations cleanly (42 total, 18/18 chapters)', () => {
     expect(VISUALIZATIONS_META).toHaveLength(5);
     for (const viz of VISUALIZATIONS_META) {
       const el = createVisualizationById(viz.id);
       expect(el.textContent).toContain(viz.id);
     }
-    expect(LAB_SIMULATIONS).toHaveLength(28);
+    expect(LAB_SIMULATIONS).toHaveLength(37);
+    expect(new Set(LAB_SIMULATIONS.map((s) => s.chapterId)).size).toBe(18);
     for (const sim of LAB_SIMULATIONS) {
       const el = createLabPlayer(sim);
       expect(el.textContent).toContain(sim.title);

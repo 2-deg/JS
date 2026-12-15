@@ -23,7 +23,13 @@ const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH09: async () => (await import('./ch09')).CH09_LESSONS,
   CH10: async () => (await import('./ch10')).CH10_LESSONS,
   CH11: async () => (await import('./ch11')).CH11_LESSONS,
+  CH12: async () => (await import('./ch12')).CH12_LESSONS,
+  CH13: async () => (await import('./ch13')).CH13_LESSONS,
+  CH14: async () => (await import('./ch14')).CH14_LESSONS,
+  CH15: async () => (await import('./ch15')).CH15_LESSONS,
+  CH16: async () => (await import('./ch16')).CH16_LESSONS,
   CH17: async () => (await import('./ch17')).CH17_LESSONS,
+  CH18: async () => (await import('./ch18')).CH18_LESSONS,
 };
 
 export function registerTextbookChapters(): string[] {

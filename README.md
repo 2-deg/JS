@@ -34,8 +34,8 @@
 - [x] **Phase 3** — Absolute beginner foundations & missing syntax (`CH01` `LES-01-01..07` + `CH02` `LES-02-01..08` — 15 lessons, 22 annotated examples, `10,409w` prose) (`dde6b3e`)
 - [x] **Phase 4** — Core JavaScript textbook lessons (`CH03`–`CH06`: 14 lessons, 20 annotated examples, `~8k` words) (`2f381c9`)
 - [x] **Phase 5** — Advanced semantics & runtime internals (`CH07`, `CH17` — stale Stage 3 labels fixed to Stage 2.7) (`72ea514`)
-- [x] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`: Event Loop, Promises/`Promise.try`, delegation/`FormData`, Custom Elements/Shadow DOM, HTTP/CORS/retries, SSE/WS/`BroadcastChannel`/Blob, Storage/Observers/`PerformanceObserver`, Workers/Transferables/`Atomics.pause`)
-- [ ] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`)
+- [x] **Phase 6** — Browser APIs, DOM, networking & async engineering (`CH08`–`CH11`) (`d9a7302`)
+- [x] **Phase 7** — Professional engineering, security, perf, architecture & ecosystem (`CH12`–`CH16`, `CH18`: **18/18 chapters covered** — Git, ESLint/Prettier, testing trophy, DOM XSS/CSP/OAuth2+PKCE/JWT, CWV/layout thrashing, state machines/EDA, 7-point systems & idempotency)
 - [ ] **Phase 8** — Real-World Website Engineering Studios (`ST-01`–`ST-18`, upgrading `CS-01`–`CS-08` + new flagship studios)
 - [ ] **Phase 9** — Inline doodles, SVG diagrams & new interactive Concept Labs (filling all 9 zero-sim chapters first)
 - [ ] **Phase 10** — Project expansion (`P01`–`P21`), question-to-lesson cross-linking (`668` Qs), glossary & learning paths

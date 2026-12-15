@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { createCodeBlock } from '../src/components/codeBlock';
 import { tokenizeCodeByLines } from '../src/utils/highlight';
+import { QUESTIONS } from '../src/data/questions';
+import { SOURCES } from '../src/data/sources';
+import { loadLessonsForChapter, registerTextbookChapters } from '../src/data/textbook';
 import { parseRoute } from '../src/utils/router';
 
 describe('TRACE 2.0 AnnotatedCodeBlock & Routing (Phase 2)', () => {
@@ -70,5 +73,36 @@ describe('TRACE 2.0 AnnotatedCodeBlock & Routing (Phase 2)', () => {
     expect(parseRoute('/lessons/les-02-05')).toEqual({ name: 'lesson', id: 'LES-02-05' });
     expect(parseRoute('/studios')).toEqual({ name: 'studios' });
     expect(parseRoute('/studios/youtube')).toEqual({ name: 'studio', slug: 'youtube' });
+  });
+
+  it('validates all published textbook lessons (unique IDs, line annotation bounds, linked Qs & sources)', async () => {
+    const qIds = new Set(QUESTIONS.map((q) => q.id));
+    const sIds = new Set(SOURCES.map((s) => s.id));
+    const lessonIds = new Set<string>();
+    const chapters = registerTextbookChapters();
+    expect(chapters.length).toBeGreaterThan(0);
+
+    for (const chId of chapters) {
+      const lessons = await loadLessonsForChapter(chId);
+      expect(lessons.length).toBeGreaterThan(0);
+      for (const lesson of lessons) {
+        expect(lessonIds.has(lesson.id), `Duplicate ${lesson.id}`).toBe(false);
+        lessonIds.add(lesson.id);
+        expect(lesson.chapterId).toBe(chId);
+        for (const qid of lesson.linkedQuestionIds) {
+          expect(qIds.has(qid), `${lesson.id} unknown Q ${qid}`).toBe(true);
+        }
+        for (const sid of lesson.sources) {
+          expect(sIds.has(sid), `${lesson.id} unknown source ${sid}`).toBe(true);
+        }
+        for (const ex of lesson.examples) {
+          const maxLine = ex.code.split('\n').length;
+          for (const ann of ex.annotations ?? []) {
+            expect(ann.line, `${ex.id} line out of range`).toBeGreaterThanOrEqual(1);
+            expect(ann.line, `${ex.id} line out of range`).toBeLessThanOrEqual(maxLine);
+          }
+        }
+      }
+    }
   });
 });

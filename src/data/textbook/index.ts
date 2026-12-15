@@ -11,7 +11,10 @@ export interface TextbookChapterMeta {
  * Opening a chapter or lesson downloads ONLY that single chapter's prose chunk,
  * keeping initial entry JS lean as the textbook scales past 150,000 words.
  */
-const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {};
+const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
+  CH01: async () => (await import('./ch01')).CH01_LESSONS,
+  CH02: async () => (await import('./ch02')).CH02_LESSONS,
+};
 
 export function registerTextbookChapters(): string[] {
   return Object.keys(CHAPTER_PACKS).sort();

@@ -1,6 +1,7 @@
 import type { ProjectItem } from '../types/schema';
+import { EXTRA_PROJECTS } from './projects-extra';
 
-export const PROJECTS: ProjectItem[] = [
+const CORE_PROJECTS: ProjectItem[] = [
   {
     id: 'P01',
     title: 'Accessible Responsive Navigation & Disclosure Bar',
@@ -237,3 +238,5 @@ export const PROJECTS: ProjectItem[] = [
     referenceCaption: 'Combine sequence guards (reqId) with Worker threads to keep INP crisp under heavy search.',
   },
 ];
+
+export const PROJECTS: ProjectItem[] = [...CORE_PROJECTS, ...EXTRA_PROJECTS];

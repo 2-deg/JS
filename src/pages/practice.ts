@@ -1,17 +1,35 @@
 import { createQuestionCard } from '../components/questionCard';
 import { CHAPTERS } from '../data/chapters';
-import { QUESTIONS } from '../data/questions';
-import type { DifficultyTier, QuestionType } from '../types/schema';
+import { getCategoryCounts, getQuestionCategory, QUESTIONS } from '../data/questions';
+import type { DifficultyTier, QuestionCategory, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 
-export function renderPracticePage(initialChapterId?: string): HTMLElement {
-  let chapterFilter = initialChapterId ? initialChapterId.toUpperCase() : 'ALL';
-  let typeFilter: 'ALL' | QuestionType = 'ALL';
-  let diffFilter: 'ALL' | DifficultyTier = 'ALL';
+type PracticeMode = 'browse' | 'mistakes' | 'bookmarked' | 'weak' | 'interview' | 'history';
 
+const PAGE_SIZE = 15;
+
+export function renderPracticePage(initialChapterId?: string): HTMLElement {
+  let mode: PracticeMode = 'browse';
+  let chapterFilter = initialChapterId ? initialChapterId.toUpperCase() : 'ALL';
+  let categoryFilter: 'ALL' | QuestionCategory = 'ALL';
+  let diffFilter: 'ALL' | DifficultyTier = 'ALL';
+  let query = '';
+  let page = 1;
+
+  // Timed / Untimed Quiz Runner State
+  let quizActive = false;
+  let quizTimed = false;
+  let quizTimer: number | null = null;
+  let quizSecondsLeft = 0;
+  let quizStartMs = 0;
+  let quizItems: QuestionItem[] = [];
+  let quizIdx = 0;
+  let quizAnswers: Record<string, string> = {};
+
+  const modeBar = h('div', { className: 'tabs-bar', role: 'tablist', 'aria-label': 'Practice modes' });
   const summaryHost = h('div', { className: 'row-wrap' });
-  const listHost = h('div', { className: 'stack-md' });
+  const mainHost = h('div', { className: 'stack-md' });
 
   const chSelect = h(
     'select',
@@ -20,17 +38,16 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     ...CHAPTERS.map((c) => h('option', { value: c.id, selected: c.id === chapterFilter ? true : undefined }, `${c.id}: ${c.shortTitle}`))
   ) as HTMLSelectElement;
 
-  const typeSelect = h(
+  const catSelect = h(
     'select',
-    { className: 'select', 'aria-label': 'Filter by question type' },
-    h('option', { value: 'ALL' }, 'All types'),
-    h('option', { value: 'mcq-single' }, 'MCQ (single answer)'),
-    h('option', { value: 'mcq-multi' }, 'MCQ (multi answer)'),
-    h('option', { value: 'predict' }, 'Output prediction'),
-    h('option', { value: 'coding' }, 'Coding (manual rubric)'),
-    h('option', { value: 'debugging' }, 'Debugging clinic'),
-    h('option', { value: 'conceptual' }, 'Conceptual'),
-    h('option', { value: 'design' }, 'System / feature design')
+    { className: 'select', 'aria-label': 'Filter by category' },
+    h('option', { value: 'ALL' }, 'All 6 categories'),
+    h('option', { value: 'conceptual' }, 'Conceptual MCQs'),
+    h('option', { value: 'predict' }, 'Predict the output'),
+    h('option', { value: 'coding' }, 'Coding problems (manual rubric)'),
+    h('option', { value: 'debugging' }, 'Debugging exercises'),
+    h('option', { value: 'scenario' }, 'Scenario-based'),
+    h('option', { value: 'interview' }, 'Interview prep')
   ) as HTMLSelectElement;
 
   const diffSelect = h(
@@ -42,58 +59,308 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     h('option', { value: 'advanced' }, 'Advanced')
   ) as HTMLSelectElement;
 
-  const render = () => {
-    const filtered = QUESTIONS.filter((q) => {
-      if (chapterFilter !== 'ALL' && q.chapterId !== chapterFilter) return false;
-      if (typeFilter !== 'ALL' && q.type !== typeFilter) return false;
-      if (diffFilter !== 'ALL' && q.difficulty !== diffFilter) return false;
-      return true;
-    });
+  const searchInput = h('input', {
+    type: 'search',
+    className: 'input',
+    placeholder: 'Search topic, subtopic, or keyword (e.g. AbortController, TDZ, WeakMap)…',
+    'aria-label': 'Search question bank',
+  }) as HTMLInputElement;
 
+  const stopQuizTimer = () => {
+    if (quizTimer !== null) {
+      window.clearInterval(quizTimer);
+      quizTimer = null;
+    }
+  };
+
+  const getWeakChapterIds = (): Set<string> => {
     const st = progressStore.getState();
-    const mcqsAttempted = Object.keys(st.mcqAttempts).length;
-    const mcqsCorrect = Object.values(st.mcqAttempts).filter((a) => a.correct).length;
+    const map = new Map<string, { ok: number; n: number }>();
+    for (const [qid, att] of Object.entries(st.mcqAttempts)) {
+      const q = QUESTIONS.find((x) => x.id === qid);
+      if (!q) continue;
+      const cur = map.get(q.chapterId) ?? { ok: 0, n: 0 };
+      cur.n++;
+      if (att.correct) cur.ok++;
+      map.set(q.chapterId, cur);
+    }
+    const weak = new Set<string>();
+    for (const [cid, s] of map.entries()) {
+      if (s.n >= 1 && s.ok / s.n < 0.7) weak.add(cid);
+    }
+    return weak;
+  };
 
-    summaryHost.replaceChildren(
-      h('span', { className: 'badge badge-core' }, `${filtered.length} / ${QUESTIONS.length} items shown`),
-      h('span', { className: 'badge badge-verified' }, `${mcqsCorrect} / ${mcqsAttempted} MCQs matched key`),
-      h('span', { className: 'badge' }, `${Object.keys(st.selfAssessedQuestions).length} self-assessed`)
-    );
+  const startAssessment = (timed: boolean, count = 10) => {
+    stopQuizTimer();
+    const pool = QUESTIONS.filter((q) => q.type === 'mcq-single' && q.options && q.options.length > 0);
+    const filtered = chapterFilter === 'ALL' ? pool : pool.filter((q) => q.chapterId === chapterFilter);
+    const chosen = (filtered.length > 0 ? filtered : pool).slice();
+    // Deterministic Fisher-Yates shuffle
+    for (let i = chosen.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chosen[i], chosen[j]] = [chosen[j]!, chosen[i]!];
+    }
+    quizItems = chosen.slice(0, Math.min(count, chosen.length));
+    quizIdx = 0;
+    quizAnswers = {};
+    quizTimed = timed;
+    quizSecondsLeft = quizItems.length * 45;
+    quizStartMs = Date.now();
+    quizActive = true;
+    render();
+  };
 
-    if (filtered.length === 0) {
-      listHost.replaceChildren(
+  const renderQuizRunner = () => {
+    const item = quizItems[quizIdx];
+    if (!item || !item.options) {
+      quizActive = false;
+      render();
+      return;
+    }
+
+    const timerBadge = h('span', { className: 'badge badge-spec' }, quizTimed ? `Time left: ${Math.floor(quizSecondsLeft / 60)}:${String(quizSecondsLeft % 60).padStart(2, '0')}` : 'Untimed mode');
+
+    if (quizTimed && quizTimer === null) {
+      quizTimer = window.setInterval(() => {
+        quizSecondsLeft = Math.max(0, quizSecondsLeft - 1);
+        timerBadge.textContent = `Time left: ${Math.floor(quizSecondsLeft / 60)}:${String(quizSecondsLeft % 60).padStart(2, '0')}`;
+        if (quizSecondsLeft === 0) finishQuiz();
+      }, 1000);
+    }
+
+    const finishQuiz = () => {
+      stopQuizTimer();
+      let correct = 0;
+      const weakTags = new Set<string>();
+      for (const q of quizItems) {
+        const picked = quizAnswers[q.id];
+        const ok = Boolean(q.options?.find((o) => o.id === picked)?.correct);
+        if (ok) correct++;
+        else weakTags.add(q.chapterId);
+        if (picked) progressStore.recordMcqAttempt(q.id, [picked], ok);
+      }
+      const durationSec = Math.max(1, Math.round((Date.now() - quizStartMs) / 1000));
+      progressStore.recordAssessment({
+        title: chapterFilter === 'ALL' ? 'Mixed-Topic Assessment' : `${chapterFilter} Assessment`,
+        mode: quizTimed ? 'timed' : 'untimed',
+        total: quizItems.length,
+        correct,
+        durationSeconds: durationSec,
+        weakTags: [...weakTags],
+      });
+      progressStore.addStudySeconds(durationSec);
+      quizActive = false;
+      mode = 'history';
+      render();
+    };
+
+    const picked = quizAnswers[item.id];
+    mainHost.replaceChildren(
+      h(
+        'section',
+        { className: 'sheet stack-md' },
         h(
           'div',
-          { className: 'empty-state' },
-          h('strong', null, 'No questions match those filters'),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-sm',
-              onClick: () => {
-                chapterFilter = 'ALL';
-                typeFilter = 'ALL';
-                diffFilter = 'ALL';
-                chSelect.value = 'ALL';
-                typeSelect.value = 'ALL';
-                diffSelect.value = 'ALL';
-                render();
+          { className: 'row-between' },
+          h('div', { className: 'row-wrap' }, h('span', { className: 'badge badge-core' }, `Question ${quizIdx + 1} / ${quizItems.length}`), h('span', { className: 'badge' }, item.chapterId), timerBadge),
+          h('button', { type: 'button', className: 'btn btn-sm', onClick: () => { stopQuizTimer(); quizActive = false; render(); } }, 'Cancel')
+        ),
+        h('progress', { className: 'reading-progress-inline', max: quizItems.length, value: quizIdx + 1 }),
+        h('h3', null, item.prompt),
+        h(
+          'div',
+          { className: 'mcq-options', role: 'radiogroup', 'aria-label': item.prompt },
+          ...item.options.map((opt) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                className: picked === opt.id ? 'mcq-option mcq-option-selected' : 'mcq-option',
+                'aria-pressed': String(picked === opt.id),
+                onClick: () => {
+                  quizAnswers[item.id] = opt.id;
+                  renderQuizRunner();
+                },
               },
+              h('div', { className: 'mcq-option-row' }, h('span', { className: 'mcq-letter' }, opt.id), h('span', null, opt.text))
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'row-between' },
+          h('button', { type: 'button', className: 'btn btn-sm', disabled: quizIdx === 0, onClick: () => { quizIdx--; renderQuizRunner(); } }, '← Previous'),
+          quizIdx < quizItems.length - 1
+            ? h('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: () => { quizIdx++; renderQuizRunner(); } }, 'Next →')
+            : h('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: finishQuiz }, 'Submit Assessment')
+        )
+      )
+    );
+  };
+
+  const render = () => {
+    const st = progressStore.getState();
+    const counts = getCategoryCounts();
+    const mcqsAttempted = Object.keys(st.mcqAttempts).length;
+    const mcqsCorrect = Object.values(st.mcqAttempts).filter((a) => a.correct).length;
+    const weakSet = getWeakChapterIds();
+
+    summaryHost.replaceChildren(
+      h('span', { className: 'badge badge-core' }, `${QUESTIONS.length} total unique items`),
+      h('span', { className: 'badge' }, `MCQ ${counts.conceptual} · Predict ${counts.predict} · Coding ${counts.coding} · Debug ${counts.debugging} · Scenario ${counts.scenario} · Interview ${counts.interview}`),
+      h('span', { className: 'badge badge-verified' }, `${mcqsCorrect}/${mcqsAttempted} MCQs matched key`)
+    );
+
+    modeBar.replaceChildren(
+      ...([
+        ['browse', `Bank (${QUESTIONS.length})`],
+        ['interview', `Interview Prep (${counts.interview})`],
+        ['mistakes', `Mistakes (${st.incorrectQuestions.length})`],
+        ['bookmarked', `Bookmarked (${st.bookmarkedQuestions.length})`],
+        ['weak', `Weak Topics (${weakSet.size} ch)`],
+        ['history', `History (${st.assessmentHistory.length})`],
+      ] as const).map(([m, label]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'tab-btn',
+            role: 'tab',
+            'aria-selected': String(mode === m && !quizActive),
+            onClick: () => {
+              stopQuizTimer();
+              quizActive = false;
+              mode = m;
+              page = 1;
+              render();
             },
-            'Reset filters'
+          },
+          label
+        )
+      )
+    );
+
+    if (quizActive) {
+      renderQuizRunner();
+      return;
+    }
+
+    if (mode === 'history') {
+      if (st.assessmentHistory.length === 0) {
+        mainHost.replaceChildren(
+          h('div', { className: 'empty-state' }, h('strong', null, 'No assessments completed yet'), h('p', null, 'Launch a Mixed Timed or Untimed quiz above to record your honest score history locally.'))
+        );
+        return;
+      }
+      mainHost.replaceChildren(
+        h(
+          'div',
+          { className: 'table-wrap' },
+          h(
+            'table',
+            { className: 'data-table' },
+            h('thead', null, h('tr', null, h('th', null, 'Assessment'), h('th', null, 'Mode'), h('th', null, 'Score'), h('th', null, 'Duration'), h('th', null, 'Review Chapters'), h('th', null, 'Date'))),
+            h(
+              'tbody',
+              null,
+              ...st.assessmentHistory.map((hEntry) =>
+                h(
+                  'tr',
+                  null,
+                  h('td', null, h('strong', null, hEntry.title)),
+                  h('td', null, h('span', { className: 'badge' }, hEntry.mode)),
+                  h('td', null, `${hEntry.correct} / ${hEntry.total} (${Math.round((hEntry.correct / Math.max(1, hEntry.total)) * 100)}%)`),
+                  h('td', null, `${hEntry.durationSeconds}s`),
+                  h('td', null, hEntry.weakTags.length > 0 ? hEntry.weakTags.join(', ') : 'All matched!'),
+                  h('td', null, new Date(hEntry.completedAt).toLocaleDateString())
+                )
+              )
+            )
           )
         )
       );
       return;
     }
 
-    listHost.replaceChildren(...filtered.map((q) => createQuestionCard(q)));
+    const qText = query.trim().toLowerCase();
+    const filtered = QUESTIONS.filter((q) => {
+      if (mode === 'interview' && getQuestionCategory(q) !== 'interview') return false;
+      if (mode === 'mistakes' && !st.incorrectQuestions.includes(q.id)) return false;
+      if (mode === 'bookmarked' && !st.bookmarkedQuestions.includes(q.id)) return false;
+      if (mode === 'weak' && !weakSet.has(q.chapterId)) return false;
+      if (chapterFilter !== 'ALL' && q.chapterId !== chapterFilter) return false;
+      if (categoryFilter !== 'ALL' && getQuestionCategory(q) !== categoryFilter) return false;
+      if (diffFilter !== 'ALL' && q.difficulty !== diffFilter) return false;
+      if (qText && !`${q.id} ${q.prompt} ${q.subtopic ?? ''} ${q.tags.join(' ')}`.toLowerCase().includes(qText)) return false;
+      return true;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    page = Math.min(page, totalPages);
+    const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    if (slice.length === 0) {
+      mainHost.replaceChildren(
+        h(
+          'div',
+          { className: 'empty-state' },
+          h('strong', null, mode === 'mistakes' ? 'Zero recorded mistakes right now!' : mode === 'bookmarked' ? 'No bookmarked questions yet' : 'No questions match those filters'),
+          h('p', null, mode === 'weak' ? 'Attempt a few MCQs first so Trace can identify chapters below 70% accuracy.' : 'Adjust filters or switch back to the full Bank.')
+        )
+      );
+      return;
+    }
+
+    const pager = h(
+      'div',
+      { className: 'row-between' },
+      h('span', { className: 'manifesto-desc' }, `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)} of ${filtered.length} matching questions`),
+      h(
+        'div',
+        { className: 'row-wrap' },
+        h('button', { type: 'button', className: 'btn btn-sm', disabled: page <= 1, onClick: () => { page--; render(); window.scrollTo({ top: 0 }); } }, '← Prev'),
+        h('span', { className: 'badge' }, `Page ${page} / ${totalPages}`),
+        h('button', { type: 'button', className: 'btn btn-sm', disabled: page >= totalPages, onClick: () => { page++; render(); window.scrollTo({ top: 0 }); } }, 'Next →')
+      )
+    );
+
+    mainHost.replaceChildren(
+      pager,
+      ...slice.map((q) => createQuestionCard(q)),
+      totalPages > 1 ? pager.cloneNode(true) : h('div')
+    );
+    // Attach real listeners to bottom pager cleanly
+    if (totalPages > 1) {
+      mainHost.replaceChildren(
+        h(
+          'div',
+          { className: 'row-between' },
+          h('span', { className: 'manifesto-desc' }, `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)} of ${filtered.length}`),
+          h('div', { className: 'row-wrap' },
+            h('button', { type: 'button', className: 'btn btn-sm', disabled: page <= 1, onClick: () => { page--; render(); } }, '← Prev'),
+            h('span', { className: 'badge' }, `Page ${page} / ${totalPages}`),
+            h('button', { type: 'button', className: 'btn btn-sm', disabled: page >= totalPages, onClick: () => { page++; render(); } }, 'Next →')
+          )
+        ),
+        ...slice.map((q) => createQuestionCard(q)),
+        h(
+          'div',
+          { className: 'row-between' },
+          h('span', { className: 'manifesto-desc' }, `Page ${page} of ${totalPages}`),
+          h('div', { className: 'row-wrap' },
+            h('button', { type: 'button', className: 'btn btn-sm', disabled: page <= 1, onClick: () => { page--; render(); window.scrollTo({ top: 0 }); } }, '← Prev'),
+            h('button', { type: 'button', className: 'btn btn-sm', disabled: page >= totalPages, onClick: () => { page++; render(); window.scrollTo({ top: 0 }); } }, 'Next →')
+          )
+        )
+      );
+    }
   };
 
-  chSelect.addEventListener('change', () => { chapterFilter = chSelect.value; render(); });
-  typeSelect.addEventListener('change', () => { typeFilter = typeSelect.value as 'ALL' | QuestionType; render(); });
-  diffSelect.addEventListener('change', () => { diffFilter = diffSelect.value as 'ALL' | DifficultyTier; render(); });
+  chSelect.addEventListener('change', () => { chapterFilter = chSelect.value; page = 1; render(); });
+  catSelect.addEventListener('change', () => { categoryFilter = catSelect.value as 'ALL' | QuestionCategory; page = 1; render(); });
+  diffSelect.addEventListener('change', () => { diffFilter = diffSelect.value as 'ALL' | DifficultyTier; page = 1; render(); });
+  searchInput.addEventListener('input', () => { query = searchInput.value; page = 1; render(); });
 
   render();
 
@@ -106,14 +373,20 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, 'Retrieval Practice & Solution Bank'),
-        h('h1', null, 'Practice Bank'),
+        h('span', { className: 'eyebrow' }, 'Assessment & Retrieval Practice Engine'),
+        h('h1', null, `Practice Bank (${QUESTIONS.length} Questions)`),
         h(
           'p',
           { className: 'lead' },
-          'MCQs check locally against static answer keys with full option-by-option rationales. Coding, output-prediction, debugging, and design tasks use progressive hints, manual test tables, and honest self-assessment — never automated code execution.'
+          'MCQs grade locally against static answer keys with full rationales. Coding, debugging, scenario, and interview items use progressive hints, manual test tables, and honest self-assessment — strictly zero learner code execution.'
         ),
-        summaryHost
+        summaryHost,
+        h(
+          'div',
+          { className: 'row-wrap' },
+          h('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: () => startAssessment(false, 10) }, 'Start 10-Q Untimed Test'),
+          h('button', { type: 'button', className: 'btn btn-sm', onClick: () => startAssessment(true, 10) }, 'Start Timed Test (7.5 min)')
+        )
       )
     ),
     h(
@@ -122,8 +395,9 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
       h(
         'div',
         { className: 'container stack-lg' },
-        h('div', { className: 'row-wrap' }, chSelect, typeSelect, diffSelect),
-        listHost
+        modeBar,
+        h('div', { className: 'stack-sm' }, searchInput, h('div', { className: 'row-wrap' }, chSelect, catSelect, diffSelect)),
+        mainHost
       )
     )
   );

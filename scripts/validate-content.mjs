@@ -103,8 +103,9 @@ if (visited !== chapters.length) {
   errors.push(`[DAG] Cycle detected among chapter prerequisites (${visited}/${chapters.length} sorted)`);
 }
 
-// Unique Question IDs & valid chapter refs
+// Unique Question IDs & valid chapter refs (base + expanded 540+ bank)
 const qFiles = ['questions-part1.ts', 'questions-part2.ts', 'questions-part3.ts'];
+const qbFiles = fs.readdirSync(path.join(SRC_DIR, 'data', 'qbank')).filter((f) => f.startsWith('ch') && f.endsWith('.ts'));
 const qIds = new Set();
 let qCount = 0;
 for (const fname of qFiles) {
@@ -117,6 +118,17 @@ for (const fname of qFiles) {
   for (const m of text.matchAll(/chapterId:\s*'(CH\d{2})'/g)) {
     if (!chapterIds.has(m[1])) errors.push(`[QUESTIONS] Unknown chapterId: ${m[1]} in ${fname}`);
   }
+}
+for (const fname of qbFiles) {
+  const text = fs.readFileSync(path.join(SRC_DIR, 'data', 'qbank', fname), 'utf8');
+  for (const m of text.matchAll(/'(QB-\d{2}-[MPCDIS]\d{2})'/g)) {
+    qCount++;
+    if (qIds.has(m[1])) errors.push(`[QBANK] Duplicate question ID: ${m[1]}`);
+    qIds.add(m[1]);
+  }
+}
+if (qCount < 540) {
+  errors.push(`[QBANK] Expected at least 540 unique questions, found ${qCount}`);
 }
 
 // Verify all chapter source citations exist in sources.ts

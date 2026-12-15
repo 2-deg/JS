@@ -2,10 +2,23 @@ import type { ConfidenceLevel, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 import { createCodeBlock, createVerificationBadge } from './codeBlock';
+import { iconBookmark } from './icons';
 
 export function createQuestionCard(q: QuestionItem): HTMLElement {
   const isMcq = q.type === 'mcq-single' || q.type === 'mcq-multi';
   const savedAttempt = progressStore.getState().mcqAttempts[q.id];
+
+  const bmBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-sm', 'aria-label': `Bookmark ${q.id}` });
+  const renderBm = () => {
+    const isBm = progressStore.getState().bookmarkedQuestions.includes(q.id);
+    bmBtn.setAttribute('aria-pressed', String(isBm));
+    bmBtn.replaceChildren(iconBookmark(isBm, 14));
+  };
+  bmBtn.addEventListener('click', () => {
+    progressStore.toggleQuestionBookmark(q.id);
+    renderBm();
+  });
+  renderBm();
 
   const card = h(
     'article',
@@ -20,15 +33,20 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
         h('span', { className: 'badge badge-core' }, q.type.replace('-', ' ')),
         h('span', { className: 'badge' }, q.difficulty),
         h('span', { className: 'badge' }, `${q.estMinutes}m`),
+        q.subtopic ? h('span', { className: 'badge badge-browser' }, q.subtopic) : null,
         createVerificationBadge(q.verification)
       ),
       h(
-        'a',
-        { href: `/chapters/${q.chapterId.toLowerCase()}`, className: 'nav-link' },
-        q.chapterId
+        'div',
+        { className: 'row-wrap' },
+        bmBtn,
+        h('a', { href: `/chapters/${q.chapterId.toLowerCase()}`, className: 'nav-link' }, q.chapterId)
       )
     ),
-    h('h3', null, q.prompt)
+    h('h3', null, q.prompt),
+    q.learningObjective
+      ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Objective: '), q.learningObjective)
+      : null
   );
 
   if (q.runtimeContext) {

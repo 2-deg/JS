@@ -69,10 +69,10 @@ npm run check             # Full quality gate suite
 
 ## Persistent Phase 2–10 Development Tracker
 
-- **Current Phase:** Phase 7 — Project-Based Learning Ecosystem
-- **Current Task:** Expanding project library from 9 to 21 progressive projects (7 Beginner, 7 Intermediate, 7 Advanced) with problem statements, objectives, progression links, manual tests, common mistakes, and extension challenges
+- **Current Phase:** Phase 3 — Complete Question & Assessment System (540+ unique questions)
+- **Current Task:** Authoring modular 540+ unique, non-repetitive question bank across all 18 chapters (`conceptual`, `predict`, `coding`, `debugging`, `scenario`, `interview`) + full Assessment Runner UI
 - **Baseline Commit:** `7b7ab0b` on `arena/671cd6f7-js`
-- **Last Successful Commit:** `796e64e` (Phase 5)
+- **Last Successful Commit:** `7282f5d` (Phase 6)
 - **Blocked Tasks:** Headless real-browser Chromium/Playwright screenshot verification (no browser binary in sandbox; outbound allowlist blocks Chromium CDN downloads — documented honestly for Phase 10)
 - **Important Decisions:**
   - Preserve strict zero-learner-code-execution invariant and CSP `script-src 'self'; style-src 'self'`.
@@ -85,7 +85,7 @@ npm run check             # Full quality gate suite
 - [x] **Phase 4:** Visual Storytelling & Character Universe (10 recurring hand-drawn SVG doodle characters, 18 chapter comic strips, analogy limits, `/story` page, indexed in Cmd+K search)
 - [x] **Phase 5:** Interactive Concept Laboratory (`src/components/labEngine.ts`, `src/data/lab-sims*.ts` — 28 JSON sims + 5 bespoke steppers = **33 interactive visualizers**, Play/Pause/Prev/Next/Reset/Speed/Timeline scrubber/Memory & Queue inspector/Compare/Fullscreen `<dialog>`)
 - [x] **Phase 6:** Real-World Website Engineering Laboratory (`src/data/eng-lab.ts`, `src/components/engLabDemos.ts` — **20 interactive first-party UI demos** with Before HTML/CSS vs After JS toggle + 8 deep architectural reconstructions)
-- [ ] **Phase 7:** Project-Based Learning Ecosystem (21 progressive projects: 7 beginner, 7 intermediate, 7 advanced)
+- [x] **Phase 7:** Project-Based Learning Ecosystem (`src/data/projects.ts`, `src/data/projects-extra.ts` — **21 progressive projects**: 7 Beginner, 7 Intermediate, 7 Advanced with tier filter, progression links, problem statements, objectives, manual tests, common mistakes, extensions, and checklists)
 - [ ] **Phase 8:** Personalised Learning & Mastery System (study duration, daily/weekly goals, honest streak math, mastery calculation, weak-topic detection, activity feed, rule-based recommendations)
 - [ ] **Phase 9:** Premium UI/UX Audit, Cinematic 7-section Landing, Focus Mode & View-Transition Theme Switching
 - [ ] **Phase 10:** Production Readiness, Security/CSP/Audit, Bundle Optimization & Full Verification Report

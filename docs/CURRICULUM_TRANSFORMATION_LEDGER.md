@@ -2,9 +2,9 @@
 
 **Branch:** `arena/c5b23793-js`
 
-**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer
+**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review
 
-**Status:** CT-01 and CT-02 implemented and verified; full prose, accuracy, narrative, and visual transformation remains pending chapter by chapter.
+**Status:** CT-01 and CT-02 are implemented and verified; CT-03's CH01 technical-accuracy review is complete. Full prose, accuracy, narrative, and visual transformation remains pending chapter by chapter, including CH01 narrative/visual review.
 
 ## Scope and status rules
 
@@ -17,7 +17,7 @@
 
 | Chapter | Lesson inventory | Lessons | Shared infrastructure | Content transformation |
 | --- | --- | ---: | --- | --- |
-| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Pending chapter review |
+| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Technical-accuracy review complete; narrative/visual review pending |
 | CH02 | LES-02-01–LES-02-08 | 8 | Applied | Pending chapter review |
 | CH03 | LES-03-01–LES-03-08 | 8 | Applied | Pending chapter review |
 | CH04 | LES-04-01–LES-04-06 | 6 | Applied | Pending chapter review |
@@ -35,7 +35,7 @@
 | CH16 | LES-16-01–LES-16-04 | 4 | Applied | Pending chapter review |
 | CH17 | LES-17-01–LES-17-03 | 3 | Applied | Pending chapter review |
 | CH18 | LES-18-01–LES-18-03 | 3 | Applied | Pending chapter review |
-| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **Full transformation pending** |
+| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **CH01 technical review complete; full transformation pending** |
 
 ## CT-01 implementation
 
@@ -61,8 +61,16 @@
 - `npm audit --omit=dev` reported **0 vulnerabilities**.
 - Preview HTTP checks returned **200** for `/`, `/roadmap`, `/chapters/ch01`, `/lessons/les-01-01`, `/lessons/les-18-03`, `/projects`, `/practice?chapter=CH01`, and `/studios/youtube`.
 
+## CT-03 CH01 technical-accuracy review
+
+- Reviewed the CH01 overview and all seven CH01 lessons, preserving lesson IDs, routes, the example/diagram inventory, and the 668-question total.
+- Replaced overconfident or repetitive claims with runtime- and implementation-specific qualifications and predefined investigations; corrected CH01 practice answers and option rationales without adding or removing questions.
+- Fixed the same-origin practice solution and alternative to reject invalid and opaque origins, and added authoritative URL, scripting, browser-architecture, rendering, ECMAScript, accessibility, strict-mode, and HTTP/3 references.
+- `npm run build` passed typecheck, content/security validation, production build, and prerendering; `npm test` passed **13/13 Vitest files / 59/59 tests**.
+- Focused jsdom checks rendered the CH01 chapter and all seven lesson pages; preview HTTP checks returned **200** for `/chapters/ch01`, `/lessons/les-01-01` through `/lessons/les-01-07`, and `/sources`.
+
 ## Remaining and blocked
 
-- Full chapter/lesson prose transformation, technical accuracy review, narrative continuity review, duplication review, and visual accuracy review are **not complete**.
+- Full chapter/lesson prose transformation, technical-accuracy review for CH02–CH18, narrative continuity review, duplication review, and visual accuracy review are **not complete**. CH01 narrative/visual review also remains pending.
 - Real-browser mobile/desktop screenshots, keyboard/focus testing, overflow testing, and live HTTPS/header verification remain **pending/blocked by the sandbox's `NO_CHROMIUM_BINARY` limitation and lack of a live HTTPS deployment**.
 - No push, merge, or deployment has been performed for this phase.

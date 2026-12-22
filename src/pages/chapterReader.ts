@@ -1,6 +1,6 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
-import { renderChapterConceptMap } from '../components/learningJourney';
+import { renderChapterConceptMap, renderChapterSynthesis } from '../components/learningJourney';
 import { iconBookmark, iconCheck } from '../components/icons';
 import { renderLessonCard } from '../components/lessonRenderer';
 import { createQuestionCard } from '../components/questionCard';
@@ -186,7 +186,8 @@ export function renderChapterReaderPage(
     { href: '#sec-tradeoffs', label: '6. Trade-offs & Myths' },
     { href: '#sec-debug', label: '7. Debugging' },
     { href: '#sec-practice', label: `8. Practice (${chapterQuestions.length})` },
-    { href: '#sec-notes', label: '9. Revision & Project' },
+    { href: '#sec-notes', label: '9. Project, Notes & Citations' },
+    { href: '#sec-synthesis', label: '10. Synthesis & Transition' },
   ];
 
   const sourceObjects = ch.sources.map((sid) => SOURCES.find((s) => s.id === sid)).filter(Boolean);
@@ -532,7 +533,7 @@ export function renderChapterReaderPage(
         h(
           'section',
           { className: 'chapter-section', id: 'sec-notes' },
-          h('span', { className: 'section-index' }, 'Step 09 · Mini-Project, Revision & Citations'),
+          h('span', { className: 'section-index' }, 'Step 09 · Mini-Project, Notes & Citations'),
           h(
             'div',
             { className: 'sheet stack-sm' },
@@ -541,7 +542,6 @@ export function renderChapterReaderPage(
             h('p', null, ch.miniProject.brief),
             h('ul', null, ...ch.miniProject.checklist.map((item) => h('li', null, item)))
           ),
-          h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Revision notes'), h('ul', null, ...ch.revisionNotes.map((r) => h('li', null, r)))),
           h(
             'div',
             { className: 'stack-sm' },
@@ -570,6 +570,7 @@ export function renderChapterReaderPage(
             )
           )
         ),
+        renderChapterSynthesis({ chapter: ch, nextChapter: nextCh }),
         // Prev / Next
         h(
           'nav',

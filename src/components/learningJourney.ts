@@ -33,7 +33,7 @@ export function renderChapterConceptMap(chapter: ChapterContent, lessons: Concep
 
   return h(
     'nav',
-    { className: 'container chapter-concept-map', 'aria-label': `${chapter.id} concept map` },
+    { id: 'sec-map', className: 'container chapter-concept-map', 'aria-label': `${chapter.id} concept map` },
     h(
       'div',
       { className: 'chapter-map-heading' },
@@ -142,5 +142,62 @@ export function renderLessonConnections({
           ...links.map((link) => h('a', { href: link.href, className: 'connection-link' }, link.label))
         )
       : null
+  );
+}
+
+export interface ChapterSynthesisOptions {
+  chapter: ChapterContent;
+  nextChapter?: ChapterContent | null;
+}
+
+/** Concludes a chapter with its existing revision model and a real next investigation. */
+export function renderChapterSynthesis({
+  chapter,
+  nextChapter = null,
+}: ChapterSynthesisOptions): HTMLElement {
+  const prompt = nextChapter
+    ? nextChapter.openingProblem.predictionPrompt
+    : chapter.openingProblem.predictionPrompt;
+  const promptHref = nextChapter ? `/chapters/${nextChapter.slug}` : '#sec-problem';
+  const promptLabel = nextChapter ? `Continue to ${nextChapter.id}` : 'Revisit the opening question';
+
+  return h(
+    'section',
+    { className: 'chapter-section chapter-synthesis', id: 'sec-synthesis' },
+    h('span', { className: 'section-index' }, 'Chapter synthesis'),
+    h('h2', null, 'Carry the chapter forward'),
+    chapter.revisionNotes.length > 0
+      ? h(
+          'div',
+          { className: 'callout callout-teal' },
+          h('span', { className: 'callout-title' }, 'Mental models to carry forward'),
+          h('ul', null, ...chapter.revisionNotes.map((note) => h('li', null, note)))
+        )
+      : null,
+    h(
+      'div',
+      { className: 'synthesis-grid' },
+      h(
+        'div',
+        { className: 'sheet-flat stack-sm' },
+        h('h3', null, 'Connections'),
+        h(
+          'nav',
+          { className: 'connection-links', 'aria-label': 'Chapter connections' },
+          ...chapter.prerequisites.map((id) =>
+            h('a', { href: `/chapters/${id.toLowerCase()}`, className: 'connection-link' }, `Revisit ${id}`)
+          ),
+          h('a', { href: '#sec-map', className: 'connection-link' }, 'Review chapter map'),
+          h('a', { href: '/projects', className: 'connection-link' }, 'Apply in the project library')
+        )
+      ),
+      h(
+        'div',
+        { className: 'next-question' },
+        h('span', { className: 'callout-title' }, nextChapter ? 'Next chapter question' : 'Opening question to revisit'),
+        h('p', null, prompt),
+        h('a', { href: promptHref, className: 'btn btn-sm' }, promptLabel)
+      )
+    )
   );
 }

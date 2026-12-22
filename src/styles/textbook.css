@@ -648,3 +648,32 @@
     padding: 14px;
   }
 }
+
+.chapter-synthesis {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.synthesis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.synthesis-grid .next-question {
+  height: 100%;
+}
+
+@media (max-width: 760px) {
+  .synthesis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .chapter-synthesis {
+    padding: 16px;
+  }
+}

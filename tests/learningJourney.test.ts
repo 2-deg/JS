@@ -40,6 +40,28 @@ describe('Curriculum learning journey infrastructure', () => {
     expect(chapterView.querySelector('#sec-theory')).not.toBeNull();
   });
 
+  it('renders synthesis and next-chapter continuity for every chapter', async () => {
+    for (let index = 0; index < CHAPTERS.length; index += 1) {
+      const chapter = CHAPTERS[index]!;
+      const lessons = await loadLessonsForChapter(chapter.id);
+      const view = renderChapterReaderPage(chapter.slug, getQuestionsByChapter(chapter.id), lessons);
+      const synthesis = view.querySelector('#sec-synthesis');
+
+      expect(synthesis).not.toBeNull();
+      if (chapter.revisionNotes.length > 0) {
+        expect(synthesis?.textContent).toContain(chapter.revisionNotes[0]);
+      }
+
+      const nextChapter = CHAPTERS[index + 1];
+      if (nextChapter) {
+        expect(synthesis?.querySelector(`a[href="/chapters/${nextChapter.slug}"]`)).not.toBeNull();
+        expect(synthesis?.textContent).toContain(nextChapter.openingProblem.predictionPrompt);
+      } else {
+        expect(synthesis?.querySelector('a[href="#sec-problem"]')).not.toBeNull();
+      }
+    }
+  }, 60_000);
+
   it('renders journey navigation and connections for every existing lesson', async () => {
     let lessonCount = 0;
 

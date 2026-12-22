@@ -45,6 +45,7 @@
 ## Curriculum Transformation — Phased Ledger (`arena/c5b23793-js`)
 
 - [x] **CT-01 — Shared chapter/lesson learning-journey infrastructure and baseline ledger** — implemented across existing chapter/lesson readers without rewriting the curriculum or changing routes. Added chapter concept maps, lesson journey navigation, real prerequisite/project/practice/continuation links, responsive styles, and `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`. `npm run check` passed (13/13 Vitest files, 58/58 tests; all 94 lesson pages render in the new suite); full prose/accuracy/narrative transformation and real-browser verification remain pending. See the ledger for the chapter-by-chapter status.
+- [x] **CT-02 — All-chapter synthesis and transition layer** — implemented across CH01–CH18 using existing revision models and next-chapter investigation prompts, with chapter maps and responsive styles. `npm run check` passed (13/13 Vitest files, 59/59 tests); the new suite verifies synthesis and continuity for all 18 chapters and journey/connections for all 94 lessons. Full prose/accuracy/narrative transformation and real-browser verification remain pending. See `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`.
 
 ## TRACE 2.1 Active Expansion Backlog (`arena/671cd6f7-js`, entry `035d8c5`)
 

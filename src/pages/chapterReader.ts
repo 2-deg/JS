@@ -1,5 +1,6 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
+import { renderChapterConceptMap } from '../components/learningJourney';
 import { iconBookmark, iconCheck } from '../components/icons';
 import { renderLessonCard } from '../components/lessonRenderer';
 import { createQuestionCard } from '../components/questionCard';
@@ -247,6 +248,7 @@ export function renderChapterReaderPage(
         )
       )
     ),
+    renderChapterConceptMap(ch, preloadedLessons),
     h(
       'div',
       { className: 'reading-shell' },

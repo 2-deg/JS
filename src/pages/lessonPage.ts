@@ -1,6 +1,10 @@
+import { renderLessonConnections, renderLessonJourneyNav } from '../components/learningJourney';
 import { renderConceptLessonBody } from '../components/lessonRenderer';
 import { createQuestionCard } from '../components/questionCard';
 import { CHAPTERS } from '../data/chapters';
+import { PROJECT_GUIDES } from '../data/project-guides';
+import { PROJECTS } from '../data/projects';
+import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import { estimateLessonWords } from '../data/textbook';
 import type { ConceptLesson, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
@@ -35,6 +39,13 @@ export function renderLessonPage(
   const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
   const wordCount = estimateLessonWords(lesson);
   const practiceMin = linkedQuestions.reduce((a, q) => a + q.estMinutes, 0);
+  const relatedProjects = PROJECTS.filter((project) =>
+    PROJECT_GUIDES[project.id]?.relatedLessons.includes(lesson.id)
+  ).map((project) => ({ id: project.id, title: project.title }));
+  const relatedStudios = (lesson.linkedStudioIds ?? []).flatMap((id) => {
+    const studio = STUDIO_SUMMARIES.find((item) => item.id === id);
+    return studio ? [{ id: studio.id, slug: studio.slug, title: studio.title }] : [];
+  });
 
   const pageRoot = h('div', { className: 'page-enter' });
   let focusMode = false;
@@ -118,6 +129,7 @@ export function renderLessonPage(
             )
           )
         : null,
+      renderLessonJourneyNav(lesson, linkedQuestions.length > 0),
       renderConceptLessonBody(lesson),
       linkedQuestions.length > 0
         ? h(
@@ -133,6 +145,13 @@ export function renderLessonPage(
             h('div', { className: 'stack-md' }, ...linkedQuestions.map((q) => createQuestionCard(q)))
           )
         : null,
+      renderLessonConnections({
+        lesson,
+        nextLesson: next,
+        nextChapter,
+        relatedProjects,
+        relatedStudios,
+      }),
       h(
         'nav',
         { className: 'prev-next-grid', 'aria-label': 'Adjacent lessons' },

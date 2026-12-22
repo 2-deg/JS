@@ -4,20 +4,20 @@
   --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Light theme — refined crisp paper with balanced contrast */
-  --bg: #faf9f6;
-  --bg-subtle: #f2f0ea;
+  /* Light theme — warm off-white paper with deep navy ink */
+  --bg: #fbfaf7;
+  --bg-subtle: #f3f1ea;
   --surface: #ffffff;
-  --surface-subtle: #f5f3ee;
-  --surface-sunk: #eceae3;
+  --surface-subtle: #f6f4ee;
+  --surface-sunk: #edeae1;
   --surface-raised: #ffffff;
   --surface-code: #14171f;
   --code-bg: #14171f;
 
-  --ink: #14161a;
-  --ink-secondary: #3b4048;
-  --ink-muted: #555b66;
-  --ink-tertiary: #68707d;
+  --ink: #0f1b33;
+  --ink-secondary: #33405a;
+  --ink-muted: #4d5a72;
+  --ink-tertiary: #5f6d84;
 
   --border: #e4e1d9;
   --border-strong: #cfcac0;

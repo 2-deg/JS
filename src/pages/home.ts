@@ -1,162 +1,134 @@
 import { iconArrowRight } from '../components/icons';
-import { createEventLoopStepper } from '../components/stepperWidgets';
-import { renderCastAvatar } from '../components/storyCast';
-import { CHAPTER_META } from '../data/chapter-meta';
-import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import { h } from '../utils/dom';
 import { getContinueLearningTarget } from '../utils/learningNav';
-import { progressStore } from '../utils/storage';
 
-const ROADMAP_TIERS = [
-  {
-    tier: 'Foundations',
-    range: 'CH01 – CH06',
-    href: '/chapters/ch01',
-    desc: 'Web architecture, values & coercion, functions, closures, collections, and prototypes.',
-  },
-  {
-    tier: 'Browser & Async',
-    range: 'CH07 – CH12',
-    href: '/chapters/ch07',
-    desc: 'Modules, iterators, the Event Loop, DOM, networking, offline storage, and dev tooling.',
-  },
-  {
-    tier: 'Systems & Spec',
-    range: 'CH13 – CH18',
-    href: '/chapters/ch13',
-    desc: 'Testing, web security, Core Web Vitals, architecture, Node/TS, and ECMAScript 2026.',
-  },
-];
+const FIRST_LESSON_HREF = '/lessons/les-01-01';
 
-const FEATURED_STUDIO_SLUGS = ['youtube', 'checkout', 'trace-lms'];
+function renderHeroVisual(): HTMLElement {
+  return h(
+    'figure',
+    { className: 'hero-visual', 'aria-label': 'Inert example: input const number = 2, trace number + 3, result 5' },
+    h(
+      'figcaption',
+      { className: 'hero-visual-head' },
+      h('span', { className: 'hero-visual-title' }, 'Input → Trace → Result'),
+      h('span', { className: 'hero-visual-note' }, 'Inert display · nothing runs')
+    ),
+    h(
+      'div',
+      { className: 'hero-trace-flow' },
+      h(
+        'div',
+        { className: 'hero-trace-step hero-trace-input' },
+        h('span', { className: 'hero-trace-label' }, 'Input'),
+        h('code', { 'data-inert-code': 'true' }, 'const number = 2;')
+      ),
+      h('span', { className: 'hero-trace-arrow', 'aria-hidden': 'true' }, '→'),
+      h(
+        'div',
+        { className: 'hero-trace-step hero-trace-op' },
+        h('span', { className: 'hero-trace-label' }, 'Trace'),
+        h('code', { 'data-inert-code': 'true' }, 'number + 3')
+      ),
+      h('span', { className: 'hero-trace-arrow', 'aria-hidden': 'true' }, '→'),
+      h(
+        'div',
+        { className: 'hero-trace-step hero-trace-result' },
+        h('span', { className: 'hero-trace-label' }, 'Result'),
+        h('code', { 'data-inert-code': 'true' }, '5')
+      )
+    ),
+    h(
+      'p',
+      { className: 'hero-visual-caption' },
+      'An inert preview of the step-by-step thinking behind Trace — predict the result before you see it.'
+    )
+  );
+}
 
 export function renderHomePage(): HTMLElement {
   const next = getContinueLearningTarget();
-  const state = progressStore.getState();
-  const completedSet = new Set(state.completedChapters);
-  const completedPct = Math.round((next.completedCount / next.totalChapters) * 100);
-  const attemptedQs = Object.keys(state.mcqAttempts).length;
-  const projectChecksDone = Object.values(state.projectChecks).reduce((sum, arr) => sum + arr.length, 0);
-  const featuredStudios = STUDIO_SUMMARIES.filter((s) => FEATURED_STUDIO_SLUGS.includes(s.slug));
 
   return h(
     'div',
     { className: 'page-enter' },
-    // 1. Hero Section
+    // 1. Hero — one clear next step
     h(
       'section',
-      { className: 'home-hero' },
+      { className: 'home-hero', 'aria-labelledby': 'home-hero-title' },
       h(
         'div',
         { className: 'container home-hero-grid' },
         h(
           'div',
           { className: 'stack-md' },
-          h('span', { className: 'eyebrow' }, 'Digital JavaScript Textbook & Lab'),
-          h('h1', null, 'Stop guessing. Trace how JavaScript actually works.'),
+          h('span', { className: 'eyebrow' }, 'TRACE · JAVASCRIPT, VISUALLY'),
+          h('h1', { id: 'home-hero-title' }, 'See how JavaScript actually works.'),
           h(
             'p',
             { className: 'lead' },
-            'A calm, structured curriculum from URL resolution to ECMAScript 2026 — taught through mental models, annotated code, real website reconstructions, and zero learner code execution.'
+            'Learn through stories, diagrams, interactive simulations, and real-world projects—from web foundations to modern JavaScript.'
           ),
           h(
             'div',
-            { className: 'row-wrap' },
+            { className: 'row-wrap hero-actions' },
             h(
               'a',
-              { href: next.href, className: 'btn btn-primary' },
-              next.isReturning ? next.label : 'Start Learning',
+              { href: FIRST_LESSON_HREF, className: 'btn btn-primary btn-lg' },
+              'Start with web foundations',
               iconArrowRight(16)
             ),
-            h('a', { href: next.isReturning ? '/roadmap' : '/studios', className: 'btn' }, next.isReturning ? 'Browse Roadmap' : 'Explore Studios')
+            h('a', { href: '/projects', className: 'btn btn-lg' }, 'Explore projects')
           ),
-          next.isReturning
-            ? h('p', { className: 'manifesto-desc' }, `Next up: ${next.sublabel}`)
-            : h('p', { className: 'manifesto-desc' }, '18 chapters · 94 lessons · 18 studios · progress stays local in your browser.')
+          h(
+            'p',
+            { className: 'hero-hint' },
+            'Begin with how the web works, then build up step by step — at your own pace, in your browser.'
+          )
         ),
-        createEventLoopStepper(true)
+        renderHeroVisual()
       )
     ),
 
-    // 2. Beginner-to-Advanced Learning Roadmap
-    h(
-      'section',
-      { className: 'section' },
-      h(
-        'div',
-        { className: 'container' },
-        h(
-          'div',
-          { className: 'home-section-head' },
+    // 2. Returning learners — pick up where you left off (only when progress exists)
+    next.isReturning
+      ? h(
+          'section',
+          { className: 'home-continue', 'aria-labelledby': 'home-continue-title' },
           h(
             'div',
-            { className: 'stack-xs' },
-            h('span', { className: 'eyebrow' }, 'Structured Path'),
-            h('h2', null, 'Beginner to advanced roadmap')
-          ),
-          h('a', { href: '/roadmap', className: 'nav-link' }, 'View all 18 chapters →')
-        ),
-        h(
-          'div',
-          { className: 'grid-3' },
-          ...ROADMAP_TIERS.map((stage, i) => {
-            const chIds = i === 0 ? CHAPTER_META.slice(0, 6) : i === 1 ? CHAPTER_META.slice(6, 12) : CHAPTER_META.slice(12, 18);
-            const doneInTier = chIds.filter((c) => completedSet.has(c.id)).length;
-            return h(
-              'a',
-              { href: stage.href, className: 'card-interactive' },
+            { className: 'container' },
+            h(
+              'div',
+              { className: 'continue-card' },
               h(
                 'div',
-                { className: 'row-between' },
-                h('span', { className: 'badge badge-core' }, stage.range),
-                doneInTier > 0 ? h('span', { className: 'mono-meta' }, `${doneInTier}/${chIds.length} done`) : null
+                { className: 'stack-xs' },
+                h('span', { className: 'eyebrow' }, 'Welcome back'),
+                h('h2', { id: 'home-continue-title' }, `Pick up where you left off`),
+                h('p', { className: 'manifesto-desc' }, `${next.sublabel}`)
               ),
-              h('h3', null, `${i + 1}. ${stage.tier}`),
-              h('p', null, stage.desc)
-            );
-          })
-        )
-      )
-    ),
-
-    // 3. Featured Engineering Studios
-    h(
-      'section',
-      { className: 'section section-border' },
-      h(
-        'div',
-        { className: 'container' },
-        h(
-          'div',
-          { className: 'home-section-head' },
-          h(
-            'div',
-            { className: 'stack-xs' },
-            h('span', { className: 'eyebrow' }, 'Real-World Architecture'),
-            h('h2', null, 'Featured engineering studios')
-          ),
-          h('a', { href: '/studios', className: 'nav-link' }, 'All 18 studios →')
-        ),
-        h(
-          'div',
-          { className: 'grid-3' },
-          ...featuredStudios.map((studio) =>
-            h(
-              'a',
-              { href: `/studios/${studio.slug}`, className: 'card-interactive' },
-              h('span', { className: 'badge badge-browser' }, studio.category),
-              h('h3', null, studio.title),
-              h('p', null, `${studio.inspiredBy} · ${studio.stageCount} stages · ~${studio.readingMinutes} min`)
+              h(
+                'div',
+                { className: 'row-wrap' },
+                h('a', { href: next.href, className: 'btn btn-primary' }, `${next.label} →`),
+                h('a', { href: '/revision', className: 'btn' }, 'My Progress')
+              ),
+              h('progress', {
+                className: 'trace-progress',
+                max: next.totalChapters,
+                value: next.completedCount,
+                'aria-label': 'Overall chapter completion progress',
+              })
             )
           )
         )
-      )
-    ),
+      : null,
 
-    // 4. Selected Interactive Experiences
+    // 3. Value proposition — See it / Practice it / Build it
     h(
       'section',
-      { className: 'section section-border' },
+      { className: 'section', 'aria-labelledby': 'home-value-title' },
       h(
         'div',
         { className: 'container' },
@@ -166,81 +138,101 @@ export function renderHomePage(): HTMLElement {
           h(
             'div',
             { className: 'stack-xs' },
-            h('span', { className: 'eyebrow' }, 'Interactive Laboratory'),
-            h('h2', null, 'See every concept in motion')
+            h('span', { className: 'eyebrow' }, 'How Trace works'),
+            h('h2', { id: 'home-value-title' }, 'Learn by seeing, practicing, and building')
           )
         ),
         h(
           'div',
-          { className: 'grid-3' },
+          { className: 'home-card-grid' },
           h(
-            'a',
-            { href: '/atlas', className: 'card-interactive' },
-            h('span', { className: 'badge badge-core' }, 'Atlas & Labs'),
-            h('h3', null, 'Visual Concept Lab'),
-            h('p', null, 'Step through 62 deterministic visualizers and 101 semantic SVG diagrams without running untrusted code.')
+            'article',
+            { className: 'value-card value-card-see' },
+            h('h3', null, 'See it'),
+            h('p', null, 'Understand JavaScript through diagrams, stories, and visual simulations.')
           ),
           h(
-            'a',
-            { href: '/story', className: 'card-interactive' },
-            h(
-              'div',
-              { className: 'row-wrap' },
-              renderCastAvatar('pip', 'curious', 36),
-              renderCastAvatar('vee', 'aha', 36),
-              h('span', { className: 'badge' }, 'Trace Crew')
-            ),
-            h('h3', null, 'Illustrated Storyboards'),
-            h('p', null, '54 short comic strips showing engine internals alongside explicit notes on where each metaphor stops.')
+            'article',
+            { className: 'value-card value-card-practice' },
+            h('h3', null, 'Practice it'),
+            h('p', null, 'Reinforce each concept with questions, quizzes, and guided exercises.')
           ),
           h(
-            'a',
-            { href: '/practice', className: 'card-interactive' },
-            h('span', { className: 'badge badge-verified' }, 'Retrieval Practice'),
-            h('h3', null, 'Practice & Projects'),
-            h('p', null, '668 diagnostic questions with option-level rationales plus 21 guided build clinics with rubrics.')
+            'article',
+            { className: 'value-card value-card-build' },
+            h('h3', null, 'Build it'),
+            h('p', null, 'Apply your knowledge through progressive projects and real-world studios.')
           )
         )
       )
     ),
 
-    // 5. Learning Progress Preview
+    // 4. Learning paths — three real routes
     h(
       'section',
-      { className: 'section section-border' },
+      { className: 'section section-border', 'aria-labelledby': 'home-paths-title' },
       h(
         'div',
         { className: 'container' },
         h(
           'div',
-          { className: 'sheet stack-md' },
+          { className: 'home-section-head' },
           h(
             'div',
-            { className: 'row-between' },
-            h(
-              'div',
-              { className: 'stack-xs' },
-              h('span', { className: 'eyebrow' }, 'Your Local Progress'),
-              h('h2', null, next.isReturning ? `${completedPct}% of curriculum completed` : 'Track your mastery privately')
-            ),
-            h('a', { href: '/revision', className: 'btn' }, 'Open My Learning')
-          ),
-          h('progress', {
-            className: 'trace-progress',
-            max: next.totalChapters,
-            value: next.completedCount,
-            'aria-label': 'Overall chapter completion progress',
-          }),
-          h(
-            'div',
-            { className: 'row-between' },
-            h(
-              'span',
-              { className: 'manifesto-desc' },
-              `${next.completedCount} / ${next.totalChapters} chapters · ${attemptedQs} MCQs checked · ${projectChecksDone} project checkpoints`
-            ),
-            h('a', { href: next.href, className: 'nav-link' }, `${next.label} →`)
+            { className: 'stack-xs' },
+            h('span', { className: 'eyebrow' }, 'Choose your path'),
+            h('h2', { id: 'home-paths-title' }, 'Start learning, explore, or build')
           )
+        ),
+        h(
+          'div',
+          { className: 'home-card-grid' },
+          h(
+            'a',
+            { href: '/roadmap', className: 'card-interactive path-card' },
+            h('span', { className: 'badge badge-core' }, 'Curriculum'),
+            h('h3', null, 'Start learning'),
+            h('p', null, 'Begin with web foundations and JavaScript basics.'),
+            h('span', { className: 'path-cta' }, 'View the curriculum →')
+          ),
+          h(
+            'a',
+            { href: '/atlas', className: 'card-interactive path-card' },
+            h('span', { className: 'badge badge-browser' }, 'Interactive Labs'),
+            h('h3', null, 'Explore the labs'),
+            h('p', null, 'Trace code visually and experiment with predefined simulations.'),
+            h('span', { className: 'path-cta' }, 'Open the labs →')
+          ),
+          h(
+            'a',
+            { href: '/projects', className: 'card-interactive path-card' },
+            h('span', { className: 'badge badge-verified' }, 'Projects'),
+            h('h3', null, 'Build projects'),
+            h('p', null, 'Turn your knowledge into working project ideas.'),
+            h('span', { className: 'path-cta' }, 'Browse projects →')
+          )
+        )
+      )
+    ),
+
+    // 5. Final call to action
+    h(
+      'section',
+      { className: 'final-cta', 'aria-labelledby': 'home-cta-title' },
+      h(
+        'div',
+        { className: 'container final-cta-inner' },
+        h('h2', { id: 'home-cta-title' }, 'Stop guessing. Start tracing.'),
+        h(
+          'p',
+          { className: 'final-cta-lead' },
+          'Your first lesson takes just a few minutes — and shows you exactly how the web works.'
+        ),
+        h(
+          'a',
+          { href: FIRST_LESSON_HREF, className: 'btn btn-primary btn-lg final-cta-btn' },
+          'Begin your first lesson',
+          iconArrowRight(16)
         )
       )
     )

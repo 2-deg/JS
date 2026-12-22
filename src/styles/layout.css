@@ -141,6 +141,34 @@
   display: none;
 }
 
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.drawer-link-accent {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.drawer-divider {
+  display: block;
+  height: 1px;
+  margin: 10px 0;
+  background: var(--border);
+}
+
 .main-content {
   flex: 1;
   width: 100%;
@@ -264,15 +292,151 @@
 
 /* Home Hero Layout */
 .home-hero {
-  padding: 64px 0 56px;
+  padding: 72px 0 64px;
   border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(720px 360px at 12% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    radial-gradient(640px 340px at 88% 0%, color-mix(in srgb, var(--teal) 12%, transparent), transparent 70%),
+    var(--bg);
 }
 
 .home-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 48px;
   align-items: center;
+}
+
+.home-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hero-actions {
+  gap: 12px;
+}
+
+.hero-hint {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  max-width: 52ch;
+}
+
+/* Homepage — returning-learner continue card */
+.home-continue {
+  padding: 32px 0 0;
+}
+
+.continue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Homepage — value & path cards */
+.value-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.value-card-practice {
+  border-top-color: var(--teal);
+}
+
+.value-card-build {
+  border-top-color: var(--amber);
+}
+
+.value-card h3 {
+  font-size: 1.25rem;
+}
+
+.value-card-see h3 {
+  color: var(--accent);
+}
+
+.value-card-practice h3 {
+  color: var(--teal);
+}
+
+.value-card-build h3 {
+  color: var(--amber);
+}
+
+.value-card p {
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.path-card {
+  gap: 10px;
+}
+
+.path-card p {
+  flex: 1;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.path-cta {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+/* Homepage — final call to action (deep navy band in both themes) */
+.final-cta {
+  margin-top: 56px;
+  padding: 64px 0;
+  background: #0f1b33;
+  color: #f4f6fb;
+}
+
+.final-cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.final-cta h2 {
+  color: #ffffff;
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+}
+
+.final-cta-lead {
+  max-width: 56ch;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: #c9d4ea;
+}
+
+.final-cta .final-cta-btn {
+  margin-top: 8px;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0f1b33;
+}
+
+.final-cta .final-cta-btn:hover {
+  background: #e8edf8;
+  border-color: #e8edf8;
+  color: #0f1b33;
 }
 
 /* Footer */
@@ -503,12 +667,12 @@ dialog.nav-drawer::backdrop {
   }
 
   .mobile-menu-btn {
-    display: none;
+    display: inline-flex;
   }
 
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -567,6 +731,10 @@ dialog.nav-drawer::backdrop {
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .home-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 680px) {
@@ -595,6 +763,7 @@ dialog.nav-drawer::backdrop {
 
   .grid-2,
   .grid-3,
+  .home-card-grid,
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -605,5 +774,18 @@ dialog.nav-drawer::backdrop {
 
   .section {
     padding: 36px 0;
+  }
+
+  .final-cta {
+    padding: 44px 0;
+    margin-top: 36px;
+  }
+
+  .home-hero .hero-visual {
+    padding: 16px;
+  }
+
+  .hero-trace-step {
+    flex-wrap: wrap;
   }
 }

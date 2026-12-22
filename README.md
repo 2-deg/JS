@@ -40,6 +40,7 @@
 - [x] **T2.2-07** — Unified grouped Search (incl. 94 lessons & 18 studios) + Practice / Projects / My Learning polish
 - [x] **T2.2-08** — Single-active-modal discipline & clutter cleanup across shared shells
 - [x] **T2.2-09** — Final verification (`npm run check` exit 0, 12/12 Vitest / 56/56, `npm audit` 0, entry JS `29.38 kB` gzip after splitting `chapter-meta.ts` & `studios/summaries.ts`, 0 warnings; no Chromium binary in sandbox so visual screenshots remain pending)
+- [x] **T2.2-10** — Public homepage & navigation clarity (`arena/c5b23793-js`): spec nav (`Curriculum` `/roadmap`, `Interactive Labs` `/atlas`, `Projects` `/projects`, `My Progress` `/revision`) + accessible mobile `<dialog>` drawer + bottom tabs, concise hero (`TRACE · JAVASCRIPT, VISUALLY` → `/lessons/les-01-01` + `/projects`) with inert `Input → Trace → Result` visual, `See it` / `Practice it` / `Build it` value cards, 3 learning-path cards, `Stop guessing. Start tracing.` CTA, returning-learner continue strip only, warm off-white / deep navy / indigo + turquoise tokens, `prefers-reduced-motion` respected. Final `npm run check` passed (typecheck, content validation, production build/prerender, 12/12 Vitest files / 56/56 tests); `npm audit --omit=dev` reported 0 vulnerabilities. Preview HTTP checks returned 200 for all new nav/CTA routes; real-browser mobile/desktop visual verification remains pending (`NO_CHROMIUM_BINARY`).
 
 ## TRACE 2.1 Active Expansion Backlog (`arena/671cd6f7-js`, entry `035d8c5`)
 

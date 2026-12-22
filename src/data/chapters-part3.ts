@@ -615,7 +615,7 @@ export const CHAPTERS_PART_3: ChapterContent[] = [
       whenToUse: ['Apply this integrated checklist when reviewing PRs, designing capstone apps (P09), or explaining frontend architecture in interviews.'],
       whenNotToUse: ['Do not over-engineer throwaway prototypes — right-size complexity while keeping XSS/a11y baselines intact.'],
       whatBreaksIfRemoved: 'Practicing only isolated syntax puzzles leaves learners unable to spot cross-layer failures in production.',
-      alternatives: ['Pair conceptual architecture walkthroughs with building projects P01–P09 in your own local editor.'],
+      alternatives: ['Pair conceptual architecture walkthroughs with building projects P01–P21 in your own local editor.'],
       crossCuttingNotes: ['Track honest confidence in the Revision Center — revealing a solution does not prove mastery!'],
     },
     misconceptions: [

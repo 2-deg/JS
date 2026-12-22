@@ -1,5 +1,6 @@
 import { CHAPTER_META } from '../data/chapter-meta';
 import { h } from './dom';
+import { inlineProse } from './prose';
 import { progressStore } from './storage';
 
 export interface ContinueTarget {
@@ -43,9 +44,9 @@ export function renderBreadcrumbs(items: Array<{ label: string; href?: string }>
       const nodes: HTMLElement[] = [];
       if (idx > 0) nodes.push(h('span', { className: 'breadcrumb-sep', 'aria-hidden': 'true' }, '/'));
       if (item.href && idx < items.length - 1) {
-        nodes.push(h('a', { href: item.href }, item.label));
+        nodes.push(h('a', { href: item.href }, inlineProse(item.label)));
       } else {
-        nodes.push(h('span', { 'aria-current': idx === items.length - 1 ? 'page' : null }, item.label));
+        nodes.push(h('span', { 'aria-current': idx === items.length - 1 ? 'page' : null }, inlineProse(item.label)));
       }
       return nodes;
     })

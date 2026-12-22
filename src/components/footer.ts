@@ -28,7 +28,7 @@ export function createFooter(): HTMLElement {
             'ul',
             { className: 'footer-links' },
             h('li', null, h('a', { href: '/roadmap' }, 'Curriculum (18 Chapters · 94 Lessons)')),
-            h('li', null, h('a', { href: '/atlas' }, 'Visual Atlas & Labs (62 · 101 SVGs)')),
+            h('li', null, h('a', { href: '/atlas' }, 'Visual Atlas & Labs (62 · 132 Diagrams)')),
             h('li', null, h('a', { href: '/story' }, 'Trace Crew Stories (162 Panels)')),
             h('li', null, h('a', { href: '/studios' }, 'Engineering Studios (18)')),
             h('li', null, h('a', { href: '/case-studies' }, 'Before/After Demos (20 + 8)'))

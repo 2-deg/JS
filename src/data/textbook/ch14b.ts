@@ -86,30 +86,29 @@ Layer 4: HttpOnly; Secure; SameSite cookies (limits blast radius)`,
     },
     whatItIs: 'Three browser-boundary attacks share one root cause — trusting ambient cross-origin requests/messages: **CSRF** (evil site tricks browser into sending your cookies to a bank), **Clickjacking** (evil site overlays an invisible iframe over a decoy button), and **Insecure `postMessage`** (accepting forged cross-window messages).',
     whyItExists: 'Cookies attach automatically on cross-site requests by historical web design — modern defenses make intent explicit and unforgeable.',
-    internals: 'Layer `SameSite=Lax` (or `Strict`) cookies + server-verified anti-CSRF tokens (never use `GET` for state mutations!). Block framing via CSP `frame-ancestors \'none\'` (`X-Frame-Options: DENY` for legacy). Always validate `postMessage` senders with exact equality (`===`), never `.includes()`!',
+    internals: 'Layer `SameSite=Lax` (or `Strict`) cookies + server-verified anti-CSRF tokens (never use `GET` for state mutations!). Block framing via CSP `frame-ancestors \'none\'` (`X-Frame-Options: DENY` for legacy). For `postMessage`, check both exact `event.origin` and the expected `event.source`, then validate the payload; never use `.includes()` for origin trust!',
     examples: [
       {
         id: 'EX-L14-03-A',
         label: 'Safe Exact-Origin postMessage Receiver',
         role: 'reference',
         language: 'js',
-        runtimeLabel: 'Node v22',
-        verification: 'verified_node_v22',
-        code: `const ALLOWED = 'https://pay.example';
-function acceptMessage(event) {
-  if (event.origin !== ALLOWED) return null;
-  if (event.data?.kind !== 'PAID' || typeof event.data.id !== 'string') return null;
-  return event.data.id;
-}
-console.log(
-  acceptMessage({ origin: 'https://pay.example.evil.test', data: { kind: 'PAID', id: '1' } }),
-  acceptMessage({ origin: 'https://pay.example', data: { kind: 'PAID', id: 'ord_9' } })
-);`,
-        expectedOutput: 'null ord_9',
-        caption: 'Spoofed subdomain `https://pay.example.evil.test` passes `.startsWith()` but fails exact `===` cleanly!',
+        runtimeLabel: 'Browser MessageEvent (illustrative)',
+        verification: 'spec_reasoned_browser',
+        code: `const TRUSTED_ORIGIN = 'https://pay.example';
+const TRUSTED_SOURCE = window.frames['payments'];
+
+window.addEventListener('message', (event) => {
+  if (event.origin !== TRUSTED_ORIGIN || event.source !== TRUSTED_SOURCE) return;
+  if (event.data?.kind !== 'PAID' || typeof event.data.id !== 'string') return;
+  console.log(event.data.id);
+});`,
+        caption: 'Check both the exact origin and the expected source window, then validate the payload. An origin alone does not prove which window sent the message.',
         annotations: [
-          { line: 3, note: 'Always check exact scheme + host + non-default port equality (`===`).' },
-          { line: 4, note: 'Validate payload shape and types defensively before acting.' },
+          { line: 2, note: 'The expected source is the specific payment WindowProxy, not just any window on the web.' },
+          { line: 5, note: 'Exact origin equality rejects lookalike hosts and includes scheme + host + non-default port.' },
+          { line: 5, note: 'Source equality prevents a different window at the same origin from spoofing the message.' },
+          { line: 6, note: 'Validate payload shape and types defensively before acting.' },
         ],
       },
       {
@@ -207,7 +206,7 @@ console.log(clean.role, ({}).admin);`,
     commonMistakes: ['Setting `target="_blank"` on external user links without checking protocol first (note modern browsers auto-imply `rel="noopener"`, adding explicit `noopener noreferrer` remains good practice).'],
     edgeCases: ['Relative links like `"/docs"` resolve safely against your origin when passing `base` to `new URL(raw, base)` — pass a same-origin base explicitly if you allow relative paths!'],
     realWorldUse: 'GitHub query parser (ST-06), form safe draft builder (ST-08), chat link previews (ST-05), Trace `npm audit = 0` hygiene.',
-    revisionSummary: ['Parse dynamic URLs with `new URL()` + explicit `https:`/`http:` allowlist.', 'Use `Map` or block `__proto__`/`constructor`/`prototype` on dynamic merges.', 'Minimize dependencies and run `npm audit` continuously.'],
+    revisionSummary: ['Parse dynamic URLs with `new URL()` + an explicit protocol allowlist.', 'Use `Map`, a null-prototype object, or a validated schema for external dictionaries.', 'Minimize dependencies and run `npm audit` continuously.'],
     linkedQuestionIds: [],
     sources: ['SRC-OWASP-DOMXSS', 'SRC-ECMA262', 'SRC-MDN'],
   },

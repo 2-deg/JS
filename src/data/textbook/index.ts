@@ -1,4 +1,6 @@
-import type { ConceptLesson } from '../../types/schema';
+import type { ConceptLesson, CuriosityJourney } from '../../types/schema';
+import { guidedLessonJourney } from '../curiosity/guided';
+import { LESSON_EXPERIMENTS } from '../lessonExperiments';
 import { EXTRA_QUESTION_LINKS } from './questionLinks';
 
 export interface TextbookChapterMeta {
@@ -12,6 +14,29 @@ export interface TextbookChapterMeta {
  * Opening a chapter or lesson downloads ONLY that single chapter's prose chunk,
  * keeping initial entry JS lean as the textbook scales past 150,000 words.
  */
+type CuriosityPack = Record<string, CuriosityJourney>;
+
+const CURIOSITY_PACKS: Record<string, () => Promise<CuriosityPack>> = {
+  CH01: async () => (await import('../curiosity/ch01')).CH01_CURIOSITY,
+  CH02: async () => (await import('../curiosity/ch02')).CH02_CURIOSITY,
+  CH03: async () => (await import('../curiosity/ch03')).CH03_CURIOSITY,
+  CH04: async () => (await import('../curiosity/ch04')).CH04_CURIOSITY,
+  CH05: async () => (await import('../curiosity/ch05')).CH05_CURIOSITY,
+  CH06: async () => (await import('../curiosity/ch06')).CH06_CURIOSITY,
+  CH07: async () => (await import('../curiosity/ch07')).CH07_CURIOSITY,
+  CH08: async () => (await import('../curiosity/ch08')).CH08_CURIOSITY,
+  CH09: async () => (await import('../curiosity/ch09')).CH09_CURIOSITY,
+  CH10: async () => (await import('../curiosity/ch10')).CH10_CURIOSITY,
+  CH11: async () => (await import('../curiosity/ch11')).CH11_CURIOSITY,
+  CH12: async () => (await import('../curiosity/ch12')).CH12_CURIOSITY,
+  CH13: async () => (await import('../curiosity/ch13')).CH13_CURIOSITY,
+  CH14: async () => (await import('../curiosity/ch14')).CH14_CURIOSITY,
+  CH15: async () => (await import('../curiosity/ch15')).CH15_CURIOSITY,
+  CH16: async () => (await import('../curiosity/ch16')).CH16_CURIOSITY,
+  CH17: async () => (await import('../curiosity/ch17')).CH17_CURIOSITY,
+  CH18: async () => (await import('../curiosity/ch18')).CH18_CURIOSITY,
+};
+
 const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH01: async () => (await import('./ch01')).CH01_LESSONS,
   CH02: async () => (await import('./ch02')).CH02_LESSONS,
@@ -42,16 +67,32 @@ export function hasTextbookPack(chapterId: string): boolean {
 }
 
 export async function loadLessonsForChapter(chapterId: string): Promise<ConceptLesson[]> {
-  const loader = CHAPTER_PACKS[chapterId.toUpperCase()];
+  const normalizedId = chapterId.toUpperCase();
+  const loader = CHAPTER_PACKS[normalizedId];
   if (!loader) return [];
-  const raw = await loader();
+  const curiosityLoader = CURIOSITY_PACKS[normalizedId];
+  const [raw, curiosity] = await Promise.all([
+    loader(),
+    curiosityLoader ? curiosityLoader() : Promise.resolve<CuriosityPack>({}),
+  ]);
   return raw.map((lesson) => {
     const extra = EXTRA_QUESTION_LINKS[lesson.id];
-    if (!extra || extra.length === 0) return lesson;
-    const merged = Array.from(new Set([...lesson.linkedQuestionIds, ...extra]));
-    return merged.length === lesson.linkedQuestionIds.length
-      ? lesson
-      : { ...lesson, linkedQuestionIds: merged };
+    const merged = extra?.length
+      ? Array.from(new Set([...lesson.linkedQuestionIds, ...extra]))
+      : lesson.linkedQuestionIds;
+    const journey = curiosity[lesson.id] ?? guidedLessonJourney(lesson);
+    const experimentIds = LESSON_EXPERIMENTS[lesson.id] ?? [];
+    const curiosityWithExperiments = experimentIds.length > 0
+      ? {
+          ...journey,
+          labIds: Array.from(new Set([...(journey.labIds ?? []), ...experimentIds])),
+        }
+      : journey;
+    return {
+      ...lesson,
+      curiosity: curiosityWithExperiments,
+      ...(merged.length !== lesson.linkedQuestionIds.length ? { linkedQuestionIds: merged } : {}),
+    };
   });
 }
 
@@ -84,6 +125,7 @@ export function estimateLessonWords(lesson: ConceptLesson): number {
     syntax: lesson.syntax,
     analogy: lesson.analogy,
     doodle: lesson.doodle ? { speech: lesson.doodle.speech, caption: lesson.doodle.caption } : undefined,
+    curiosity: lesson.curiosity,
     exampleCaptions: lesson.examples.map((e) => [e.label, e.caption, e.annotations?.map((a) => [a.note, a.stateDelta])]),
     manualTrace: lesson.manualTrace,
     whenToUse: lesson.whenToUse,

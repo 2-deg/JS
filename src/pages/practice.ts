@@ -4,23 +4,28 @@ import { CHAPTERS } from '../data/chapters';
 import { getCategoryCounts, getQuestionCategory, QUESTIONS } from '../data/questions';
 import type { DifficultyTier, QuestionCategory, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
+import { inlineProse } from '../utils/prose';
 import { progressStore } from '../utils/storage';
 
-type PracticeMode = 'browse' | 'mistakes' | 'bookmarked' | 'weak' | 'interview' | 'history';
+type PracticeMode = 'browse' | 'reasoning' | 'mistakes' | 'bookmarked' | 'weak' | 'interview' | 'history';
 
 const PAGE_SIZE = 15;
 
 export function renderPracticePage(initialChapterId?: string): HTMLElement {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const modeParam = params.get('mode');
-  const validModes: PracticeMode[] = ['browse', 'mistakes', 'bookmarked', 'weak', 'interview', 'history'];
+  const validModes: PracticeMode[] = ['browse', 'reasoning', 'mistakes', 'bookmarked', 'weak', 'interview', 'history'];
   let mode: PracticeMode = validModes.includes(modeParam as PracticeMode) ? (modeParam as PracticeMode) : 'browse';
   let chapterFilter = initialChapterId
     ? initialChapterId.toUpperCase()
     : params.get('chapter')?.toUpperCase() || 'ALL';
   let categoryFilter: 'ALL' | QuestionCategory | 'open-conceptual' = 'ALL';
   let diffFilter: 'ALL' | DifficultyTier = 'ALL';
-  let query = '';
+  const requestedQuestion = params.get('question')
+    ? QUESTIONS.find((question) => question.id === params.get('question')?.toUpperCase())
+    : undefined;
+  if (requestedQuestion) chapterFilter = requestedQuestion.chapterId;
+  let query = requestedQuestion?.id ?? '';
   let page = 1;
 
   // Timed / Untimed Quiz Runner State
@@ -72,6 +77,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     placeholder: 'Search topic, subtopic, or keyword (e.g. AbortController, TDZ, WeakMap)…',
     'aria-label': 'Search question bank',
   }) as HTMLInputElement;
+  searchInput.value = query;
 
   const stopQuizTimer = () => {
     if (quizTimer !== null) {
@@ -81,21 +87,13 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
   };
 
   const getWeakChapterIds = (): Set<string> => {
+    // Revisit topics from actual missed reasoning prompts, not a mastery score.
     const st = progressStore.getState();
-    const map = new Map<string, { ok: number; n: number }>();
-    for (const [qid, att] of Object.entries(st.mcqAttempts)) {
-      const q = QUESTIONS.find((x) => x.id === qid);
-      if (!q) continue;
-      const cur = map.get(q.chapterId) ?? { ok: 0, n: 0 };
-      cur.n++;
-      if (att.correct) cur.ok++;
-      map.set(q.chapterId, cur);
-    }
-    const weak = new Set<string>();
-    for (const [cid, s] of map.entries()) {
-      if (s.n >= 1 && s.ok / s.n < 0.7) weak.add(cid);
-    }
-    return weak;
+    return new Set(
+      st.incorrectQuestions
+        .map((id) => QUESTIONS.find((question) => question.id === id)?.chapterId)
+        .filter((id): id is string => Boolean(id))
+    );
   };
 
   const startAssessment = (timed: boolean, count = 10) => {
@@ -174,9 +172,9 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
           h('button', { type: 'button', className: 'btn btn-sm', onClick: () => { stopQuizTimer(); quizActive = false; render(); } }, 'Cancel')
         ),
         h('progress', { className: 'reading-progress-inline', max: quizItems.length, value: quizIdx + 1 }),
-        h('h3', null, item.prompt),
+        h('h3', null, inlineProse(item.prompt)),
         item.runtimeContext
-          ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Runtime context: '), item.runtimeContext)
+          ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Runtime context: '), inlineProse(item.runtimeContext))
           : null,
         item.code
           ? createCodeBlock({
@@ -201,7 +199,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
                   renderQuizRunner();
                 },
               },
-              h('div', { className: 'mcq-option-row' }, h('span', { className: 'mcq-letter' }, opt.id), h('span', null, opt.text))
+              h('div', { className: 'mcq-option-row' }, h('span', { className: 'mcq-letter' }, opt.id), h('span', null, inlineProse(opt.text)))
             )
           )
         ),
@@ -220,24 +218,23 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
   const render = () => {
     const st = progressStore.getState();
     const counts = getCategoryCounts();
-    const mcqsAttempted = Object.keys(st.mcqAttempts).length;
-    const mcqsCorrect = Object.values(st.mcqAttempts).filter((a) => a.correct).length;
     const weakSet = getWeakChapterIds();
 
     summaryHost.replaceChildren(
-      h('span', { className: 'badge badge-core' }, `${QUESTIONS.length} total unique items`),
-      h('span', { className: 'badge' }, `MCQ ${counts.conceptual} · Predict ${counts.predict} · Coding ${counts.coding} · Debug ${counts.debugging} · Scenario ${counts.scenario} · Interview ${counts.interview}`),
-      h('span', { className: 'badge badge-verified' }, `${mcqsCorrect}/${mcqsAttempted} MCQs matched key`)
+      h('span', { className: 'badge badge-core' }, `${QUESTIONS.length} reasoning prompts`),
+      h('span', { className: 'badge' }, `Predict ${counts.predict} · Debug ${counts.debugging} · Explain ${counts.conceptual} · Design ${counts.scenario}`),
+      h('span', { className: 'badge badge-verified' }, `${Object.keys(st.reasoningNotes).length} reasoning notes saved`)
     );
 
     modeBar.replaceChildren(
       ...([
-        ['browse', `Bank (${QUESTIONS.length})`],
-        ['interview', `Interview Prep (${counts.interview})`],
-        ['mistakes', `Mistakes (${st.incorrectQuestions.length})`],
-        ['bookmarked', `Bookmarked (${st.bookmarkedQuestions.length})`],
-        ['weak', `Weak Topics (${weakSet.size} ch)`],
-        ['history', `History (${st.assessmentHistory.length})`],
+        ['browse', `All prompts (${QUESTIONS.length})`],
+        ['reasoning', `My reasoning (${Object.keys(st.reasoningNotes).length})`],
+        ['interview', `Interview prep (${counts.interview})`],
+        ['mistakes', `Needs another look (${st.incorrectQuestions.length})`],
+        ['bookmarked', `Saved for later (${st.bookmarkedQuestions.length})`],
+        ['weak', `Revisit a topic (${weakSet.size} ch)`],
+        ['history', `Answer-check history (${st.assessmentHistory.length})`],
       ] as const).map(([m, label]) =>
         h(
           'button',
@@ -267,7 +264,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     if (mode === 'history') {
       if (st.assessmentHistory.length === 0) {
         mainHost.replaceChildren(
-          h('div', { className: 'empty-state' }, h('strong', null, 'No assessments completed yet'), h('p', null, 'Launch a Mixed Timed or Untimed quiz above to record your honest score history locally.'))
+          h('div', { className: 'empty-state' }, h('strong', null, 'No answer-check sessions yet'), h('p', null, 'Optional MCQ sessions can be recorded here, but reasoning notes are the primary reflection trail.'))
         );
         return;
       }
@@ -278,7 +275,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
           h(
             'table',
             { className: 'data-table' },
-            h('thead', null, h('tr', null, h('th', null, 'Assessment'), h('th', null, 'Mode'), h('th', null, 'Score'), h('th', null, 'Duration'), h('th', null, 'Review Chapters'), h('th', null, 'Date'))),
+            h('thead', null, h('tr', null, h('th', null, 'Assessment'), h('th', null, 'Mode'), h('th', null, 'Answers checked'), h('th', null, 'Duration'), h('th', null, 'Topics to revisit'), h('th', null, 'Date'))),
             h(
               'tbody',
               null,
@@ -288,7 +285,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
                   null,
                   h('td', null, h('strong', null, hEntry.title)),
                   h('td', null, h('span', { className: 'badge' }, hEntry.mode)),
-                  h('td', null, `${hEntry.correct} / ${hEntry.total} (${Math.round((hEntry.correct / Math.max(1, hEntry.total)) * 100)}%)`),
+                  h('td', null, `${hEntry.correct} of ${hEntry.total} matched the key`),
                   h('td', null, `${hEntry.durationSeconds}s`),
                   h('td', null, hEntry.weakTags.length > 0 ? hEntry.weakTags.join(', ') : 'All matched!'),
                   h('td', null, new Date(hEntry.completedAt).toLocaleDateString())
@@ -304,6 +301,7 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
     const qText = query.trim().toLowerCase();
     const filtered = QUESTIONS.filter((q) => {
       if (mode === 'interview' && getQuestionCategory(q) !== 'interview') return false;
+      if (mode === 'reasoning' && !st.reasoningNotes[q.id]) return false;
       if (mode === 'mistakes' && !st.incorrectQuestions.includes(q.id)) return false;
       if (mode === 'bookmarked' && !st.bookmarkedQuestions.includes(q.id)) return false;
       if (mode === 'weak' && !weakSet.has(q.chapterId)) return false;
@@ -324,8 +322,8 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
         h(
           'div',
           { className: 'empty-state' },
-          h('strong', null, mode === 'mistakes' ? 'Zero recorded mistakes right now!' : mode === 'bookmarked' ? 'No bookmarked questions yet' : 'No questions match those filters'),
-          h('p', null, mode === 'weak' ? 'Attempt a few MCQs first so Trace can identify chapters below 70% accuracy.' : 'Adjust filters or switch back to the full Bank.')
+          h('strong', null, mode === 'reasoning' ? 'No saved reasoning yet' : mode === 'mistakes' ? 'No missed prompts right now' : mode === 'bookmarked' ? 'No saved questions yet' : 'No questions match those filters'),
+          h('p', null, mode === 'reasoning' ? 'Save a prediction or explanation on any prompt and it will appear here.' : mode === 'weak' ? 'Missed prompts will give you a topic to revisit; there is no accuracy score attached.' : 'Adjust filters or switch back to the full Bank.')
         )
       );
       return;
@@ -387,19 +385,59 @@ export function renderPracticePage(initialChapterId?: string): HTMLElement {
       h(
         'div',
         { className: 'page-hero-inner' },
-        h('span', { className: 'eyebrow' }, 'Assessment & Retrieval Practice Engine'),
-        h('h1', null, `Practice Bank (${QUESTIONS.length} Questions)`),
+        h('span', { className: 'eyebrow' }, 'Reasoning & Retrieval Practice'),
+        h('h1', null, 'Predict, explain, and investigate'),
         h(
           'p',
           { className: 'lead' },
-          'MCQs grade locally against static answer keys with full rationales. Coding, debugging, scenario, and interview items use progressive hints, manual test tables, and honest self-assessment — strictly zero learner code execution.'
+          'Start with an unexpected result. Write your prediction or root-cause explanation, try a predefined experiment, and only then compare a reference answer. Everything remains inert—no learner code is executed.'
         ),
         summaryHost,
         h(
           'div',
           { className: 'row-wrap' },
-          h('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: () => startAssessment(false, 10) }, 'Start 10-Q Untimed Test'),
-          h('button', { type: 'button', className: 'btn btn-sm', onClick: () => startAssessment(true, 10) }, 'Start Timed Test (7.5 min)')
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-primary btn-sm',
+              onClick: () => {
+                stopQuizTimer();
+                quizActive = false;
+                mode = 'browse';
+                categoryFilter = 'predict';
+                page = 1;
+                render();
+              },
+            },
+            'Start with a prediction'
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-sm',
+              onClick: () => {
+                stopQuizTimer();
+                quizActive = false;
+                mode = 'reasoning';
+                page = 1;
+                render();
+              },
+            },
+            'Open my reasoning'
+          ),
+          h(
+            'details',
+            { className: 'lesson-details optional-assessment' },
+            h('summary', null, 'Optional timed MCQ practice'),
+            h(
+              'div',
+              { className: 'row-wrap' },
+              h('button', { type: 'button', className: 'btn btn-sm', onClick: () => startAssessment(false, 10) }, 'Start 10-Q Untimed Test'),
+              h('button', { type: 'button', className: 'btn btn-sm', onClick: () => startAssessment(true, 10) }, 'Start Timed Test (7.5 min)')
+            )
+          )
         )
       )
     ),

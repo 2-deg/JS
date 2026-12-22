@@ -126,26 +126,27 @@ describe('Interactive Component & Flow Verification (jsdom)', () => {
     expect(player.textContent).toContain(`1 / ${sim.frames.length}`);
   });
 
-  it('renders complete 10-step teaching arc inside chapter reader (story, depth tabs, analogy, diagram, inert code)', () => {
+  it('renders a chapter index, optional depth, shared investigation, and inert code', () => {
     for (const slug of ['ch01', 'ch08', 'ch18']) {
       const page = renderChapterReaderPage(slug, QUESTIONS.filter((q) => q.chapterId === slug.toUpperCase()));
       expect(page.querySelector('.comic-strip')).not.toBeNull();
       expect(page.querySelector('[data-inert-code="true"]')).not.toBeNull();
       expect(page.textContent).toContain('Where this analogy breaks');
-      expect(page.textContent).toContain('Authoritative spec vs community advice');
+      expect(page.textContent).toContain('Chapter-wide context');
+      expect(page.textContent).toContain('Deep dive');
       expect(page.textContent).toContain('Your private chapter notes');
     }
   });
 
-  it('computes honest local mastery math and persists goals on Revision Dashboard', () => {
+  it('keeps revision centered on saved reasoning instead of a mastery score', () => {
     const initial = renderRevisionPage();
-    expect(initial.textContent).toContain('0%');
+    expect(initial.textContent).toContain('Explain it again');
+    expect(initial.textContent).not.toContain('Weighted mastery');
 
-    progressStore.toggleCompletedChapter('CH01');
-    progressStore.setChapterConfidence('CH01', 'high');
+    progressStore.setReasoningNote('QB-01-M01', 'I predict the binding changes because the object is shared.');
     const updated = renderRevisionPage();
-    // CH01 = 40 (complete) + 0 (no MCQ) + 20 (high) = 60 pts; avg over 18 chapters = Math.round(60 / 18) = 3%
-    expect(updated.textContent).toContain('60%');
-    expect(updated.textContent).toContain('1/18');
+    expect(updated.textContent).toContain('I predict the binding changes because the object is shared.');
+    expect(updated.textContent).toContain('QB-01-M01');
+    expect(updated.textContent).not.toContain('60%');
   });
 });

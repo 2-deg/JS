@@ -480,3 +480,463 @@
     grid-template-columns: 56px minmax(0, 1fr);
   }
 }
+
+/* Shared curriculum learning journey — navigation and connections only */
+.chapter-concept-map {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+.chapter-map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.chapter-map-heading p {
+  margin: 0;
+}
+
+.chapter-map-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chapter-map-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chapter-map-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.chapter-map-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chapter-map-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.chapter-map-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chapter-map-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.chapter-map-concept {
+  color: var(--teal);
+}
+
+.chapter-index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+
+.chapter-index-grid .lesson-index-card {
+  min-width: 0;
+}
+
+.chapter-index-grid .lesson-index-card .row-between {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chapter-map-thread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.chapter-part-title,
+.chapter-part-question {
+  min-width: 0;
+}
+
+.lesson-journey-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.lesson-journey-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lesson-journey-link:hover {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.lesson-connections {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.next-question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--teal-soft);
+}
+
+.next-question p {
+  color: var(--ink);
+}
+
+.connection-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.connection-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.connection-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 680px) {
+  .chapter-map-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter-concept-map {
+    padding-top: 20px;
+  }
+
+  .lesson-connections {
+    padding: 16px;
+  }
+
+  .next-question {
+    padding: 14px;
+  }
+}
+
+.chapter-synthesis {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.synthesis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.synthesis-grid .next-question {
+  height: 100%;
+}
+
+@media (max-width: 760px) {
+  .synthesis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .chapter-synthesis {
+    padding: 16px;
+  }
+}
+
+/* Integrated story + visual investigations */
+.curiosity-journey {
+  padding: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--surface), var(--surface-sunk));
+}
+
+.curiosity-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.curiosity-scene-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.curiosity-scene-button:hover,
+.curiosity-scene-button:focus-visible,
+.curiosity-scene-button.is-active {
+  border-color: var(--accent);
+  color: var(--ink);
+  outline: none;
+}
+
+.curiosity-scene-button.is-active {
+  background: var(--accent-soft);
+}
+
+.curiosity-scene-number {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-sunk);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.curiosity-player {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.curiosity-scene {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.curiosity-scene-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.curiosity-scene-heading h3 {
+  margin: 0;
+}
+
+.curiosity-scene-diagram {
+  min-width: 0;
+}
+
+.curiosity-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunk);
+}
+
+.curiosity-comparison,
+.curiosity-exploration {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.curiosity-comparison h3,
+.curiosity-exploration h3 {
+  margin: 0;
+}
+
+.curiosity-comparison .callout {
+  margin: 0;
+}
+
+.curiosity-extra-diagrams {
+  margin-top: 18px;
+}
+
+@media (max-width: 680px) {
+  .curiosity-journey,
+  .curiosity-scene {
+    padding: 15px;
+  }
+
+  .curiosity-scene-heading {
+    align-items: flex-start;
+  }
+
+  .curiosity-controls {
+    align-items: stretch;
+  }
+
+  .curiosity-controls .btn {
+    flex: 1 1 auto;
+  }
+}
+
+.curiosity-comic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.curiosity-comic-panel {
+  min-width: 0;
+}
+
+.curiosity-timeline-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.curiosity-timeline-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.curiosity-timeline-item > .curiosity-scene-number {
+  grid-row: 1 / span 5;
+}
+
+.curiosity-timeline-item > *:not(.curiosity-scene-number) {
+  grid-column: 2;
+}
+
+.curiosity-gallery,
+.curiosity-gallery-notes,
+.curiosity-lab,
+.curiosity-decision-grid,
+.curiosity-evidence-list {
+  display: grid;
+  gap: 16px;
+}
+
+.curiosity-decision-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.curiosity-decision-card,
+.curiosity-evidence-item {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.curiosity-decision-card > *,
+.curiosity-evidence-item > * {
+  margin-top: 10px;
+}
+
+.curiosity-evidence-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.curiosity-evidence-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px 14px;
+}
+
+.curiosity-evidence-item > .curiosity-scene-number {
+  grid-row: 1 / span 6;
+}
+
+.curiosity-evidence-item > *:not(.curiosity-scene-number) {
+  grid-column: 2;
+}
+
+.curiosity-gallery-notes {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.curiosity-investigation-steps {
+  border-left: 4px solid var(--teal);
+}
+
+@media (max-width: 520px) {
+  .curiosity-timeline-item {
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .curiosity-gallery-notes {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,9 +3,11 @@ import type { RouteMatch } from '../utils/router';
 import { cycleThemeMode, getResolvedTheme } from '../utils/theme';
 import {
   brandMarkSvg,
+  iconArrowRight,
   iconBook,
-  iconHome,
+  iconClose,
   iconLayers,
+  iconMenu,
   iconMoon,
   iconSearch,
   iconSun,
@@ -13,30 +15,31 @@ import {
   iconUser,
 } from './icons';
 
-export type NavGroup = 'home' | 'learn' | 'studios' | 'practice' | 'mylearning';
+export type NavGroup = 'home' | 'curriculum' | 'labs' | 'projects' | 'progress';
 
 const PRIMARY_NAV: Array<{ id: NavGroup; href: string; label: string; icon: () => SVGSVGElement }> = [
-  { id: 'home', href: '/', label: 'Home', icon: () => iconHome(18) },
-  { id: 'learn', href: '/roadmap', label: 'Learn', icon: () => iconBook(18) },
-  { id: 'studios', href: '/studios', label: 'Studios', icon: () => iconLayers(18) },
-  { id: 'practice', href: '/practice', label: 'Practice', icon: () => iconTarget(18) },
-  { id: 'mylearning', href: '/revision', label: 'My Learning', icon: () => iconUser(18) },
+  { id: 'curriculum', href: '/roadmap', label: 'Curriculum', icon: () => iconBook(18) },
+  { id: 'labs', href: '/atlas', label: 'Interactive Labs', icon: () => iconLayers(18) },
+  { id: 'projects', href: '/projects', label: 'Projects', icon: () => iconTarget(18) },
+  { id: 'progress', href: '/revision', label: 'My Progress', icon: () => iconUser(18) },
 ];
 
 const SUB_NAV: Partial<Record<NavGroup, Array<{ href: string; label: string; match: RouteMatch['name'][] }>>> = {
-  learn: [
-    { href: '/roadmap', label: 'Curriculum (18 Ch)', match: ['roadmap', 'chapter', 'lesson'] },
+  curriculum: [
+    { href: '/roadmap', label: 'Curriculum', match: ['roadmap', 'chapter', 'lesson'] },
     { href: '/atlas', label: 'Visual Atlas & Labs', match: ['atlas'] },
     { href: '/story', label: 'Trace Crew Stories', match: ['story'] },
-    { href: '/glossary', label: 'Glossary (266)', match: ['glossary'] },
+    { href: '/glossary', label: 'Glossary', match: ['glossary'] },
+    { href: '/practice', label: 'Practice', match: ['practice'] },
   ],
-  studios: [
-    { href: '/studios', label: 'Engineering Studios (18)', match: ['studios', 'studio'] },
+  labs: [
+    { href: '/atlas', label: 'Interactive Labs', match: ['atlas'] },
+    { href: '/studios', label: 'Engineering Studios', match: ['studios', 'studio'] },
     { href: '/case-studies', label: 'Before/After Demos', match: ['case-studies'] },
   ],
-  practice: [
-    { href: '/practice', label: 'Question Bank (668)', match: ['practice'] },
-    { href: '/projects', label: 'Guided Projects (21)', match: ['projects'] },
+  projects: [
+    { href: '/projects', label: 'Guided Projects', match: ['projects'] },
+    { href: '/practice', label: 'Practice', match: ['practice'] },
   ],
 };
 
@@ -47,19 +50,19 @@ export function resolveNavGroup(route: RouteMatch): NavGroup {
     case 'roadmap':
     case 'chapter':
     case 'lesson':
-    case 'atlas':
     case 'story':
     case 'glossary':
-      return 'learn';
+    case 'practice':
+      return 'curriculum';
+    case 'atlas':
+    case 'case-studies':
     case 'studios':
     case 'studio':
-    case 'case-studies':
-      return 'studios';
-    case 'practice':
+      return 'labs';
     case 'projects':
-      return 'practice';
+      return 'projects';
     case 'revision':
-      return 'mylearning';
+      return 'progress';
     default:
       return 'home';
   }
@@ -87,6 +90,89 @@ export function createHeader(currentRoute: RouteMatch, onOpenSearch: () => void)
   renderThemeIcon(themeBtn);
 
   const subItems = SUB_NAV[activeGroup];
+
+  // Accessible mobile drawer (native <dialog> for Escape/backdrop/focus handling)
+  const drawer = h('dialog', { className: 'nav-drawer', 'aria-label': 'Site menu' }) as HTMLDialogElement;
+  const closeDrawer = () => {
+    if (drawer.open) drawer.close();
+  };
+  const drawerCloseBtn = h(
+    'button',
+    { type: 'button', className: 'icon-btn', 'aria-label': 'Close menu', onClick: closeDrawer },
+    iconClose(18)
+  );
+  drawer.appendChild(
+    h(
+      'div',
+      { className: 'drawer-head' },
+      h(
+        'span',
+        { className: 'brand-link' },
+        brandMarkSvg(),
+        h('span', null, 'Trace')
+      ),
+      drawerCloseBtn
+    )
+  );
+  drawer.appendChild(
+    h(
+      'nav',
+      { className: 'drawer-links', 'aria-label': 'Menu' },
+      ...PRIMARY_NAV.map((item) =>
+        h(
+          'a',
+          {
+            href: item.href,
+            className: 'nav-link drawer-link',
+            'aria-current': activeGroup === item.id ? 'page' : null,
+            onClick: closeDrawer,
+          },
+          item.label,
+          iconArrowRight(14)
+        )
+      ),
+      h('span', { className: 'drawer-divider', 'aria-hidden': 'true' }),
+      h(
+        'a',
+        { href: '/lessons/les-01-01', className: 'nav-link drawer-link drawer-link-accent', onClick: closeDrawer },
+        'Start with web foundations',
+        iconArrowRight(14)
+      ),
+      h(
+        'a',
+        { href: '/practice', className: 'nav-link drawer-link', onClick: closeDrawer },
+        'Practice',
+        iconArrowRight(14)
+      ),
+      h(
+        'a',
+        { href: '/glossary', className: 'nav-link drawer-link', onClick: closeDrawer },
+        'Glossary',
+        iconArrowRight(14)
+      ),
+      h(
+        'a',
+        { href: '/story', className: 'nav-link drawer-link', onClick: closeDrawer },
+        'Trace Crew Stories',
+        iconArrowRight(14)
+      )
+    )
+  );
+
+  const menuBtn = h(
+    'button',
+    {
+      type: 'button',
+      className: 'icon-btn mobile-menu-btn',
+      'aria-label': 'Open menu',
+      'aria-haspopup': 'dialog',
+      onClick: () => {
+        if (typeof drawer.showModal === 'function') drawer.showModal();
+        else drawer.setAttribute('open', '');
+      },
+    },
+    iconMenu(18)
+  );
 
   return h(
     'div',
@@ -133,7 +219,8 @@ export function createHeader(currentRoute: RouteMatch, onOpenSearch: () => void)
             h('span', { className: 'search-trigger-label' }, 'Search'),
             h('kbd', null, '⌘K')
           ),
-          themeBtn
+          themeBtn,
+          menuBtn
         )
       )
     ),
@@ -157,7 +244,8 @@ export function createHeader(currentRoute: RouteMatch, onOpenSearch: () => void)
             )
           )
         )
-      : null
+      : null,
+    drawer
   );
 }
 
@@ -175,7 +263,7 @@ export function createMobileBottomNav(currentRoute: RouteMatch): HTMLElement {
           'aria-current': activeGroup === item.id ? 'page' : null,
         },
         item.icon(),
-        h('span', null, item.label === 'My Learning' ? 'Progress' : item.label)
+        h('span', null, item.label === 'My Progress' ? 'Progress' : item.label === 'Interactive Labs' ? 'Labs' : item.label)
       )
     )
   );

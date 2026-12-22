@@ -53,6 +53,13 @@
   font-size: 0.82rem;
 }
 
+.btn-lg {
+  padding: 13px 24px;
+  font-size: 1rem;
+  font-weight: 650;
+  border-radius: var(--radius-md);
+}
+
 .btn-danger {
   color: var(--crimson);
   border-color: var(--crimson-border);
@@ -1746,6 +1753,127 @@ dialog.search-dialog::backdrop {
   font-size: 0.78rem;
   color: var(--crimson);
   font-weight: 600;
+}
+
+/* Homepage hero visual — inert Input → Trace → Result (pure CSS animation, no execution) */
+.hero-visual {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-code);
+  color: var(--code-ink);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-visual-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f1f5f9;
+}
+
+.hero-visual-note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--code-muted);
+}
+
+.hero-trace-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-trace-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  animation: heroTracePulse 6s var(--ease) infinite;
+}
+
+.hero-trace-op {
+  animation-delay: 2s;
+}
+
+.hero-trace-result {
+  animation-delay: 4s;
+}
+
+.hero-trace-label {
+  flex-shrink: 0;
+  width: 58px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--code-muted);
+}
+
+.hero-trace-step code {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--code-ink);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.hero-trace-result code {
+  color: var(--tok-number);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.hero-trace-arrow {
+  align-self: center;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--code-muted);
+  transform: rotate(90deg);
+}
+
+.hero-visual-caption {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #b4bdce;
+}
+
+@keyframes heroTracePulse {
+  0%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  12%,
+  22% {
+    border-color: rgba(124, 155, 255, 0.65);
+    background: rgba(124, 155, 255, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-trace-step {
+    animation: none;
+  }
 }
 
 @media (max-width: 860px) {

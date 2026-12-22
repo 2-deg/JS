@@ -93,6 +93,54 @@ export interface LineAnnotation {
   stateDelta?: string;
 }
 
+/** A predefined, inspectable scene in a lesson's curiosity journey. */
+export type CuriosityPresentation =
+  | 'scenes'
+  | 'comic'
+  | 'timeline'
+  | 'comparison'
+  | 'investigation'
+  | 'gallery';
+
+export interface CuriosityScene {
+  label: string;
+  title: string;
+  narrative: string;
+  observation: string;
+  failure?: string;
+  speaker?: CastId;
+  mood?: ComicPanel['mood'];
+  diagramId?: string;
+  /** Optional comic speech; narrative remains the accessible fallback. */
+  speech?: string;
+  /** Optional comic caption; observation remains the accessible fallback. */
+  caption?: string;
+}
+
+/** Story, visual scenes, comparisons, and an open-ended investigation travel together. */
+export interface CuriosityJourney {
+  title: string;
+  premise: string;
+  /** The subject chooses the reading experience rather than forcing one layout. */
+  presentation?: CuriosityPresentation;
+  /** Reuse predefined interactive labs when they add a genuine simulation. */
+  labId?: string;
+  /** Several predefined experiments can belong to one lesson; never learner code. */
+  labIds?: string[];
+  scenes: CuriosityScene[];
+  comparison?: {
+    title: string;
+    left: string;
+    right: string;
+    takeaway: string;
+  };
+  exploration: {
+    prompt: string;
+    steps: string[];
+  };
+  diagramIds?: string[];
+}
+
 export type StandardsTag =
   | 'ECMA-262'
   | 'WHATWG'
@@ -144,6 +192,7 @@ export interface ConceptLesson {
     speech: string;
     caption: string;
   };
+  curiosity?: CuriosityJourney;
   diagramId?: DiagramId;
   examples: CodeExample[];
   manualTrace?: {
@@ -332,6 +381,7 @@ export interface ChapterContent {
   intuition: string;
   whyItExists: string;
   analogy: AnalogyBlock;
+  curiosity?: CuriosityJourney;
   theoryPoints: Array<{ term: string; explanation: string }>;
   comparisonTable?: ComparisonTable;
   diagramId?: DiagramId;
@@ -454,6 +504,16 @@ export interface LabFrame {
   altNote?: string;
 }
 
+export interface LabSimulationVariant {
+  id: string;
+  label: string;
+  description: string;
+  code?: string;
+  frames: LabFrame[];
+  compareLabel?: string;
+  compareSummary?: string;
+}
+
 export interface LabSimulation {
   id: string;
   title: string;
@@ -465,6 +525,8 @@ export interface LabSimulation {
   compareLabel?: string;
   compareSummary?: string;
   frames: LabFrame[];
+  /** Authored alternatives; selecting one never evaluates learner input. */
+  variants?: LabSimulationVariant[];
 }
 
 export interface CaseStudyItem {
@@ -618,6 +680,8 @@ export interface LearnerProgressState {
   bookmarkedQuestions: string[];
   chapterConfidence: Record<string, ConfidenceLevel>;
   chapterNotes: Record<string, string>;
+  /** Learner-written predictions and explanations, kept locally with progress. */
+  reasoningNotes: Record<string, string>;
   mcqAttempts: Record<string, { selectedIds: string[]; correct: boolean; checkedAt: string }>;
   incorrectQuestions: string[];
   revealedSolutions: string[];

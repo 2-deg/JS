@@ -20,6 +20,7 @@ import { renderRoadmapPage } from '../src/pages/roadmap';
 import { renderSourcesPage } from '../src/pages/sources';
 import { renderStoryPage } from '../src/pages/story';
 import type { DiagramId } from '../src/types/schema';
+import { plainProse } from '../src/utils/prose';
 
 describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
   it('renders all 10 top-level pages without throwing', () => {
@@ -47,8 +48,8 @@ describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
     expect(CHAPTERS).toHaveLength(18);
     for (const ch of CHAPTERS) {
       const view = renderChapterReaderPage(ch.slug, getQuestionsByChapter(ch.id));
-      expect(view.textContent).toContain(ch.title);
-      expect(view.textContent).toContain(ch.analogy.title);
+      expect(view.textContent).toContain(plainProse(ch.title));
+      expect(view.textContent).toContain(plainProse(ch.analogy.title));
       expect(view.querySelectorAll('[data-inert-code="true"]').length).toBeGreaterThan(0);
     }
   });
@@ -75,7 +76,7 @@ describe('Full Page, Chapter, Diagram & Visualizer Render Smoke Test', () => {
     expect(new Set(LAB_SIMULATIONS.map((s) => s.chapterId)).size).toBe(18);
     for (const sim of LAB_SIMULATIONS) {
       const el = createLabPlayer(sim);
-      expect(el.textContent).toContain(sim.title);
+      expect(el.textContent).toContain(plainProse(sim.title));
       expect(sim.frames.length).toBeGreaterThanOrEqual(2);
     }
   });

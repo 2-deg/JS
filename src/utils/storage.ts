@@ -21,6 +21,7 @@ export function createEmptyProgress(): LearnerProgressState {
     bookmarkedQuestions: [],
     chapterConfidence: {},
     chapterNotes: {},
+    reasoningNotes: {},
     mcqAttempts: {},
     incorrectQuestions: [],
     revealedSolutions: [],
@@ -68,6 +69,9 @@ export function sanitizeImportedProgress(raw: unknown): LearnerProgressState | n
   }
   if (isRecordOf(obj.chapterNotes, (v): v is string => typeof v === 'string')) {
     next.chapterNotes = { ...obj.chapterNotes };
+  }
+  if (isRecordOf(obj.reasoningNotes, (v): v is string => typeof v === 'string')) {
+    next.reasoningNotes = { ...obj.reasoningNotes };
   }
   if (isStringArray(obj.revealedSolutions)) {
     next.revealedSolutions = [...new Set(obj.revealedSolutions)];
@@ -282,6 +286,14 @@ class ProgressStore {
     if (note.trim() === '') delete next[chapterId];
     else next[chapterId] = note;
     this.state.chapterNotes = next;
+    this.persist();
+  }
+
+  setReasoningNote(questionId: string, note: string): void {
+    const next = { ...this.state.reasoningNotes };
+    if (note.trim() === '') delete next[questionId];
+    else next[questionId] = note;
+    this.state.reasoningNotes = next;
     this.persist();
   }
 

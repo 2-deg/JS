@@ -12,13 +12,13 @@ export const CH13_LESSONS: ConceptLesson[] = [
     standardsTags: ['Community Pattern', 'Node.js'],
     prerequisites: ['LES-12-01'],
     openingProblem: {
-      scenario: 'A codebase boasts 98% unit test coverage using heavy mocks — yet pushing a simple CSS overlay bug hides the Checkout button completely from real users!',
-      question: 'Why did 98% mocked unit coverage completely miss a completely broken button?',
+      scenario: 'A codebase reports 98% line coverage, but heavy DOM mocks never exercise the real Checkout button or its CSS overlay. A deployment hides the button from real users!',
+      question: 'Why did high mocked unit coverage miss a broken user flow?',
       reveal: 'Because unit tests mocking everything verify *implementation details* in isolation, not whether real buttons, DOM wiring, routes, headers, and click handlers work together! Pair fast unit tests with DOM **integration tests** (jsdom/Testing Library) and focused **real-browser E2E tests** (Playwright)!',
     },
-    whatItIs: 'Reliable JavaScript shipping balances three test layers plus disciplined debugging:\n- **Static Analysis** (TypeScript, ESLint, custom security/schema validators).\n- **Unit Tests** (Vitest/Node `node:test`): verify pure functions, DAG invariants, parsers, and storage logic in milliseconds.\n- **Integration Tests** (Vitest + jsdom): mount real components, click real buttons (`aria-pressed`, DOM output), assert accessible roles and user-visible outcomes.\n- **End-to-End Tests** (Playwright): drive real Chromium/Firefox/WebKit over HTTP to confirm layout, keyboard Tab flow, Service Workers, CSP headers, and zero console errors.\n\nFor **debugging**, replace scattershot `console.log` editing with **DevTools breakpoints**, **conditional breakpoints**, **Call Stack inspection**, and **blackboxing** third-party library frames.',
+    whatItIs: 'Reliable JavaScript shipping balances four complementary layers plus disciplined debugging:\n- **Static Analysis** (TypeScript, ESLint, custom security/schema validators).\n- **Unit Tests** (Vitest/Node `node:test`): verify pure functions, DAG invariants, parsers, and storage logic in milliseconds.\n- **Integration Tests** (Vitest + jsdom): mount real components, click real buttons (`aria-pressed`, DOM output), assert accessible roles and user-visible outcomes.\n- **End-to-End Tests** (Playwright): drive real Chromium/Firefox/WebKit over HTTP to confirm layout, keyboard Tab flow, Service Workers, CSP headers, and zero console errors.\n\nFor **debugging**, replace scattershot `console.log` editing with **DevTools breakpoints**, **conditional breakpoints**, **Call Stack inspection**, and **blackboxing** third-party library frames.',
     whyItExists: 'Tests act as executable specifications that let you refactor confidently without fear of silently breaking unrelated routes.',
-    internals: 'Avoid testing private internal variable names or exact helper call counts — test *observable contracts* ("clicking Explain line 2 sets `aria-pressed="true"` and renders the line 2 note"). Always write a minimal **regression test** reproducing every real bug *before* fixing it so the bug never quietly returns!',
+    internals: 'Avoid testing private internal variable names or exact helper call counts — test *observable contracts* ("clicking Explain line 2 sets `aria-pressed=\"true\"` and renders the line 2 note"). When a real bug is found, add a minimal **regression test** that reproduces it before fixing it where practical.',
     examples: [
       {
         id: 'EX-L13-01-A',
@@ -59,7 +59,7 @@ describe('calculateDiscount', () => {
     edgeCases: [
       'Trace itself honestly labels `REQ-TST-02` as `BLOCKED` inside the sandbox because Chromium is absent — preserving `e2e/trace.spec.ts` for external CI!',
     ],
-    realWorldUse: 'Trace’s own 12 Vitest suites (`55/55` tests) + Playwright suite (`e2e/trace.spec.ts`) + `validate-content.mjs` guardrails.',
+    realWorldUse: 'Trace’s own Vitest suites, Playwright suite (`e2e/trace.spec.ts`), and `validate-content.mjs` guardrails provide separate layers of verification.',
     crossCutting: {
       accessibility: 'Querying DOM nodes by accessible role/label (`getByRole`, `aria-label`) tests usability AND accessibility simultaneously.',
     },

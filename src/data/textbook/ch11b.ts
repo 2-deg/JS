@@ -158,11 +158,11 @@ function loadPref(storage, key, fallback) {
     openingProblem: {
       scenario: 'A team deploys v2 of their app with a new Service Worker. Users hit Refresh once and still see v1 — confused until they close all tabs and reopen!',
       question: 'Why do browsers deliberately hold a newly installed Service Worker in the `waiting` state?',
-      reveal: 'To protect open tabs! If v2 activated immediately while an open v1 tab lazily imported a deleted v1 chunk, the live app would crash mid-click. Waiting ensures each tab runs one coherent version.',
+      reveal: 'A waiting worker has not activated, so current clients remain controlled by the previous worker. `skipWaiting()` and `clients.claim()` can change that lifecycle, but activation and asset cleanup still need a deliberate migration strategy so open tabs do not request removed chunks.',
     },
-    whatItIs: 'A **Service Worker** is a programmable background network proxy sitting between your pages and the network (requiring **HTTPS** or `localhost`). Lifecycle: **`register` → `install` (precache hashed shell) → `waiting` → `activate` (evict old caches) → `fetch` intercept**. Paired with a **Web App Manifest** (`manifest.webmanifest`), it enables offline launches and home-screen installability.',
-    whyItExists: 'Turns fragile network-dependent web apps into instant, resilient offline-first experiences — essential on subways, flaky rural links, and static textbooks like Trace.',
-    internals: 'Serve `sw.js` with `Cache-Control: no-cache` so browsers notice byte changes promptly. Bake a deterministic SHA-256 hash into `CACHE_NAME` (e.g., `tracejs-static-221cb901cdf9`) so `activate` deletes obsolete versions deterministically while leaving the live cache intact.',
+    whatItIs: 'A **Service Worker** is a programmable background network proxy between your pages and the network (requiring **HTTPS** or `localhost`). A typical lifecycle is **`register` → `install` → `waiting` → `activate` → `fetch` interception**; installation may precache a shell, and activation may evict old caches. Paired with a **Web App Manifest** (`manifest.webmanifest`), it can support offline launches and home-screen installability.',
+    whyItExists: 'A deliberately designed Service Worker can make repeat visits resilient on flaky networks and support offline static content such as Trace.',
+    internals: 'Serve `sw.js` with `Cache-Control: no-cache` so browsers can detect byte changes. A build can derive `CACHE_NAME` from a deterministic SHA-256 digest of the asset manifest, allowing `activate` to remove obsolete Trace caches while leaving the active cache intact; the digest must change whenever the manifest changes.',
     examples: [
       {
         id: 'EX-L11-05-A',
@@ -176,13 +176,15 @@ function loadPref(storage, key, fallback) {
   const cached = await cache.match(req);
   if (cached) return cached;
   const fresh = await fetch(req);
-  if (fresh.ok && req.method === 'GET') cache.put(req, fresh.clone());
+  if (fresh.ok && req.method === 'GET') {
+    await cache.put(req, fresh.clone());
+  }
   return fresh;
 }`,
-        caption: '`fresh.clone()` is mandatory because HTTP Response bodies are single-use readable streams!',
+        caption: 'Clone the response before caching when returning the original: HTTP Response bodies are single-use readable streams. Await the cache write so failures are observable.',
         annotations: [
-          { line: 6, note: 'Check `fresh.ok` so you never poison the offline cache with a 404/500 page!' },
-          { line: 6, note: 'Cloning lets Cache API store one copy while the browser consumes the other.' },
+          { line: 6, note: 'Check `fresh.ok` before writing a successful response to the offline cache.' },
+          { line: 7, note: 'Await the cache write and clone the body so the original response remains consumable.' },
         ],
       },
       {
@@ -200,15 +202,15 @@ function loadPref(storage, key, fallback) {
       .map((k) => caches.delete(k))
   );
 }`,
-        caption: 'Filtering by `prefix` ensures you never wipe an unrelated library or app cache on the same origin.',
+        caption: 'Filtering by `prefix` limits deletion to matching Trace cache names and preserves the active cache; choose a prefix your application owns exclusively.',
         annotations: [
           { line: 5, note: 'Deletes only stale `tracejs-static-*` versions, keeping `activeName` untouched.' },
         ],
       },
     ],
     whenToUse: ['Static docs/textbooks (Trace!), offline mail/notes/POS tools, repeatable asset shells.'],
-    whenNotToUse: ['Never cache personalized private API responses or auth endpoints unless cleared aggressively on sign-out!'],
-    alternatives: [{ name: 'Plain HTTP `Cache-Control: immutable`', tradeoffs: 'Zero SW update complexity when full offline launch is not required.' }],
+    whenNotToUse: ['Do not cache personalized private API responses or auth endpoints in a shared Service Worker cache; use network-only/`no-store` responses or an explicitly designed user-scoped strategy.'],
+    alternatives: [{ name: 'Plain HTTP `Cache-Control: immutable` for hashed assets', tradeoffs: 'Can reduce Service Worker update complexity when full offline launch is not required; do not apply immutable caching to entry HTML.' }],
     commonMistakes: ['Caching `sw.js` itself or omitting `try/catch` around `cache.addAll` (one failed asset rejects the whole install!).'],
     edgeCases: ['Service Workers have zero access to `DOM`, `window`, or synchronous `localStorage`.'],
     realWorldUse: 'Trace’s own `public/sw.js` + `scripts/prerender-routes.mjs` SHA-256 manifest, verified offline by `tests/sw.test.ts` (ST-16).',
@@ -231,8 +233,8 @@ function loadPref(storage, key, fallback) {
       question: 'How do you keep Canvas razor-sharp on HiDPI displays AND keep sorting off the UI thread?',
       reveal: 'Multiply the Canvas backing bitmap (`width`/`height`) by **`window.devicePixelRatio`** while calling `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`, and move heavy parsing/sorting into a **Web Worker**!',
     },
-    whatItIs: '**Web Workers** run JavaScript on a separate OS thread communicating via `postMessage` (structured clone or zero-copy `Transferable` buffers) with zero DOM access — keeping UI silky at 60fps. **HiDPI Canvas** scales drawing coordinates cleanly to physical pixels. **`HTMLMediaElement`** (`<audio>`/`<video>`) exposes playback state, `<track>` captions, and Media Session hardware controls.',
-    whyItExists: 'Even the smartest async `Promise` still executes JS on the single Main Thread — true CPU parallelism in browsers requires Web Workers (or WASM inside Workers).',
+    whatItIs: '**Web Workers** run JavaScript on a separate thread and communicate via `postMessage` using structured clone or `Transferable` buffers, with no direct DOM access; this can keep the UI responsive during heavy work. **HiDPI Canvas** scales drawing coordinates to physical pixels. **`HTMLMediaElement`** (`<audio>`/`<video>`) exposes playback state, `<track>` captions, and Media Session controls.',
+    whyItExists: 'Async promises still run JavaScript on the main thread. Web Workers provide parallel execution; WebAssembly running on the main thread does not provide parallelism by itself.',
     internals: '`postMessage(buf, [buf])` transfers ownership of an `ArrayBuffer` in O(1) without copying megabytes, detaching the sender’s buffer (`buf.byteLength === 0`). `SharedArrayBuffer` allows concurrent access only when cross-origin isolation headers (`COOP` + `COEP`) are set.',
     examples: [
       {
@@ -252,7 +254,7 @@ function loadPref(storage, key, fallback) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return ctx;
 }`,
-        caption: 'Capping DPR at `2` avoids massive 9× pixel fill costs on 3x phones while remaining razor-sharp!',
+        caption: 'Capping DPR at `2` reduces backing-store memory and fill cost on higher-DPR displays; evaluate the sharpness trade-off on target devices.',
         annotations: [
           { line: 8, note: '`setTransform` resets prior scale cleanly instead of compounding `ctx.scale` on every resize!' },
         ],
@@ -280,7 +282,7 @@ function loadPref(storage, key, fallback) {
     ],
     whenToUse: ['Workers for CPU-heavy parsing, search indexing, image filters, crypto, or telemetry aggregation (ST-18); HiDPI scaling on every `<canvas>`.'],
     whenNotToUse: ['Do not spin up a Worker for tiny 2ms array sorts — `postMessage` serialization overhead can outweigh tiny jobs!'],
-    alternatives: [{ name: 'SVG for sharp low-count charts/diagrams', tradeoffs: 'Automatically resolution-independent, CSS-themable, and natively accessible to screen readers (like Trace’s 101 SVG diagrams!).' }],
+    alternatives: [{ name: 'SVG for sharp low-count charts/diagrams', tradeoffs: 'Resolution-independent, CSS-themable, and capable of accessible text alternatives (Trace has 132 semantic diagrams).' }],
     commonMistakes: ['Calling `ctx.scale(dpr, dpr)` repeatedly on resize (zooms exponentially!) instead of `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`.', 'Forgetting an HTML table / text fallback alongside Canvas visuals (invisible to screen readers!).'],
     edgeCases: ['Strict CSP requires `worker-src \'self\'` (or matching script origin) to load same-origin Workers.'],
     realWorldUse: 'Maps tile canvas (ST-07), Spotify persistent `<audio>` (ST-10), Observability Worker aggregator (ST-18).',

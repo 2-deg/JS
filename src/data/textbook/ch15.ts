@@ -14,9 +14,9 @@ export const CH15_LESSONS: ConceptLesson[] = [
     openingProblem: {
       scenario: 'A product page scores "fast" on desktop fiber, yet real Android users complain it jumps sideways while loading images, lags 400ms on tapping "Filter", and waits 4 seconds for the hero photo.',
       question: 'Which three user-centric metrics measure loading, responsiveness, and visual stability — and what fixes each?',
-      reveal: '**Core Web Vitals:** **LCP** (Largest Contentful Paint ≤ 2.5s — optimize hero image/CSS/TTFB), **INP** (Interaction to Next Paint ≤ 200ms — break up >50ms Main Thread tasks & debounce heavy renders), and **CLS** (Cumulative Layout Shift ≤ 0.1 — reserve `width`/`height` or `aspect-ratio` on images/embeds)!',
+      reveal: '**Core Web Vitals** are evaluated at the 75th percentile of real-user field data: **LCP** (Largest Contentful Paint, good ≤ 2.5s), **INP** (Interaction to Next Paint, good ≤ 200ms), and **CLS** (Cumulative Layout Shift, good ≤ 0.1). Optimize the LCP candidate, reduce main-thread work, and reserve space for late content.',
     },
-    whatItIs: 'Real performance engineering measures *first*, then fixes the biggest bottleneck — usually network bytes or Main Thread blocking, rarely micro-syntax tricks:\n- **Loading (LCP ≤ 2.5s):** Lazy-load non-critical routes (`import()`), preload the LCP image (`fetchpriority="high"`), eliminate render-blocking CSS/fonts, compress assets (Brotli/WOFF2).\n- **Responsiveness (INP ≤ 200ms):** Stay inside the ~16.6ms frame budget for 60fps animations (animate `transform`/`opacity` only!), avoid **layout thrashing** (interleaved style writes + layout reads), and virtualize 10,000-row lists (render only the ~30 visible rows!).\n- **Stability (CLS ≤ 0.1):** Always specify `width`/`height` or CSS `aspect-ratio` on images, ads, and skeleton placeholders; reserve banner space before async content arrives.',
+    whatItIs: 'Real performance engineering measures *first*, then fixes the biggest bottleneck:\n- **Loading (LCP):** Optimize the actual largest contentful element, lazy-load non-critical routes (`import()`), consider `fetchpriority="high"` for a critical image, eliminate render-blocking CSS/fonts, and compress assets (Brotli/WOFF2). Good real-user LCP is ≤ 2.5s at p75.\n- **Responsiveness (INP):** Reduce long tasks and avoid forced layout. Good real-user INP is ≤ 200ms at p75; a ~16.6ms frame budget applies to 60fps rendering, not to every interaction.\n- **Stability (CLS):** Specify `width`/`height` or CSS `aspect-ratio` where appropriate and reserve space for late content. Good real-user CLS is ≤ 0.1 at p75.',
     whyItExists: 'Speed correlates directly with user retention and mobile accessibility — a 200ms laptop micro-benchmark hides a 1,500ms stutter on a mid-range phone!',
     internals: 'Every time JS mutates a layout-affecting style (`el.style.width = ...`) and immediately reads geometry (`el.offsetWidth`), the browser is forced to abandon lazy batching and run a **synchronous forced reflow** right then and there. Read all geometry *first*, then write all styles *second* (or schedule visual updates inside `requestAnimationFrame`).',
     examples: [
@@ -37,31 +37,31 @@ const heights = cards.map((card) => card.offsetHeight);
 cards.forEach((card, i) => {
   card.style.height = \`\${heights[i] + 10}px\`;
 });`,
-        caption: 'Separating the DOM read phase from the DOM write phase cuts O(N) forced reflows down to 1!',
+        caption: 'Separating DOM reads from writes avoids forcing a synchronous layout after every iteration; the browser can batch the remaining work.',
         annotations: [
           { line: 7, note: 'Reads cached layout values cleanly before any node becomes invalidated.' },
-          { line: 8, note: 'Applies all style mutations together; browser runs ONE single Layout pass afterward.' },
+          { line: 8, note: 'Applies style mutations after the reads, allowing the browser to batch layout work instead of forcing it after every write.' },
         ],
       },
     ],
     whenToUse: [
-      'Measure real-user vitals (`PerformanceObserver` / Lighthouse / WebPageTest) on throttled mid-tier mobile profiles.',
+      'Measure real-user vitals with tools such as `web-vitals`/`PerformanceObserver`, and use Lighthouse or WebPageTest for controlled lab profiling on representative throttled profiles.',
       'Code-split heavy routes (just like Trace lazy-loads textbook chapters & question packs!).',
     ],
     whenNotToUse: [
-      'Never spend hours micro-benchmarking `for` vs `.forEach` on a 12-item array while shipping a 3 MB hero PNG!',
+      'Never spend hours micro-benchmarking `for` vs `.forEach` on a 12-item array while shipping a multi-megabyte hero image!',
     ],
     alternatives: [
-      { name: 'CSS content-visibility: auto', tradeoffs: 'Skips off-screen Layout & Paint natively for long articles/feeds without complex JS virtualization.' },
+      { name: 'CSS content-visibility: auto', tradeoffs: 'Can skip rendering work for off-screen content in long articles/feeds; test sizing and scroll-position behavior before adopting it.' },
     ],
     commonMistakes: [
-      'Animating `top`, `left`, `width`, or `height` instead of GPU-composited `transform: translate(...)`.',
-      'Adding `loading="lazy"` to the **above-the-fold LCP hero image** (delays your main visual!).',
+      'Animating `top`, `left`, `width`, or `height` when those properties trigger layout/paint; `transform` and `opacity` are often cheaper but still need measurement.',
+      'Adding `loading="lazy"` to the actual above-the-fold LCP candidate can delay its discovery and paint.',
     ],
     edgeCases: [
       'Always test performance on **production builds** (`npm run build`), never unminified dev servers.',
     ],
-    realWorldUse: 'Trace’s RC Task 2 split the `516 kB` question chunk into 3 lazy chapter packs (`~160 kB` each) and keeps entry JS at `27.7 kB` gzip with zero Vite warnings.',
+    realWorldUse: 'Trace lazy-loads chapter and question packs so the initial page does not download the entire curriculum; measure the production bundle rather than relying on a fixed size claim.',
     crossCutting: {
       accessibility: 'Honor `@media (prefers-reduced-motion: reduce)` for all JS and CSS animations.',
     },

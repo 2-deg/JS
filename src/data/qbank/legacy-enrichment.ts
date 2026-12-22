@@ -10,10 +10,10 @@ export interface AlternativeEntry {
  */
 export const LEGACY_REFERENCES: Record<string, string[]> = {
   // CH01
-  'MCQ-01-01': ['SRC-WHATWG-HTML', 'SRC-MDN'],
-  'MCQ-01-02': ['SRC-ECMA262', 'SRC-MDN'],
-  'PREDICT-01-01': ['SRC-ECMA262', 'SRC-WHATWG-HTML'],
-  'DEBUG-01-01': ['SRC-ECMA262', 'SRC-MDN'],
+  'MCQ-01-01': ['SRC-WHATWG-SCRIPTING', 'SRC-MDN'],
+  'MCQ-01-02': ['SRC-ECMA262', 'SRC-WHATWG-SCRIPTING', 'SRC-MDN'],
+  'PREDICT-01-01': ['SRC-WHATWG-SCRIPTING', 'SRC-MDN'],
+  'DEBUG-01-01': ['SRC-WHATWG-HTML', 'SRC-W3C', 'SRC-W3C-KEYBOARD'],
   // CH02
   'MCQ-02-01': ['SRC-ECMA262', 'SRC-JSINFO'],
   'MCQ-02-02': ['SRC-ECMA262', 'SRC-MDN'],
@@ -136,8 +136,8 @@ export const CODING_ALTERNATIVES: Record<string, AlternativeEntry> = {
 
   // === 32 substantive qbank coding items across CH01–CH18 ===
   'QB-01-C05': {
-    alternativeSolution: `function isSameOrigin(a, b) {\n  try {\n    const ua = new URL(a);\n    const ub = new URL(b);\n    return ua.protocol === ub.protocol && ua.host === ub.host;\n  } catch { return false; }\n}`,
-    alternativeComparison: 'Comparing `protocol` + `host` handles default ports (`:443` for https) identically to `.origin` for http/https, EXCEPT `.origin` also handles opaque origins (`"null"` for `file:`/`data:`) cleanly — prefer `.origin` (also guard against `ua.origin === "null"` for strict security checks).',
+    alternativeSolution: `function isSameOrigin(a, b) {\n  try {\n    const ua = new URL(a);\n    const ub = new URL(b);\n    if (ua.origin === 'null' || ub.origin === 'null') return false;\n    return ua.protocol === ub.protocol && ua.host === ub.host;\n  } catch { return false; }\n}`,
+    alternativeComparison: 'Comparing `protocol` + `host` handles normalized default ports for HTTP(S), but opaque origins such as `file:` and `data:` must be rejected explicitly. The primary `.origin` comparison is shorter; both approaches need the opaque-origin guard for strict security checks.',
   },
   'QB-02-C01': {
     alternativeSolution: `const BOOL_MAP = new Map([['yes', true], ['true', true], ['no', false], ['false', false]]);\nfunction parseYesNo(raw) {\n  return typeof raw === 'string' ? (BOOL_MAP.get(raw.trim().toLowerCase()) ?? null) : null;\n}`,

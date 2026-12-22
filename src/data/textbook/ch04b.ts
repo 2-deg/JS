@@ -156,13 +156,13 @@ console.log(second(), first.call({ label: 'THREE' }));`,
     standardsTags: ['ECMA-262', 'V8 Engine-Specific'],
     prerequisites: ['LES-04-02'],
     openingProblem: {
-      scenario: 'A dashboard builds a small closure handler `onClick` inside a function that previously loaded a 40 MB JSON array `rawRows`. Even after `rawRows` is no longer needed, the page keeps 40 MB pinned in memory.',
-      question: 'How can a tiny 3-line click callback accidentally keep an unrelated 40 MB array alive?',
-      reveal: 'Because JavaScript closures share a single **Scope Context** within the same function! If *another* sibling closure inside the same function references `rawRows`, engines like V8 may retain that shared context — pinning `rawRows` until ALL sibling closures are garbage collected.',
+      scenario: 'A dashboard creates a long-lived click handler inside a function that previously loaded a 40 MB JSON array `rawRows`. Even after processing finishes, the page keeps the memory pinned.',
+      question: 'How can a small click callback accidentally keep a large array alive?',
+      reveal: 'If the handler or another reachable closure can still read `rawRows` through a captured binding, that array remains reachable. Engines may optimize unused bindings, but do not rely on that optimization: pass only the data a callback needs or clear references when appropriate.',
     },
     whatItIs: 'A **closure** is a function paired with live references to the lexical bindings of its surrounding scopes. Beyond counters, closures power real-world encapsulation: **private counters/tokens**, **debounce/throttle timers**, **once() guards**, and **memoization caches** — with zero `this` bugs.',
     whyItExists: 'Before `#private` class fields, closures were JavaScript’s primary mechanism for true unforgeable privacy: external callers literally cannot inspect or mutate closed-over variables except through returned methods.',
-    internals: 'Modern engines optimize unused variables out of closure environments during compilation — yet any variable captured by *even one* live inner function keeps its slot alive on the heap. Nulling huge temporary arrays (`rawRows = null`) once processing ends or splitting heavy loaders into separate functions prevents accidental retention.',
+    internals: 'Modern engines can optimize unused variables out of closure environments, but any binding captured by a reachable closure can keep its referenced objects alive. Clear huge temporary references when they are no longer needed, or split heavy loaders into separate functions so long-lived callbacks do not capture them.',
     examples: [
       {
         id: 'EX-L04-06-A',

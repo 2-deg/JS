@@ -131,7 +131,7 @@ export function renderSourcesPage(): HTMLElement {
                 ...SOURCES.map((s) =>
                   h(
                     'tr',
-                    null,
+                    { id: s.id },
                     h('td', null, h('code', null, s.id)),
                     h(
                       'td',

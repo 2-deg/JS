@@ -17,7 +17,7 @@ export const CH02_LESSONS: ConceptLesson[] = [
       reveal: 'JavaScript applies Automatic Semicolon Insertion (ASI). Because return is a restricted production in ECMA-262, a line break right after return triggers an implicit semicolon — turning return\n{ ok: true } into return; followed by an unreachable block!',
     },
     whatItIs: 'Every JavaScript program is built from two grammatical units: **expressions** (fragments that evaluate to a value, such as `2 + 3`, `user.name`, or `isReady ? "Go" : "Wait"`) and **statements** (instructions that perform an action or control flow, such as `let x = 5;`, `if (...) {}`, or `return value;`). **Comments** (`// single-line` and `/* multi-line */`) explain intent and constraints for human readers; the parser skips them completely before execution. **Semicolons** terminate statements explicitly, while **ASI** fills in missing semicolons only at specific parse-error boundaries and restricted keywords.',
-    formalDefinition: 'In ECMA-262 Section 12.10, Automatic Semicolon Insertion inserts a virtual semicolon only when an offending token cannot continue the current statement, at end-of-input, or after a LineTerminator following restricted keywords (`return`, `throw`, `break`, `continue`, postfix `++`/`--`).',
+    formalDefinition: 'ECMA-262 defines ASI as a small set of parse-error/recovery rules, not a general “newline means semicolon” feature. A LineTerminator after `return` can produce `return;`; after `break`/`continue` it can end a label; a LineTerminator before postfix `++`/`--` affects parsing. A newline after `throw` is a SyntaxError, not an implicit semicolon. ASI also applies at end of input when the parser cannot continue the statement.',
     whyItExists: 'Knowing expressions versus statements instantly explains why you can pass `a + b` inside `console.log(a + b)` or JSX `{...}` — while `if (x) {}` produces a SyntaxError there. Learning comments and ASI eliminates the mysterious "undefined return" and "calling an array" bugs beginners hit during their first week.',
     internals: 'The lexer ignores whitespace and comments while tracking whether a LineTerminator appeared between two tokens. When a line starts with `(`, `[`, `` ` ``, `+`, `-`, or `/`, the parser assumes you are continuing the previous line — so omitting a semicolon before `[1, 2].forEach(...)` tries to index the previous expression! Similarly, `//` stops at the first newline; `/* ... */` ends at the first `*/` and cannot be nested safely.',
     syntax: {
@@ -143,7 +143,7 @@ console.log(broken(), fixed());`,
       summary: 'Valid identifiers start with a letter, `_`, or `$`, may include digits after the first character, are case-sensitive, and cannot match reserved keywords (`class`, `return`, `await` in modules).',
       parametersOrParts: [
         { name: 'const', detail: 'Block-scoped, must have initializer, cannot be reassigned; object contents remain mutable.' },
-        { name: 'let', detail: 'Block-scoped, may start uninitialized (undefined), reassignable.' },
+        { name: 'let', detail: 'Block-scoped and reassignable; a declaration without an initializer initializes the binding to undefined after its TDZ.' },
         { name: 'var', detail: 'Legacy function/global-scoped, hoisted as undefined, allows duplicate redeclaration (avoid in new code).' },
       ],
     },
@@ -259,7 +259,7 @@ let modern = 2;`,
     openingProblem: {
       scenario: 'A developer writes if (typeof value === "object") to check for configuration objects. When someone passes null, the guard passes and the very next line crashes with Cannot read properties of null.',
       question: 'Why does JavaScript claim null has type "object" even though null is a primitive?',
-      reveal: 'Because of a famous 1995 V1 tag-bit bug preserved forever for backward compatibility! In JavaScript, null is a primitive value — always check value === null explicitly alongside typeof.',
+      reveal: 'Because an early JavaScript representation quirk was preserved for backward compatibility! In JavaScript, null is a primitive value — always check value === null explicitly alongside typeof.',
     },
     whatItIs: 'ECMA-262 defines **7 primitive types** (immutable, non-object values): `string` (UTF-16 text), `number` (IEEE-754 64-bit float, including `NaN`, `Infinity`, `-0`), `bigint` (arbitrary-precision integers like `9007199254740993n`), `boolean` (`true`/`false`), `undefined` (unassigned / missing value), `null` (intentional absence of value), and `symbol` (guaranteed-unique identifier key). Everything else — plain objects, arrays, functions, `Date`, `Map`, `Set`, `RegExp` — belongs to the `object` type category.',
     whyItExists: 'Knowing exact primitive types prevents silent precision loss with large IDs (where `Number` truncates past `2^53 - 1`), avoids `NaN !== NaN` traps, and clarifies why calling `"hello".toUpperCase()` works (temporary auto-boxing) without mutating the original string.',
@@ -642,7 +642,7 @@ console.log(found);`,
     ],
     edgeCases: [
       '`for...of` works on Unicode strings: `for (const ch of "😀!")` runs 2 times, not 3.',
-      'In strict mode, loop labels cannot be duplicated in nested scopes.',
+      'Duplicate labels in nested labeled statements are a SyntaxError in both strict and sloppy modes; use unique labels or a function return.',
     ],
     realWorldUse: 'Scanning DOM lists, draining offline sync queues (`while (queue.length > 0)`), and validating form entries all rely on picking the right loop.',
     crossCutting: {
@@ -746,7 +746,7 @@ console.log(Boolean('false'), Boolean('0'), Boolean([])); // true true true!`,
       question: 'How do you catch expected parse failures AND guarantee cleanup code (like hiding the spinner) runs whether parsing succeeded or threw?',
       reveal: 'Wrap the risky boundary call in `try { ... } catch (err) { ... } finally { ... }`. `catch` handles the thrown `Error` cleanly; `finally` runs regardless of success, error, or early `return`.',
     },
-    whatItIs: 'Errors represent runtime failures that cannot be completed normally. When code executes `throw new Error("...")`, JavaScript unwinds the Call Stack frame by frame until hitting the nearest enclosing `catch` block (or crashing as an uncaught exception if none exists). An `Error` instance exposes `.name` (`SyntaxError`, `TypeError`, `ReferenceError`, `RangeError`), `.message`, `.stack` (non-standard yet universal debugging trace), and ES2022 `.cause` for chaining root errors.',
+    whatItIs: 'Errors represent runtime failures that cannot be completed normally. When code executes `throw new Error("...")`, JavaScript unwinds the Call Stack frame by frame until hitting the nearest enclosing `catch` block (or reporting an uncaught exception if none exists). An `Error` instance exposes `.name` (`SyntaxError`, `TypeError`, `ReferenceError`, `RangeError`), `.message`, a non-standard `.stack` debugging trace whose availability and format vary by runtime, and ES2022 `.cause` for chaining root errors.',
     whyItExists: 'Returning magic values like `-1` or `null` forces every caller to remember manual checks or silently propagates corrupt data. Structured exceptions separate the normal happy path from failure recovery, while `finally` guarantees cleanup (closing loading flags, releasing locks).',
     internals: 'Note two subtle rules: (1) `try/catch` only intercepts **synchronous** exceptions thrown inside its block — it cannot catch errors thrown inside a future `setTimeout` callback (async failures need `try/catch` inside `async` functions or `.catch()`). (2) If `finally` executes a `return` or `throw`, it *overrides* any pending `return` or thrown error from `try` or `catch` — so never put `return` inside `finally`.',
     examples: [
@@ -801,7 +801,7 @@ try {
     ],
     edgeCases: [
       'ES2019 optional catch binding lets you write `catch { ... }` when you intentionally ignore the error object.',
-      'ES2026 `Error.isError(err)` safely identifies real Error objects even across iframes/realms (unlike `err instanceof Error`).',
+      'Where supported, ES2026 `Error.isError(err)` identifies real Error objects across realms (unlike `err instanceof Error`); check runtime availability before relying on it.',
     ],
     realWorldUse: 'Trace itself wraps `localStorage.getItem`/`JSON.parse` in `try/catch` so private-browsing quota limits or corrupted storage never crash the app.',
     crossCutting: {

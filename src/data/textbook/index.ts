@@ -18,6 +18,22 @@ type CuriosityPack = Record<string, CuriosityJourney>;
 const CURIOSITY_PACKS: Record<string, () => Promise<CuriosityPack>> = {
   CH01: async () => (await import('../curiosity/ch01')).CH01_CURIOSITY,
   CH02: async () => (await import('../curiosity/ch02')).CH02_CURIOSITY,
+  CH03: async () => (await import('../curiosity/ch03')).CH03_CURIOSITY,
+  CH04: async () => (await import('../curiosity/ch04')).CH04_CURIOSITY,
+  CH05: async () => (await import('../curiosity/ch05')).CH05_CURIOSITY,
+  CH06: async () => (await import('../curiosity/ch06')).CH06_CURIOSITY,
+  CH07: async () => (await import('../curiosity/ch07')).CH07_CURIOSITY,
+  CH08: async () => (await import('../curiosity/ch08')).CH08_CURIOSITY,
+  CH09: async () => (await import('../curiosity/ch09')).CH09_CURIOSITY,
+  CH10: async () => (await import('../curiosity/ch10')).CH10_CURIOSITY,
+  CH11: async () => (await import('../curiosity/ch11')).CH11_CURIOSITY,
+  CH12: async () => (await import('../curiosity/ch12')).CH12_CURIOSITY,
+  CH13: async () => (await import('../curiosity/ch13')).CH13_CURIOSITY,
+  CH14: async () => (await import('../curiosity/ch14')).CH14_CURIOSITY,
+  CH15: async () => (await import('../curiosity/ch15')).CH15_CURIOSITY,
+  CH16: async () => (await import('../curiosity/ch16')).CH16_CURIOSITY,
+  CH17: async () => (await import('../curiosity/ch17')).CH17_CURIOSITY,
+  CH18: async () => (await import('../curiosity/ch18')).CH18_CURIOSITY,
 };
 
 const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {

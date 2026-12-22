@@ -6,9 +6,14 @@ import { TRACE_CREW } from '../src/data/characters';
 import { CHAPTERS } from '../src/data/chapters';
 import { CURIOSITY_DIAGRAMS } from '../src/data/diagrams-extra-curiosity';
 import { CURIOSITY_CH02_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-ch02';
+import { CURIOSITY_CH03_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-ch03';
+import { CURIOSITY_REMAINING_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-remaining';
 import { EXTRA_DIAGRAMS_BY_ID } from '../src/data/diagrams-extra';
+import { getLabSimById } from '../src/data/lab-sims';
 import { CH01_CURIOSITY } from '../src/data/curiosity/ch01';
 import { CH02_CURIOSITY } from '../src/data/curiosity/ch02';
+import { CH03_CURIOSITY } from '../src/data/curiosity/ch03';
+import { CH04_CURIOSITY } from '../src/data/curiosity/ch04';
 import { getQuestionsByChapter } from '../src/data/questions';
 import { loadLessonsForChapter } from '../src/data/textbook';
 import { renderChapterReaderPage } from '../src/pages/chapterReader';
@@ -112,26 +117,92 @@ describe('Exploratory curiosity journeys', () => {
     expect(chapterView.querySelector('#sec-curiosity')).not.toBeNull();
   });
 
-  it('provides a chapter arc and a guided journey for every curriculum lesson', async () => {
+  it('provides a chapter arc and an authored journey for every curriculum lesson', async () => {
     let lessonCount = 0;
     for (const chapter of CHAPTERS) {
       expect(chapter.curiosity).toBeDefined();
-      expect(chapter.curiosity!.scenes.length).toBeGreaterThanOrEqual(5);
+      const minimumArcScenes = chapter.id === 'CH01' || chapter.id === 'CH02' ? 5 : 3;
+      expect(chapter.curiosity!.scenes.length).toBeGreaterThanOrEqual(minimumArcScenes);
+      if (chapter.id !== 'CH01' && chapter.id !== 'CH02') {
+        expect(chapter.curiosity!.presentation).toBeDefined();
+      }
       const lessons = await loadLessonsForChapter(chapter.id);
-      const minimumScenes = chapter.id === 'CH01' || chapter.id === 'CH02' ? 4 : 5;
+      const minimumScenes = chapter.id === 'CH01' || chapter.id === 'CH02' ? 4 : 3;
       for (const lesson of lessons) {
         expect(lesson.curiosity).toBeDefined();
         expect(lesson.curiosity!.scenes.length).toBeGreaterThanOrEqual(minimumScenes);
         expect(lesson.curiosity!.exploration.steps.length).toBeGreaterThanOrEqual(3);
+        if (chapter.id !== 'CH01' && chapter.id !== 'CH02') {
+          expect(lesson.curiosity!.presentation).toBeDefined();
+        }
         lessonCount += 1;
       }
     }
     expect(lessonCount).toBe(94);
   });
 
+  it('keeps CH03–CH18 individual, referenced, and renderable', async () => {
+    const presentations = new Set<string>();
+    for (const chapter of CHAPTERS.filter((item) => !['CH01', 'CH02'].includes(item.id))) {
+      const lessons = await loadLessonsForChapter(chapter.id);
+      expect(new Set(lessons.map((lesson) => lesson.curiosity?.title)).size).toBe(lessons.length);
+      for (const lesson of lessons) {
+        const journey = lesson.curiosity!;
+        presentations.add(journey.presentation!);
+        expect(journey.scenes.length).toBeGreaterThanOrEqual(3);
+        expect(journey.comparison).toBeDefined();
+        expect(journey.exploration.steps.length).toBeGreaterThanOrEqual(3);
+        expect(
+          (journey.diagramIds?.length ?? 0) + journey.scenes.filter((scene) => scene.diagramId).length
+        ).toBeGreaterThan(0);
+        for (const scene of journey.scenes) {
+          expect(scene.narrative.length).toBeGreaterThan(30);
+          expect(scene.observation.length).toBeGreaterThan(20);
+          if (scene.diagramId) expect(EXTRA_DIAGRAMS_BY_ID[scene.diagramId]).toBeDefined();
+        }
+        for (const diagramId of journey.diagramIds ?? []) {
+          expect(EXTRA_DIAGRAMS_BY_ID[diagramId]).toBeDefined();
+        }
+        if (journey.labId) expect(getLabSimById(journey.labId)).toBeDefined();
+        const view = renderCuriosityJourney(journey);
+        expect(view.id).toBe('lesson-curiosity');
+        expect(view.getAttribute('data-presentation')).toBe(journey.presentation);
+        const svgTextIds = Array.from(view.querySelectorAll('svg title[id], svg desc[id]')).map((node) => node.id);
+        expect(new Set(svgTextIds).size).toBe(svgTextIds.length);
+      }
+    }
+    expect(presentations.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('renders each subject-specific presentation without forcing the scene player', () => {
+    const comic = renderCuriosityJourney(CH03_CURIOSITY['LES-03-01']!);
+    expect(comic.querySelector('.curiosity-comic-grid')).not.toBeNull();
+    expect(comic.querySelectorAll('.curiosity-comic-panel')).toHaveLength(3);
+    expect(comic.querySelector('.curiosity-controls')).toBeNull();
+
+    const timeline = renderCuriosityJourney(CH03_CURIOSITY['LES-03-02']!);
+    expect(timeline.querySelector('.curiosity-timeline-list')).not.toBeNull();
+    expect(timeline.querySelectorAll('.curiosity-timeline-item')).toHaveLength(4);
+
+    const gallery = renderCuriosityJourney(CH03_CURIOSITY['LES-03-03']!);
+    expect(gallery.querySelector('.curiosity-gallery')).not.toBeNull();
+    expect(gallery.querySelectorAll('.concept-diagram-card').length).toBeGreaterThan(0);
+
+    const investigation = renderCuriosityJourney(CH03_CURIOSITY['LES-03-05']!);
+    expect(investigation.querySelector('.curiosity-evidence-list')).not.toBeNull();
+    expect(investigation.querySelector('.curiosity-investigation-steps')).not.toBeNull();
+    expect(investigation.querySelector('.curiosity-controls')).toBeNull();
+    expect(investigation.querySelector('.curiosity-lab .lab-player')).not.toBeNull();
+
+    const comparison = renderCuriosityJourney(CH04_CURIOSITY['LES-04-03']!);
+    expect(comparison.querySelector('.curiosity-decision-grid')).not.toBeNull();
+    expect(comparison.querySelector('.curiosity-controls')).toBeNull();
+    expect(comparison.querySelector('.curiosity-comparison')).not.toBeNull();
+  });
+
   it('renders every new diagram with valid graph references and accessible SVG summaries', () => {
-    const diagrams = [...CURIOSITY_DIAGRAMS, ...CURIOSITY_CH02_DIAGRAMS];
-    expect(diagrams.length).toBeGreaterThanOrEqual(17);
+    const diagrams = [...CURIOSITY_DIAGRAMS, ...CURIOSITY_CH02_DIAGRAMS, ...CURIOSITY_CH03_DIAGRAMS, ...CURIOSITY_REMAINING_DIAGRAMS];
+    expect(diagrams.length).toBeGreaterThanOrEqual(27);
     expect(new Set(diagrams.map((diagram) => diagram.id)).size).toBe(diagrams.length);
 
     for (const diagram of diagrams) {

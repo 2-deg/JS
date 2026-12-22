@@ -1,4 +1,5 @@
 import type { CuriosityJourney } from '../../types/schema';
+import { REMAINING_CHAPTER_CURIOSITY } from './chapters-remaining';
 
 export const CHAPTER_CURIOSITY: Record<string, CuriosityJourney> = {
   CH01: {
@@ -161,4 +162,5 @@ export const CHAPTER_CURIOSITY: Record<string, CuriosityJourney> = {
     },
     diagramIds: ['DIAG-CURIOSITY-CH02-COERCION-MAZE', 'DIAG-CURIOSITY-CH02-BINDING-TDZ', 'DIAG-CURIOSITY-CH02-TYPE-CABINET', 'DIAG-CURIOSITY-CH02-FALLTHROUGH', 'DIAG-SHORT-CIRCUIT', 'DIAG-TRY-FINALLY'],
   },
+  ...REMAINING_CHAPTER_CURIOSITY,
 };

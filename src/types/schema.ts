@@ -94,6 +94,14 @@ export interface LineAnnotation {
 }
 
 /** A predefined, inspectable scene in a lesson's curiosity journey. */
+export type CuriosityPresentation =
+  | 'scenes'
+  | 'comic'
+  | 'timeline'
+  | 'comparison'
+  | 'investigation'
+  | 'gallery';
+
 export interface CuriosityScene {
   label: string;
   title: string;
@@ -103,12 +111,20 @@ export interface CuriosityScene {
   speaker?: CastId;
   mood?: ComicPanel['mood'];
   diagramId?: string;
+  /** Optional comic speech; narrative remains the accessible fallback. */
+  speech?: string;
+  /** Optional comic caption; observation remains the accessible fallback. */
+  caption?: string;
 }
 
 /** Story, visual scenes, comparisons, and an open-ended investigation travel together. */
 export interface CuriosityJourney {
   title: string;
   premise: string;
+  /** The subject chooses the reading experience rather than forcing one layout. */
+  presentation?: CuriosityPresentation;
+  /** Reuse a predefined interactive lab when it adds a genuine simulation. */
+  labId?: string;
   scenes: CuriosityScene[];
   comparison?: {
     title: string;

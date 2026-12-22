@@ -1,8 +1,10 @@
 import { EXTRA_DIAGRAMS_BY_ID } from '../data/diagrams-extra';
+import { getLabSimById } from '../data/lab-sims';
 import type { CuriosityJourney, DiagramId } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderConceptDiagram } from './conceptDiagram';
 import { createDiagramViewer, DIAGRAM_SPECS } from './diagramViewer';
+import { createLabPlayer } from './labEngine';
 import { renderCastAvatar } from './storyCast';
 
 export function journeyIncludesDiagram(journey: CuriosityJourney | undefined, id: string): boolean {
@@ -110,35 +112,173 @@ export function renderCuriosityJourney(
     }
   });
 
-  const sceneDiagramIds = new Set(journey.scenes.map((scene) => scene.diagramId).filter(Boolean));
+  const sceneDiagramIds = new Set<string>(
+    journey.scenes
+      .map((scene) => scene.diagramId)
+      .filter((id): id is string => typeof id === 'string')
+  );
   const additionalDiagrams = (journey.diagramIds ?? [])
     .filter((id) => !sceneDiagramIds.has(id))
     .map((id) => renderJourneyDiagram(id))
     .filter((diagram): diagram is HTMLElement => diagram !== null);
 
-  renderScene();
+  const presentation = journey.presentation ?? 'scenes';
+  if (presentation === 'scenes') renderScene();
+
+  const diagramForScene = (scene: CuriosityJourney['scenes'][number]) =>
+    scene.diagramId ? renderJourneyDiagram(scene.diagramId) : null;
+  const renderedSceneDiagramIds = new Set<string>();
+  const diagramHost = (scene: CuriosityJourney['scenes'][number]) => {
+    if (!scene.diagramId || renderedSceneDiagramIds.has(scene.diagramId)) return null;
+    renderedSceneDiagramIds.add(scene.diagramId);
+    const diagram = diagramForScene(scene);
+    return diagram ? h('div', { className: 'curiosity-scene-diagram' }, diagram) : null;
+  };
+  const comicView = () => h(
+    'div',
+    { className: 'curiosity-comic-grid' },
+    ...journey.scenes.map((scene, sceneIndex) =>
+      h(
+        'article',
+        { className: 'comic-panel curiosity-comic-panel' },
+        h(
+          'div',
+          { className: 'comic-panel-top' },
+          h('span', { className: 'badge' }, String(sceneIndex + 1)),
+          h('span', { className: 'comic-speaker' }, scene.label)
+        ),
+        h(
+          'div',
+          { className: 'comic-scene' },
+          scene.speaker ? renderCastAvatar(scene.speaker, scene.mood ?? 'curious', 64) : null,
+          h('blockquote', { className: 'speech-bubble' }, scene.speech ?? scene.narrative)
+        ),
+        h('p', { className: 'comic-caption' }, scene.caption ?? scene.observation),
+        scene.failure ? h('p', { className: 'callout callout-amber' }, scene.failure) : null,
+        diagramHost(scene)
+      )
+    )
+  );
+  const timelineView = () => h(
+    'ol',
+    { className: 'curiosity-timeline-list' },
+    ...journey.scenes.map((scene, sceneIndex) =>
+      h(
+        'li',
+        { className: 'curiosity-timeline-item' },
+        h('span', { className: 'curiosity-scene-number' }, String(sceneIndex + 1)),
+        h('div', { className: 'stack-xs' }, h('span', { className: 'eyebrow' }, scene.label), h('h3', null, scene.title)),
+        h('p', { className: 'lesson-prose' }, scene.narrative),
+        h('p', { className: 'callout callout-teal' }, h('strong', null, 'Notice: '), scene.observation),
+        scene.failure ? h('p', { className: 'callout callout-amber' }, scene.failure) : null,
+        diagramHost(scene)
+      )
+    )
+  );
+  const comparisonView = () => h(
+    'div',
+    { className: 'curiosity-decision-grid' },
+    ...journey.scenes.map((scene, sceneIndex) =>
+      h(
+        'article',
+        { className: 'curiosity-decision-card' },
+        h('span', { className: 'badge' }, `Decision ${sceneIndex + 1}`),
+        h('span', { className: 'eyebrow' }, scene.label),
+        h('h3', null, scene.title),
+        h('p', { className: 'lesson-prose' }, scene.narrative),
+        h('p', { className: 'callout callout-teal' }, h('strong', null, 'Evidence: '), scene.observation),
+        scene.failure ? h('p', { className: 'callout callout-amber' }, scene.failure) : null,
+        diagramHost(scene)
+      )
+    )
+  );
+  const investigationView = () => h(
+    'ol',
+    { className: 'curiosity-evidence-list' },
+    ...journey.scenes.map((scene, sceneIndex) =>
+      h(
+        'li',
+        { className: 'curiosity-evidence-item' },
+        h('span', { className: 'curiosity-scene-number' }, String(sceneIndex + 1)),
+        h('div', { className: 'stack-xs' }, h('span', { className: 'eyebrow' }, scene.label), h('h3', null, scene.title)),
+        h('p', { className: 'lesson-prose' }, scene.narrative),
+        h('p', { className: 'callout callout-teal' }, h('strong', null, 'Clue: '), scene.observation),
+        scene.failure ? h('p', { className: 'callout callout-amber' }, scene.failure) : null,
+        diagramHost(scene)
+      )
+    )
+  );
+  const galleryView = () => {
+    const galleryIds = Array.from(new Set([...sceneDiagramIds, ...(journey.diagramIds ?? [])]));
+    const galleryDiagrams = galleryIds
+      .map((id) => renderJourneyDiagram(id))
+      .filter((diagram): diagram is HTMLElement => diagram !== null);
+    return h(
+    'div',
+    { className: 'curiosity-gallery' },
+    h(
+      'div',
+      { className: 'curiosity-gallery-notes' },
+      ...journey.scenes.map((scene) =>
+        h(
+          'article',
+          { className: 'sheet-flat' },
+          h('span', { className: 'eyebrow' }, scene.label),
+          h('h3', null, scene.title),
+          h('p', null, scene.narrative),
+          h('p', null, h('strong', null, 'Notice: '), scene.observation)
+        )
+      )
+    ),
+    h('div', { className: 'stack-md' }, ...galleryDiagrams)
+    );
+  };
+  const storyView =
+    presentation === 'comic'
+      ? comicView()
+      : presentation === 'timeline'
+        ? timelineView()
+        : presentation === 'gallery'
+        ? galleryView()
+        : presentation === 'comparison'
+          ? comparisonView()
+          : presentation === 'investigation'
+            ? investigationView()
+            : h(
+              'div',
+              { className: `curiosity-player curiosity-player-${presentation}` },
+              sceneHost,
+              h('div', { className: 'curiosity-controls' }, previous, status, next)
+            );
+  const lab = journey.labId ? getLabSimById(journey.labId) : undefined;
 
   return h(
     'section',
     {
-      className: 'chapter-section curiosity-journey',
+      className: `chapter-section curiosity-journey curiosity-${presentation}`,
+      'data-presentation': presentation,
       id: scope === 'chapter' ? 'sec-curiosity' : 'lesson-curiosity',
     },
     h('span', { className: 'section-index' }, scope === 'chapter' ? 'Chapter curiosity arc' : 'Curiosity journey'),
     h('h2', null, journey.title),
     h('p', { className: 'manifesto-desc' }, journey.premise),
-    h(
-      'div',
-      { className: 'curiosity-timeline', role: 'group', 'aria-label': `${journey.title} scenes` },
-      ...sceneButtons
-    ),
-    h(
-      'div',
-      { className: 'curiosity-player' },
-      sceneHost,
-      h('div', { className: 'curiosity-controls' }, previous, status, next)
-    ),
-    additionalDiagrams.length > 0
+    presentation === 'scenes'
+      ? h(
+          'div',
+          { className: 'curiosity-timeline', role: 'group', 'aria-label': `${journey.title} scenes` },
+          ...sceneButtons
+        )
+      : null,
+    storyView,
+    lab
+      ? h(
+          'div',
+          { className: 'curiosity-lab' },
+          h('span', { className: 'eyebrow' }, 'Interactive investigation'),
+          createLabPlayer(lab)
+        )
+      : null,
+    presentation !== 'gallery' && additionalDiagrams.length > 0
       ? h(
           'details',
           { className: 'lesson-details curiosity-extra-diagrams' },
@@ -162,7 +302,7 @@ export function renderCuriosityJourney(
       : null,
     h(
       'div',
-      { className: 'curiosity-exploration' },
+      { className: `curiosity-exploration${presentation === 'investigation' ? ' curiosity-investigation-steps' : ''}` },
       h('h3', null, 'Follow your curiosity'),
       h('p', null, journey.exploration.prompt),
       h('ol', { className: 'clean-list' }, ...journey.exploration.steps.map((step) => h('li', null, step)))

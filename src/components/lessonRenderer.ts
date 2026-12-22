@@ -6,7 +6,7 @@ import type { ConceptLesson } from '../types/schema';
 import { h } from '../utils/dom';
 import { createCodeBlock } from './codeBlock';
 import { renderConceptDiagram } from './conceptDiagram';
-import { renderCuriosityJourney } from './curiosityJourney';
+import { journeyIncludesDiagram, renderCuriosityJourney } from './curiosityJourney';
 import { createDiagramViewer } from './diagramViewer';
 import { createComicStrip, renderCastAvatar } from './storyCast';
 
@@ -170,11 +170,16 @@ export function renderConceptLessonBody(lesson: ConceptLesson): HTMLElement {
             lesson.syntax.returns ? h('p', null, h('strong', null, 'Returns: '), lesson.syntax.returns) : null
           )
         : null,
-      lesson.diagramId ? createDiagramViewer(lesson.diagramId) : null,
+      lesson.diagramId && !journeyIncludesDiagram(lesson.curiosity, lesson.diagramId)
+        ? createDiagramViewer(lesson.diagramId)
+        : null,
       (() => {
-        const chapterDiags = lesson.curiosity
-          ? []
-          : EXTRA_DIAGRAMS.filter((d) => d.chapterId === lesson.chapterId && !d.id.startsWith('DIAG-ST'));
+        const chapterDiags = EXTRA_DIAGRAMS.filter(
+          (d) =>
+            d.chapterId === lesson.chapterId &&
+            !d.id.startsWith('DIAG-ST') &&
+            !journeyIncludesDiagram(lesson.curiosity, d.id)
+        );
         if (chapterDiags.length === 0) return null;
         return h(
           'details',

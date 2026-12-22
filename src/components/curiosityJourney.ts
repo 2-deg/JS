@@ -1,8 +1,25 @@
 import { EXTRA_DIAGRAMS_BY_ID } from '../data/diagrams-extra';
-import type { CuriosityJourney } from '../types/schema';
+import type { CuriosityJourney, DiagramId } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderConceptDiagram } from './conceptDiagram';
+import { createDiagramViewer, DIAGRAM_SPECS } from './diagramViewer';
 import { renderCastAvatar } from './storyCast';
+
+export function journeyIncludesDiagram(journey: CuriosityJourney | undefined, id: string): boolean {
+  return Boolean(
+    journey &&
+      (journey.diagramIds?.includes(id) || journey.scenes.some((scene) => scene.diagramId === id))
+  );
+}
+
+function renderJourneyDiagram(id: string): HTMLElement | null {
+  const extra = EXTRA_DIAGRAMS_BY_ID[id];
+  if (extra) return renderConceptDiagram(extra);
+  if (Object.prototype.hasOwnProperty.call(DIAGRAM_SPECS, id)) {
+    return createDiagramViewer(id as DiagramId);
+  }
+  return null;
+}
 
 /**
  * Renders a predefined story as an inspectable scene player. Every scene is
@@ -47,7 +64,7 @@ export function renderCuriosityJourney(
       button.setAttribute('aria-pressed', String(active));
     });
 
-    const diagram = scene.diagramId ? EXTRA_DIAGRAMS_BY_ID[scene.diagramId] : undefined;
+    const diagram = scene.diagramId ? renderJourneyDiagram(scene.diagramId) : null;
     const content: Array<Node | null> = [
       h(
         'div',
@@ -75,7 +92,7 @@ export function renderCuriosityJourney(
             h('p', null, scene.failure)
           )
         : null,
-      diagram ? h('div', { className: 'curiosity-scene-diagram' }, renderConceptDiagram(diagram)) : null,
+      diagram ? h('div', { className: 'curiosity-scene-diagram' }, diagram) : null,
     ];
     sceneHost.replaceChildren(...content.filter((child): child is Node => child !== null));
   };
@@ -94,10 +111,10 @@ export function renderCuriosityJourney(
   });
 
   const sceneDiagramIds = new Set(journey.scenes.map((scene) => scene.diagramId).filter(Boolean));
-  const extraDiagrams = (journey.diagramIds ?? [])
+  const additionalDiagrams = (journey.diagramIds ?? [])
     .filter((id) => !sceneDiagramIds.has(id))
-    .map((id) => EXTRA_DIAGRAMS_BY_ID[id])
-    .filter((diagram) => Boolean(diagram));
+    .map((id) => renderJourneyDiagram(id))
+    .filter((diagram): diagram is HTMLElement => diagram !== null);
 
   renderScene();
 
@@ -121,12 +138,12 @@ export function renderCuriosityJourney(
       sceneHost,
       h('div', { className: 'curiosity-controls' }, previous, status, next)
     ),
-    extraDiagrams.length > 0
+    additionalDiagrams.length > 0
       ? h(
           'details',
           { className: 'lesson-details curiosity-extra-diagrams' },
-          h('summary', null, `Open ${extraDiagrams.length} more visual${extraDiagrams.length === 1 ? '' : 's'}`),
-          h('div', { className: 'stack-md' }, ...extraDiagrams.map((diagram) => renderConceptDiagram(diagram!)))
+          h('summary', null, `Open ${additionalDiagrams.length} more visual${additionalDiagrams.length === 1 ? '' : 's'}`),
+          h('div', { className: 'stack-md' }, ...additionalDiagrams)
         )
       : null,
     journey.comparison

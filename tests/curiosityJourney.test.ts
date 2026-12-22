@@ -5,8 +5,10 @@ import { renderConceptDiagram } from '../src/components/conceptDiagram';
 import { TRACE_CREW } from '../src/data/characters';
 import { CHAPTERS } from '../src/data/chapters';
 import { CURIOSITY_DIAGRAMS } from '../src/data/diagrams-extra-curiosity';
+import { CURIOSITY_CH02_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-ch02';
 import { EXTRA_DIAGRAMS_BY_ID } from '../src/data/diagrams-extra';
 import { CH01_CURIOSITY } from '../src/data/curiosity/ch01';
+import { CH02_CURIOSITY } from '../src/data/curiosity/ch02';
 import { getQuestionsByChapter } from '../src/data/questions';
 import { loadLessonsForChapter } from '../src/data/textbook';
 import { renderChapterReaderPage } from '../src/pages/chapterReader';
@@ -75,11 +77,64 @@ describe('Exploratory curiosity journeys', () => {
     expect(sceneButtons[sceneButtons.length - 1]!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('renders every new diagram with valid graph references and accessible SVG summaries', () => {
-    expect(CURIOSITY_DIAGRAMS.length).toBeGreaterThanOrEqual(11);
-    expect(new Set(CURIOSITY_DIAGRAMS.map((diagram) => diagram.id)).size).toBe(CURIOSITY_DIAGRAMS.length);
+  it('integrates every CH02 lesson with a referenced story and investigation', async () => {
+    const lessons = await loadLessonsForChapter('CH02');
+    const chapter = CHAPTERS.find((item) => item.id === 'CH02')!;
+    const questions = getQuestionsByChapter('CH02');
+    const castIds = new Set(TRACE_CREW.map((member) => member.id));
 
-    for (const diagram of CURIOSITY_DIAGRAMS) {
+    expect(lessons).toHaveLength(8);
+    expect(new Set(lessons.map((lesson) => lesson.curiosity?.title)).size).toBe(8);
+    expect(Object.keys(CH02_CURIOSITY)).toHaveLength(8);
+
+    for (const lesson of lessons) {
+      const journey = lesson.curiosity;
+      expect(journey).toBeDefined();
+      expect(journey!.scenes.length).toBeGreaterThanOrEqual(3);
+      expect(journey!.comparison).toBeDefined();
+      expect(journey!.exploration.steps.length).toBeGreaterThanOrEqual(3);
+      for (const scene of journey!.scenes) {
+        expect(scene.narrative.length).toBeGreaterThan(40);
+        expect(scene.observation.length).toBeGreaterThan(20);
+        expect(scene.failure?.length).toBeGreaterThan(20);
+        if (scene.speaker) expect(castIds.has(scene.speaker)).toBe(true);
+        if (scene.diagramId) expect(EXTRA_DIAGRAMS_BY_ID[scene.diagramId]).toBeDefined();
+      }
+      for (const diagramId of journey!.diagramIds ?? []) {
+        expect(EXTRA_DIAGRAMS_BY_ID[diagramId]).toBeDefined();
+      }
+      const view = renderLessonPage(lesson, lessons, questions, lesson.id);
+      expect(view.querySelector('#lesson-curiosity')).not.toBeNull();
+      expect(view.querySelector('.lesson-journey-nav a[href="#lesson-curiosity"]')).not.toBeNull();
+    }
+
+    const chapterView = renderChapterReaderPage(chapter.slug, questions, lessons);
+    expect(chapterView.querySelector('#sec-curiosity')).not.toBeNull();
+  });
+
+  it('provides a chapter arc and a guided journey for every curriculum lesson', async () => {
+    let lessonCount = 0;
+    for (const chapter of CHAPTERS) {
+      expect(chapter.curiosity).toBeDefined();
+      expect(chapter.curiosity!.scenes.length).toBeGreaterThanOrEqual(5);
+      const lessons = await loadLessonsForChapter(chapter.id);
+      const minimumScenes = chapter.id === 'CH01' || chapter.id === 'CH02' ? 4 : 5;
+      for (const lesson of lessons) {
+        expect(lesson.curiosity).toBeDefined();
+        expect(lesson.curiosity!.scenes.length).toBeGreaterThanOrEqual(minimumScenes);
+        expect(lesson.curiosity!.exploration.steps.length).toBeGreaterThanOrEqual(3);
+        lessonCount += 1;
+      }
+    }
+    expect(lessonCount).toBe(94);
+  });
+
+  it('renders every new diagram with valid graph references and accessible SVG summaries', () => {
+    const diagrams = [...CURIOSITY_DIAGRAMS, ...CURIOSITY_CH02_DIAGRAMS];
+    expect(diagrams.length).toBeGreaterThanOrEqual(17);
+    expect(new Set(diagrams.map((diagram) => diagram.id)).size).toBe(diagrams.length);
+
+    for (const diagram of diagrams) {
       const nodeIds = new Set(diagram.nodes.map((node) => node.id));
       expect(nodeIds.size).toBe(diagram.nodes.length);
       expect(diagram.mermaidSource.length).toBeGreaterThan(10);

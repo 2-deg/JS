@@ -2,13 +2,13 @@
 
 **Branch:** `arena/c5b23793-js`
 
-**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review; CT-04 — CH01 exploratory story, scene, and visual integration
+**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review; CT-04 — CH01 exploratory story, scene, and visual integration; CT-05 — CH02 curation and full-curriculum guided journeys
 
-**Status:** CT-01–CT-03 are implemented and verified. CT-04 has integrated a distinct exploratory journey into every CH01 lesson and a chapter-level arc, with 11 additional diagrams and focused interaction coverage. CH02–CH18 still require the same integrated prose, accuracy, narrative, and visual transformation. Real-browser visual QA remains blocked by the sandbox.
+**Status:** CT-01–CT-04 are implemented and verified. CT-05 adds handcrafted CH02 journeys and a content-grounded guided journey for every remaining lesson and chapter, so all 94 lessons and 18 chapter readers now render exploratory arcs. CH03–CH18 still need independent technical/prose review; real-browser visual QA remains blocked by the sandbox.
 
 ## Scope and status rules
 
-- This ledger inventories the existing curriculum while preserving lesson identifiers, routes, question totals, simulations, projects, studios, and progress data. CT-04 adds diagrams and story scenes without removing existing visual assets.
+- This ledger inventories the existing curriculum while preserving lesson identifiers, routes, question totals, simulations, projects, studios, and progress data. CT-04–CT-05 add diagrams and story scenes without removing existing visual assets.
 - **Shared infrastructure applied** means the existing chapter and lesson readers now render reusable navigation, concept maps, synthesis, transition, and connection links. It does **not** mean every lesson's educational content has been rewritten or independently re-verified.
 - **Content review pending** means the chapter's prose, examples, analogies, technical claims, and narrative connections still require the requested chapter-by-chapter transformation.
 - Ranges below are inclusive. The source inventory contains **18 chapters and 94 unique lessons**.
@@ -17,25 +17,25 @@
 
 | Chapter | Lesson inventory | Lessons | Shared infrastructure | Content transformation |
 | --- | --- | ---: | --- | --- |
-| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Technical review + seven exploratory journeys + chapter arc + 11 new diagrams complete; browser visual QA pending |
-| CH02 | LES-02-01–LES-02-08 | 8 | Applied | Pending chapter review |
-| CH03 | LES-03-01–LES-03-08 | 8 | Applied | Pending chapter review |
-| CH04 | LES-04-01–LES-04-06 | 6 | Applied | Pending chapter review |
-| CH05 | LES-05-01–LES-05-08 | 8 | Applied | Pending chapter review |
-| CH06 | LES-06-01–LES-06-06 | 6 | Applied | Pending chapter review |
-| CH07 | LES-07-01–LES-07-05 | 5 | Applied | Pending chapter review |
-| CH08 | LES-08-01–LES-08-05 | 5 | Applied | Pending chapter review |
-| CH09 | LES-09-01–LES-09-05 | 5 | Applied | Pending chapter review |
-| CH10 | LES-10-01–LES-10-05 | 5 | Applied | Pending chapter review |
-| CH11 | LES-11-01–LES-11-06 | 6 | Applied | Pending chapter review |
-| CH12 | LES-12-01–LES-12-04 | 4 | Applied | Pending chapter review |
-| CH13 | LES-13-01–LES-13-03 | 3 | Applied | Pending chapter review |
-| CH14 | LES-14-01–LES-14-04 | 4 | Applied | Pending chapter review |
-| CH15 | LES-15-01–LES-15-04 | 4 | Applied | Pending chapter review |
-| CH16 | LES-16-01–LES-16-04 | 4 | Applied | Pending chapter review |
-| CH17 | LES-17-01–LES-17-03 | 3 | Applied | Pending chapter review |
-| CH18 | LES-18-01–LES-18-03 | 3 | Applied | Pending chapter review |
-| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **CH01 integrated journey complete; CH02–CH18 transformation pending** |
+| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Handcrafted technical/story/visual journeys complete; browser visual QA pending |
+| CH02 | LES-02-01–LES-02-08 | 8 | Applied | Handcrafted journeys + accuracy corrections complete; browser visual QA pending |
+| CH03 | LES-03-01–LES-03-08 | 8 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH04 | LES-04-01–LES-04-06 | 6 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH05 | LES-05-01–LES-05-08 | 8 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH06 | LES-06-01–LES-06-06 | 6 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH07 | LES-07-01–LES-07-05 | 5 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH08 | LES-08-01–LES-08-05 | 5 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH09 | LES-09-01–LES-09-05 | 5 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH10 | LES-10-01–LES-10-05 | 5 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH11 | LES-11-01–LES-11-06 | 6 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH12 | LES-12-01–LES-12-04 | 4 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH13 | LES-13-01–LES-13-03 | 3 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH14 | LES-14-01–LES-14-04 | 4 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH15 | LES-15-01–LES-15-04 | 4 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH16 | LES-16-01–LES-16-04 | 4 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH17 | LES-17-01–LES-17-03 | 3 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| CH18 | LES-18-01–LES-18-03 | 3 | Applied | Guided journey applied; independent prose/accuracy review pending |
+| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **All lessons have curated/guided journeys; CH03–CH18 independent review pending** |
 
 ## CT-01 implementation
 
@@ -79,8 +79,17 @@
 - Added `tests/curiosityJourney.test.ts`: all seven CH01 lessons render journeys and Explore links, scene navigation works, all new diagrams have valid graph references and accessible SVG summaries.
 - `npm run build` passed typecheck, content/security validation, production build, and prerendering (**46 route shells + 404.html**). `npm test` passed **14/14 Vitest files / 62/62 tests**. Validation scanned **154 source files**, found **0 cycles**, **94 lessons**, **668 questions**, and **0 broken static hrefs**.
 
+## CT-05 CH02 curation and full-curriculum guided journeys
+
+- Added eight handcrafted CH02 lesson journeys and a six-scene checkout arc covering ASI, bindings/TDZ, primitive types, operators/equality, switch fall-through, loops, coercion, and error recovery.
+- Added six CH02 diagrams and corrected the existing ASI diagram: a newline after `throw` is a SyntaxError, not an implicit semicolon. Also corrected CH02 prose around ASI, TDZ/`let`, the legacy `typeof null` explanation, nested loop labels, `Error.stack`, and `Error.isError` support qualifications.
+- Added `guided.ts`, which builds five-scene journeys for the **79 lessons in CH03–CH18** from each lesson's own opening problem, analogy (or a no-analogy fallback), mechanism, example, debugging notes, revision summary, and core diagram. Added 16 corresponding chapter arcs using chapter-specific narrative lenses.
+- The scene player now supports both core `DiagramSpec` visuals and extended `ConceptDiagramSpec` visuals. Lesson/chapter renderers suppress only visuals already included in a journey, rather than hiding all chapter diagrams.
+- All **94 lessons** and **18 chapter readers** now have a curiosity journey. The focused suite checks curated CH01/CH02 content, full-curriculum coverage, scene controls, and all 17 new diagrams with accessible SVG summaries.
+- `npm run build` passed typecheck, content/security validation, production build, and prerendering (**157 source files, 118 diagrams, 46 route shells + 404.html**). `npm test` passed **14/14 Vitest files / 64/64 tests**.
+
 ## Remaining and blocked
 
-- The same integrated prose, technical-accuracy, narrative-continuity, duplication, and visual transformation for **CH02–CH18** remains pending. CH01's content and component-level checks are complete, but real-browser visual quality still needs confirmation.
+- CH03–CH18 still need independent technical-accuracy, prose-quality, narrative-continuity, duplication, and visual review. The guided layer reuses their existing material and does not claim to be a substitute for that review.
 - Real-browser mobile/desktop screenshots, keyboard/focus testing, overflow testing, and live HTTPS/header verification remain **pending/blocked by the sandbox's `NO_CHROMIUM_BINARY` limitation and lack of a live HTTPS deployment**.
 - No push, merge, or deployment has been performed for this phase.

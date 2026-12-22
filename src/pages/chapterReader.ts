@@ -1,6 +1,6 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
-import { renderCuriosityJourney } from '../components/curiosityJourney';
+import { journeyIncludesDiagram, renderCuriosityJourney } from '../components/curiosityJourney';
 import { renderChapterConceptMap, renderChapterSynthesis } from '../components/learningJourney';
 import { iconBookmark, iconCheck } from '../components/icons';
 import { renderLessonCard } from '../components/lessonRenderer';
@@ -406,7 +406,9 @@ export function renderChapterReaderPage(
           { className: 'chapter-section', id: 'sec-visual' },
           h('span', { className: 'section-index' }, 'Step 04 · Visual Model'),
           h('h2', null, 'See the structure'),
-          ch.diagramId ? createDiagramViewer(ch.diagramId) : null,
+          ch.diagramId && !journeyIncludesDiagram(ch.curiosity, ch.diagramId)
+            ? createDiagramViewer(ch.diagramId)
+            : null,
           ch.linkedVisualizationId ? createVisualizationById(ch.linkedVisualizationId) : null,
           ch.curiosity ? renderCuriosityJourney(ch.curiosity, 'chapter') : null
         ),

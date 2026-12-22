@@ -1,0 +1,82 @@
+import type { CuriosityJourney } from '../../types/schema';
+
+export const CHAPTER_CURIOSITY: Record<string, CuriosityJourney> = {
+  CH01: {
+    title: 'From a Tap to a Pixel: The Invisible Team',
+    premise: 'Follow one article request as a tiny phone-screen action becomes a conversation between naming, transport, browsers, renderers, and JavaScript.',
+    scenes: [
+      {
+        label: '01 · Touch',
+        title: 'A tap is an intention, not a request',
+        narrative: 'You tap a link on your phone. The browser UI receives the intention and starts interpreting the address, but no HTML has arrived yet. The visible page is still the old page while the new journey begins.',
+        observation: 'The URL bar, network stack, renderer, and JavaScript engine are different participants with different jobs.',
+        failure: 'Airplane mode, a malformed address, or a blocked network can stop the journey before the first byte arrives.',
+        speaker: 'browsera',
+        mood: 'curious',
+        diagramId: 'DIAG-CURIOSITY-PHONE-TO-PIXELS',
+      },
+      {
+        label: '02 · Address',
+        title: 'The URL is a set of instructions',
+        narrative: 'The browser separates scheme, authority, path, query, and fragment. The path and query describe what to ask for; the fragment is a local instruction for the document that eventually arrives.',
+        observation: 'A fragment is not sent in the HTTP request target, which is why a server cannot see #top directly.',
+        failure: 'Putting a token in a query string can leak it into history and logs even when the connection is encrypted.',
+        speaker: 'courier',
+        mood: 'calm',
+      },
+      {
+        label: '03 · Name',
+        title: 'DNS is a memory with a TTL',
+        narrative: 'If the browser or operating system does not already have an answer, a resolver helps translate the hostname into an address. A cached answer can shorten this part of the journey dramatically.',
+        observation: 'A cold lookup and a warm cache visit are different stories, even when the final URL looks identical.',
+        failure: 'A missing record, expired cache entry, or unreachable resolver can produce a name-resolution error.',
+        speaker: 'courier',
+        mood: 'busy',
+        diagramId: 'DIAG-CURIOSITY-CACHE-FORK',
+      },
+      {
+        label: '04 · Road',
+        title: 'The connection has rules and a security handshake',
+        narrative: 'HTTP/1.1 and HTTP/2 normally travel over TCP, while HTTP/3 uses QUIC over UDP. HTTPS adds transport security; HTTP/3 integrates that security into QUIC rather than treating it as a separate afterthought.',
+        observation: 'The protocol and the security layer are related, but they are not the same thing.',
+        failure: 'A certificate mismatch or a failed handshake can prevent HTTP from starting at all.',
+        speaker: 'vault',
+        mood: 'warn',
+      },
+      {
+        label: '05 · Bytes',
+        title: 'The response becomes a document',
+        narrative: 'The server returns status, headers, and a body stream. The HTML parser turns those bytes into a DOM while CSS contributes style information. JavaScript can then inspect or change that structure.',
+        observation: 'HTML, CSS, and JavaScript are collaborators, not interchangeable names for the same technology.',
+        failure: 'A parser-blocking classic script in the head can run before a later button exists in the DOM.',
+        speaker: 'browsera',
+        mood: 'aha',
+      },
+      {
+        label: '06 · Pixels',
+        title: 'The page becomes something you can use',
+        narrative: 'Styles and layout produce geometry, painting produces drawing operations, and compositing presents the result. Input events and JavaScript continue to shape the page after the first paint.',
+        observation: 'First paint is a milestone, not the end of the story; interaction, accessibility, and later updates still matter.',
+        failure: 'A long synchronous task can delay events and rendering on the renderer main thread even when the network is fast.',
+        speaker: 'browsera',
+        mood: 'celebrate',
+      },
+    ],
+    comparison: {
+      title: 'Cold visit versus warm visit',
+      left: 'A cold visit may need DNS, connection setup, TLS, and a new HTTP exchange before discovering more resources.',
+      right: 'A warm visit may reuse cached DNS answers, connections, and resources, changing which steps are visible at all.',
+      takeaway: 'Measure the actual journey instead of assuming every page load performs the same work.',
+    },
+    exploration: {
+      prompt: 'Open DevTools for one real article and follow a single request from start to finish.',
+      steps: [
+        'Find the document request and note its status, protocol, and timing phases.',
+        'Look for cached versus network-served resources and predict what changed.',
+        'Trace one script from download to execution and identify what it could inspect in the DOM.',
+        'Try blocking one resource and describe which part of the story changes.',
+      ],
+    },
+    diagramIds: ['DIAG-CURIOSITY-PHONE-TO-PIXELS', 'DIAG-CURIOSITY-CACHE-FORK'],
+  },
+};

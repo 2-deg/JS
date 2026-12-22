@@ -6,6 +6,7 @@ import type { ConceptLesson } from '../types/schema';
 import { h } from '../utils/dom';
 import { createCodeBlock } from './codeBlock';
 import { renderConceptDiagram } from './conceptDiagram';
+import { renderCuriosityJourney } from './curiosityJourney';
 import { createDiagramViewer } from './diagramViewer';
 import { createComicStrip, renderCastAvatar } from './storyCast';
 
@@ -48,7 +49,11 @@ export function renderLessonCard(lesson: ConceptLesson): HTMLElement {
     h(
       'div',
       { className: 'row-between' },
-      h('span', { className: 'mono-meta' }, `${lesson.examples.length} annotated ex. · ${lesson.linkedQuestionIds.length} linked Qs`),
+      h(
+        'span',
+        { className: 'mono-meta' },
+        `${lesson.curiosity ? `${lesson.curiosity.scenes.length} scenes · ` : ''}${lesson.examples.length} annotated ex. · ${lesson.linkedQuestionIds.length} linked Qs`
+      ),
       h('a', { href: `/lessons/${lesson.id.toLowerCase()}`, className: 'btn btn-sm' }, 'Open full lesson →')
     )
   );
@@ -92,6 +97,8 @@ export function renderConceptLessonBody(lesson: ConceptLesson): HTMLElement {
         revealBox
       )
     ),
+
+    lesson.curiosity ? renderCuriosityJourney(lesson.curiosity) : null,
 
     // 2. Core explanation (immediate, readable)
     h(
@@ -165,7 +172,9 @@ export function renderConceptLessonBody(lesson: ConceptLesson): HTMLElement {
         : null,
       lesson.diagramId ? createDiagramViewer(lesson.diagramId) : null,
       (() => {
-        const chapterDiags = EXTRA_DIAGRAMS.filter((d) => d.chapterId === lesson.chapterId && !d.id.startsWith('DIAG-ST'));
+        const chapterDiags = lesson.curiosity
+          ? []
+          : EXTRA_DIAGRAMS.filter((d) => d.chapterId === lesson.chapterId && !d.id.startsWith('DIAG-ST'));
         if (chapterDiags.length === 0) return null;
         return h(
           'details',

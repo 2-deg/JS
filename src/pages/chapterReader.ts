@@ -1,5 +1,6 @@
 import { createCodeBlock } from '../components/codeBlock';
 import { createDiagramViewer } from '../components/diagramViewer';
+import { renderCuriosityJourney } from '../components/curiosityJourney';
 import { renderChapterConceptMap, renderChapterSynthesis } from '../components/learningJourney';
 import { iconBookmark, iconCheck } from '../components/icons';
 import { renderLessonCard } from '../components/lessonRenderer';
@@ -181,7 +182,7 @@ export function renderChapterReaderPage(
     { href: '#sec-problem', label: '1. Problem & Prediction' },
     { href: '#sec-analogy', label: '2. Intuition & Analogy' },
     { href: '#sec-theory', label: '3. Theory & Spec' },
-    { href: '#sec-visual', label: '4. Visual Model' },
+    { href: '#sec-visual', label: '4. Visual Model & Curiosity Arc' },
     { href: '#sec-examples', label: '5. Examples & Trace' },
     { href: '#sec-tradeoffs', label: '6. Trade-offs & Myths' },
     { href: '#sec-debug', label: '7. Debugging' },
@@ -406,7 +407,8 @@ export function renderChapterReaderPage(
           h('span', { className: 'section-index' }, 'Step 04 · Visual Model'),
           h('h2', null, 'See the structure'),
           ch.diagramId ? createDiagramViewer(ch.diagramId) : null,
-          ch.linkedVisualizationId ? createVisualizationById(ch.linkedVisualizationId) : null
+          ch.linkedVisualizationId ? createVisualizationById(ch.linkedVisualizationId) : null,
+          ch.curiosity ? renderCuriosityJourney(ch.curiosity, 'chapter') : null
         ),
         // 5. Annotated Examples & Manual Trace
         h(

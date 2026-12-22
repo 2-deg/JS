@@ -2,13 +2,13 @@
 
 **Branch:** `arena/c5b23793-js`
 
-**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review
+**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review; CT-04 — CH01 exploratory story, scene, and visual integration
 
-**Status:** CT-01 and CT-02 are implemented and verified; CT-03's CH01 technical-accuracy review is complete. Full prose, accuracy, narrative, and visual transformation remains pending chapter by chapter, including CH01 narrative/visual review.
+**Status:** CT-01–CT-03 are implemented and verified. CT-04 has integrated a distinct exploratory journey into every CH01 lesson and a chapter-level arc, with 11 additional diagrams and focused interaction coverage. CH02–CH18 still require the same integrated prose, accuracy, narrative, and visual transformation. Real-browser visual QA remains blocked by the sandbox.
 
 ## Scope and status rules
 
-- This ledger inventories the existing curriculum without changing lesson identifiers, routes, questions, diagrams, simulations, projects, studios, or progress data.
+- This ledger inventories the existing curriculum while preserving lesson identifiers, routes, question totals, simulations, projects, studios, and progress data. CT-04 adds diagrams and story scenes without removing existing visual assets.
 - **Shared infrastructure applied** means the existing chapter and lesson readers now render reusable navigation, concept maps, synthesis, transition, and connection links. It does **not** mean every lesson's educational content has been rewritten or independently re-verified.
 - **Content review pending** means the chapter's prose, examples, analogies, technical claims, and narrative connections still require the requested chapter-by-chapter transformation.
 - Ranges below are inclusive. The source inventory contains **18 chapters and 94 unique lessons**.
@@ -17,7 +17,7 @@
 
 | Chapter | Lesson inventory | Lessons | Shared infrastructure | Content transformation |
 | --- | --- | ---: | --- | --- |
-| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Technical-accuracy review complete; narrative/visual review pending |
+| CH01 | LES-01-01–LES-01-07 | 7 | Applied | Technical review + seven exploratory journeys + chapter arc + 11 new diagrams complete; browser visual QA pending |
 | CH02 | LES-02-01–LES-02-08 | 8 | Applied | Pending chapter review |
 | CH03 | LES-03-01–LES-03-08 | 8 | Applied | Pending chapter review |
 | CH04 | LES-04-01–LES-04-06 | 6 | Applied | Pending chapter review |
@@ -35,7 +35,7 @@
 | CH16 | LES-16-01–LES-16-04 | 4 | Applied | Pending chapter review |
 | CH17 | LES-17-01–LES-17-03 | 3 | Applied | Pending chapter review |
 | CH18 | LES-18-01–LES-18-03 | 3 | Applied | Pending chapter review |
-| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **CH01 technical review complete; full transformation pending** |
+| **Total** | **94 unique lessons** | **94** | **Shared components wired** | **CH01 integrated journey complete; CH02–CH18 transformation pending** |
 
 ## CT-01 implementation
 
@@ -69,8 +69,18 @@
 - `npm run build` passed typecheck, content/security validation, production build, and prerendering; `npm test` passed **13/13 Vitest files / 59/59 tests**.
 - Focused jsdom checks rendered the CH01 chapter and all seven lesson pages; preview HTTP checks returned **200** for `/chapters/ch01`, `/lessons/les-01-01` through `/lessons/les-01-07`, and `/sources`.
 
+## CT-04 CH01 exploratory story and visual integration
+
+- Added a reusable, predefined curiosity-scene player with accessible previous/next and direct scene controls, observations, failure paths, cast characters, comparisons, exploration prompts, and diagram lookup. It does not execute learner code or use `innerHTML`.
+- Added one distinct lesson journey for each of `LES-01-01` through `LES-01-07`: URL-to-pixels, process versus thread boundaries, semantic fallbacks, rendering visibility, host boundaries, script-loading races, and strict mode/realms. The chapter reader also has a six-scene tap-to-pixel arc.
+- Added 11 CH01 diagrams with text fallbacks and Mermaid sources; reused existing browser, rendering, preload, ESM, and realm visuals where they clarify a scene. The curriculum now has **112 diagrams** (19 core + 93 extra), while preserving the existing assets.
+- Integrated journeys into chapter and lesson readers, added the Explore jump link and responsive scene styles, and kept lesson loading lazy. Existing lesson examples, questions, routes, and technical corrections remain intact.
+- Added RFC 9110 and RFC 9114 to the bibliography for HTTP semantics and HTTP/3-over-QUIC claims, bringing the deduplicated source count to **36**.
+- Added `tests/curiosityJourney.test.ts`: all seven CH01 lessons render journeys and Explore links, scene navigation works, all new diagrams have valid graph references and accessible SVG summaries.
+- `npm run build` passed typecheck, content/security validation, production build, and prerendering (**46 route shells + 404.html**). `npm test` passed **14/14 Vitest files / 62/62 tests**. Validation scanned **154 source files**, found **0 cycles**, **94 lessons**, **668 questions**, and **0 broken static hrefs**.
+
 ## Remaining and blocked
 
-- Full chapter/lesson prose transformation, technical-accuracy review for CH02–CH18, narrative continuity review, duplication review, and visual accuracy review are **not complete**. CH01 narrative/visual review also remains pending.
+- The same integrated prose, technical-accuracy, narrative-continuity, duplication, and visual transformation for **CH02–CH18** remains pending. CH01's content and component-level checks are complete, but real-browser visual quality still needs confirmation.
 - Real-browser mobile/desktop screenshots, keyboard/focus testing, overflow testing, and live HTTPS/header verification remain **pending/blocked by the sandbox's `NO_CHROMIUM_BINARY` limitation and lack of a live HTTPS deployment**.
 - No push, merge, or deployment has been performed for this phase.

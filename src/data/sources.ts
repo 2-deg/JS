@@ -276,6 +276,22 @@ export const SOURCES: SourceEntry[] = [
     category: 'Browser / MDN',
     notes: 'HTTP/3 uses QUIC over UDP; QUIC integrates transport security and isolates stream-level loss differently from TCP.',
   },
+  {
+    id: 'SRC-RFC-9110',
+    authors: 'IETF / RFC Editor',
+    title: 'RFC 9110 — HTTP Semantics',
+    url: 'https://www.rfc-editor.org/info/rfc9110/',
+    category: 'Standard',
+    notes: 'Defines HTTP architecture, shared semantics, message elements, and the http/https URI schemes across HTTP versions.',
+  },
+  {
+    id: 'SRC-RFC-9114',
+    authors: 'IETF / RFC Editor',
+    title: 'RFC 9114 — HTTP/3',
+    url: 'https://www.rfc-editor.org/info/rfc9114/',
+    category: 'Standard',
+    notes: 'Specifies HTTP semantics mapped over QUIC, including stream multiplexing and QUIC-integrated TLS security.',
+  },
 ];
 
 export const UNVERIFIED_LEADS: string[] = [

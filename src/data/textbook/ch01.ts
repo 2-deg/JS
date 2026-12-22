@@ -156,7 +156,7 @@ console.log(url.hash);`,
       'DNS, transport, TLS, and HTTP are separate layers; cached answers and existing connections can skip work.',
       'Next investigation: LES-01-02 follows the bytes into the renderer, and LES-01-06 examines script timing.',
     ],
-    sources: ['SRC-WHATWG-URL', 'SRC-WHATWG-HTML', 'SRC-MDN', 'SRC-MDN-HTTP3'],
+    sources: ['SRC-WHATWG-URL', 'SRC-WHATWG-HTML', 'SRC-MDN', 'SRC-MDN-HTTP3', 'SRC-RFC-9110', 'SRC-RFC-9114'],
   },
   {
     id: 'LES-01-02',

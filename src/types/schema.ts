@@ -93,6 +93,36 @@ export interface LineAnnotation {
   stateDelta?: string;
 }
 
+/** A predefined, inspectable scene in a lesson's curiosity journey. */
+export interface CuriosityScene {
+  label: string;
+  title: string;
+  narrative: string;
+  observation: string;
+  failure?: string;
+  speaker?: CastId;
+  mood?: ComicPanel['mood'];
+  diagramId?: string;
+}
+
+/** Story, visual scenes, comparisons, and an open-ended investigation travel together. */
+export interface CuriosityJourney {
+  title: string;
+  premise: string;
+  scenes: CuriosityScene[];
+  comparison?: {
+    title: string;
+    left: string;
+    right: string;
+    takeaway: string;
+  };
+  exploration: {
+    prompt: string;
+    steps: string[];
+  };
+  diagramIds?: string[];
+}
+
 export type StandardsTag =
   | 'ECMA-262'
   | 'WHATWG'
@@ -144,6 +174,7 @@ export interface ConceptLesson {
     speech: string;
     caption: string;
   };
+  curiosity?: CuriosityJourney;
   diagramId?: DiagramId;
   examples: CodeExample[];
   manualTrace?: {
@@ -332,6 +363,7 @@ export interface ChapterContent {
   intuition: string;
   whyItExists: string;
   analogy: AnalogyBlock;
+  curiosity?: CuriosityJourney;
   theoryPoints: Array<{ term: string; explanation: string }>;
   comparisonTable?: ComparisonTable;
   diagramId?: DiagramId;

@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { renderCuriosityJourney } from '../src/components/curiosityJourney';
+import { renderConceptDiagram } from '../src/components/conceptDiagram';
+import { TRACE_CREW } from '../src/data/characters';
+import { CHAPTERS } from '../src/data/chapters';
+import { CURIOSITY_DIAGRAMS } from '../src/data/diagrams-extra-curiosity';
+import { EXTRA_DIAGRAMS_BY_ID } from '../src/data/diagrams-extra';
+import { CH01_CURIOSITY } from '../src/data/curiosity/ch01';
+import { getQuestionsByChapter } from '../src/data/questions';
+import { loadLessonsForChapter } from '../src/data/textbook';
+import { renderChapterReaderPage } from '../src/pages/chapterReader';
+import { renderLessonPage } from '../src/pages/lessonPage';
+
+describe('Exploratory curiosity journeys', () => {
+  it('integrates a distinct, fully referenced story and investigation into every CH01 lesson', async () => {
+    const lessons = await loadLessonsForChapter('CH01');
+    const chapter = CHAPTERS.find((item) => item.id === 'CH01')!;
+    const questions = getQuestionsByChapter('CH01');
+    const castIds = new Set(TRACE_CREW.map((member) => member.id));
+
+    expect(lessons).toHaveLength(7);
+    expect(new Set(lessons.map((lesson) => lesson.curiosity?.title)).size).toBe(7);
+
+    for (const lesson of lessons) {
+      const journey = lesson.curiosity;
+      expect(journey).toBeDefined();
+      expect(journey!.scenes.length).toBeGreaterThanOrEqual(4);
+      expect(journey!.comparison).toBeDefined();
+      expect(journey!.exploration.steps.length).toBeGreaterThanOrEqual(3);
+
+      for (const scene of journey!.scenes) {
+        expect(scene.narrative.length).toBeGreaterThan(40);
+        expect(scene.observation.length).toBeGreaterThan(20);
+        expect(scene.failure?.length).toBeGreaterThan(20);
+        if (scene.speaker) expect(castIds.has(scene.speaker)).toBe(true);
+        if (scene.diagramId) expect(EXTRA_DIAGRAMS_BY_ID[scene.diagramId]).toBeDefined();
+      }
+      for (const diagramId of journey!.diagramIds ?? []) {
+        expect(EXTRA_DIAGRAMS_BY_ID[diagramId]).toBeDefined();
+      }
+
+      const view = renderLessonPage(lesson, lessons, questions, lesson.id);
+      expect(view.querySelector('#lesson-curiosity')).not.toBeNull();
+      expect(view.querySelector('.lesson-journey-nav a[href="#lesson-curiosity"]')).not.toBeNull();
+    }
+
+    const chapterView = renderChapterReaderPage(chapter.slug, questions, lessons);
+    expect(chapterView.querySelector('#sec-curiosity')).not.toBeNull();
+  });
+
+  it('plays scenes through previous, next, and direct navigation controls', () => {
+    const journey = CH01_CURIOSITY['LES-01-01']!;
+    const view = renderCuriosityJourney(journey);
+    const previous = view.querySelector<HTMLButtonElement>('.curiosity-controls button:first-child')!;
+    const next = view.querySelector<HTMLButtonElement>('.curiosity-controls button:last-child')!;
+    const sceneButtons = view.querySelectorAll<HTMLButtonElement>('.curiosity-scene-button');
+
+    expect(view.querySelector('.curiosity-scene-heading h3')?.textContent).toBe(journey.scenes[0]!.title);
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+    expect(sceneButtons).toHaveLength(journey.scenes.length);
+
+    next.click();
+    expect(view.querySelector('.curiosity-scene-heading h3')?.textContent).toBe(journey.scenes[1]!.title);
+    expect(view.querySelector('.curiosity-controls span')?.textContent).toBe(`2 / ${journey.scenes.length}`);
+    expect(previous.disabled).toBe(false);
+
+    previous.click();
+    expect(view.querySelector('.curiosity-scene-heading h3')?.textContent).toBe(journey.scenes[0]!.title);
+
+    sceneButtons[sceneButtons.length - 1]!.click();
+    expect(view.querySelector('.curiosity-scene-heading h3')?.textContent).toBe(journey.scenes.at(-1)!.title);
+    expect(next.disabled).toBe(true);
+    expect(sceneButtons[sceneButtons.length - 1]!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('renders every new diagram with valid graph references and accessible SVG summaries', () => {
+    expect(CURIOSITY_DIAGRAMS.length).toBeGreaterThanOrEqual(11);
+    expect(new Set(CURIOSITY_DIAGRAMS.map((diagram) => diagram.id)).size).toBe(CURIOSITY_DIAGRAMS.length);
+
+    for (const diagram of CURIOSITY_DIAGRAMS) {
+      const nodeIds = new Set(diagram.nodes.map((node) => node.id));
+      expect(nodeIds.size).toBe(diagram.nodes.length);
+      expect(diagram.mermaidSource.length).toBeGreaterThan(10);
+      expect(diagram.textFallback.length).toBeGreaterThan(20);
+      for (const edge of diagram.edges ?? []) {
+        expect(nodeIds.has(edge.from)).toBe(true);
+        expect(nodeIds.has(edge.to)).toBe(true);
+      }
+
+      const figure = renderConceptDiagram(diagram);
+      expect(figure.getAttribute('data-diagram-id')).toBe(diagram.id);
+      expect(figure.querySelector('svg[role="img"] title')?.textContent).toBe(diagram.title);
+      expect(figure.querySelector('svg[role="img"] desc')?.textContent).toBe(diagram.textFallback);
+    }
+  });
+});

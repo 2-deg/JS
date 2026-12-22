@@ -136,7 +136,7 @@ export const CHAPTERS_PART_1: ChapterContent[] = [
       checklist: ['Choose defer for ordered parser-inserted classic scripts or modules with explicit imports; do not use async for dependent scripts', 'Use <a href> for navigation and <button> for actions', 'Test a no-JavaScript fallback and add a clear <noscript> note only where JS enhances core UX'],
     },
     revisionNotes: ['HTML = structure/semantics, CSS = presentation, JS = behavior/state.', 'Prefer modules with explicit imports; use defer for ordered classic scripts and async only for independent scripts.', 'Render-blocking CSS can delay painting and scripts with style dependencies.', 'Build semantic HTML baselines, then investigate host APIs, rendering, and realms in the lessons.'],
-    sources: ['SRC-WHATWG-HTML', 'SRC-WHATWG-SCRIPTING', 'SRC-MDN', 'SRC-WEB-PERF', 'SRC-W3C', 'SRC-W3C-KEYBOARD', 'SRC-ECMA-2026'],
+    sources: ['SRC-WHATWG-HTML', 'SRC-WHATWG-SCRIPTING', 'SRC-MDN', 'SRC-WEB-PERF', 'SRC-W3C', 'SRC-W3C-KEYBOARD', 'SRC-ECMA-2026', 'SRC-RFC-9110', 'SRC-RFC-9114'],
   },
   {
     id: 'CH02',

@@ -1,4 +1,4 @@
-import type { ConceptLesson } from '../../types/schema';
+import type { ConceptLesson, CuriosityJourney } from '../../types/schema';
 import { EXTRA_QUESTION_LINKS } from './questionLinks';
 
 export interface TextbookChapterMeta {
@@ -12,6 +12,12 @@ export interface TextbookChapterMeta {
  * Opening a chapter or lesson downloads ONLY that single chapter's prose chunk,
  * keeping initial entry JS lean as the textbook scales past 150,000 words.
  */
+type CuriosityPack = Record<string, CuriosityJourney>;
+
+const CURIOSITY_PACKS: Record<string, () => Promise<CuriosityPack>> = {
+  CH01: async () => (await import('../curiosity/ch01')).CH01_CURIOSITY,
+};
+
 const CHAPTER_PACKS: Record<string, () => Promise<ConceptLesson[]>> = {
   CH01: async () => (await import('./ch01')).CH01_LESSONS,
   CH02: async () => (await import('./ch02')).CH02_LESSONS,
@@ -42,16 +48,26 @@ export function hasTextbookPack(chapterId: string): boolean {
 }
 
 export async function loadLessonsForChapter(chapterId: string): Promise<ConceptLesson[]> {
-  const loader = CHAPTER_PACKS[chapterId.toUpperCase()];
+  const normalizedId = chapterId.toUpperCase();
+  const loader = CHAPTER_PACKS[normalizedId];
   if (!loader) return [];
-  const raw = await loader();
+  const curiosityLoader = CURIOSITY_PACKS[normalizedId];
+  const [raw, curiosity] = await Promise.all([
+    loader(),
+    curiosityLoader ? curiosityLoader() : Promise.resolve<CuriosityPack>({}),
+  ]);
   return raw.map((lesson) => {
     const extra = EXTRA_QUESTION_LINKS[lesson.id];
-    if (!extra || extra.length === 0) return lesson;
-    const merged = Array.from(new Set([...lesson.linkedQuestionIds, ...extra]));
-    return merged.length === lesson.linkedQuestionIds.length
-      ? lesson
-      : { ...lesson, linkedQuestionIds: merged };
+    const merged = extra?.length
+      ? Array.from(new Set([...lesson.linkedQuestionIds, ...extra]))
+      : lesson.linkedQuestionIds;
+    const journey = curiosity[lesson.id];
+    if (!journey && merged.length === lesson.linkedQuestionIds.length) return lesson;
+    return {
+      ...lesson,
+      ...(journey ? { curiosity: journey } : {}),
+      ...(merged.length !== lesson.linkedQuestionIds.length ? { linkedQuestionIds: merged } : {}),
+    };
   });
 }
 
@@ -84,6 +100,7 @@ export function estimateLessonWords(lesson: ConceptLesson): number {
     syntax: lesson.syntax,
     analogy: lesson.analogy,
     doodle: lesson.doodle ? { speech: lesson.doodle.speech, caption: lesson.doodle.caption } : undefined,
+    curiosity: lesson.curiosity,
     exampleCaptions: lesson.examples.map((e) => [e.label, e.caption, e.annotations?.map((a) => [a.note, a.stateDelta])]),
     manualTrace: lesson.manualTrace,
     whenToUse: lesson.whenToUse,

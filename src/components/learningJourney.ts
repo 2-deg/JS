@@ -72,6 +72,7 @@ export function renderLessonJourneyNav(lesson: ConceptLesson, hasPractice: boole
     { href: '#lesson-engineering', label: 'Investigate' },
     { href: '#lesson-connections', label: 'Connect' },
   ];
+  if (lesson.curiosity) items.splice(1, 0, { href: '#lesson-curiosity', label: 'Explore' });
   if (hasPractice) items.splice(4, 0, { href: '#lesson-practice', label: 'Practise' });
 
   return h(

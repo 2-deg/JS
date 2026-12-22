@@ -12,8 +12,8 @@ export const CH13B_LESSONS: ConceptLesson[] = [
     standardsTags: ['Community Pattern', 'W3C'],
     prerequisites: ['LES-13-01'],
     openingProblem: {
-      scenario: 'All 56 Vitest/jsdom tests pass green — yet in a real phone browser, a fixed bottom bar overlaps the Submit button and the Service Worker fails to serve offline!',
-      question: 'Why did 100% passing jsdom tests completely miss CSS overlap and Service Worker behavior?',
+      scenario: 'A suite of Vitest/jsdom tests passes green — yet in a real phone browser, a fixed bottom bar overlaps the Submit button and the Service Worker fails to serve offline!',
+      question: 'Why did passing jsdom tests miss CSS overlap and Service Worker behavior?',
       reveal: '**jsdom** simulates JavaScript DOM APIs inside Node without a real CSS layout engine, GPU compositor, real fonts, CSP enforcement, or Service Worker lifecycle! You need layered confidence — static checks + unit + jsdom integration + focused real-browser Playwright E2E.',
     },
     whatItIs: 'A balanced verification suite layers four complementary tools: (1) **Static Guards** (`tsc --noEmit`, sink/CSP scanners), (2) **Pure Unit Tests** (millisecond math, parsers, DAG checks), (3) **Integration / DOM Tests** (jsdom clicks, ARIA state, storage round-trips), and (4) **End-to-End Real Browser Tests** (Playwright checking real layout, keyboard focus, CSP headers, and offline reload).',
@@ -63,7 +63,7 @@ Chromium VERIFIES: CSS overlap/sticky layout, fonts, real SW offline, CSP blocks
     alternatives: [{ name: 'Vitest Browser Mode / Playwright Component Testing', tradeoffs: 'Executes component tests inside real Chromium when CSS geometry or layout APIs matter.' }],
     commonMistakes: ['Claiming passing unit/jsdom tests prove visual layout, mobile overflow, or real offline Service Worker behavior.', 'Writing assertions coupled to internal private variables instead of user-visible text/ARIA roles.'],
     edgeCases: ['Mocking too aggressively makes tests pass while the real integration contract is completely broken!'],
-    realWorldUse: 'Trace runs `tsc`, `validate-content.mjs` (sink/CSP/DAG/668-Q guard), `56` Vitest unit/jsdom/VM tests, and ships `e2e/trace.spec.ts`.',
+    realWorldUse: 'Trace runs `tsc`, `validate-content.mjs` (sink/CSP/DAG/question/source guards), its Vitest suites, and ships `e2e/trace.spec.ts` for real-browser CI.',
     revisionSummary: ['Layer Static → Unit → jsdom Integration → Real-Browser E2E.', 'Test user-observable behavior & ARIA state, not internal implementation details.', 'Stay honest about what jsdom cannot test (layout, SW, CSP, fonts).'],
     linkedQuestionIds: [],
     sources: ['SRC-W3C', 'SRC-MDN'],
@@ -81,7 +81,7 @@ Chromium VERIFIES: CSS overlap/sticky layout, fonts, real SW offline, CSP blocks
     openingProblem: {
       scenario: 'A search-debounce test passes 9 times out of 10 on a fast laptop and fails intermittently on CI because it sleeps `await sleep(220)` for a 200ms timer!',
       question: 'Why are real-clock `sleep()` calls the #1 source of flaky test suites?',
-      reveal: 'CI CPU load fluctuates! When the scheduler stalls 40ms, `220ms` fires before the timer settles. **Fake timers**, **injected clocks/RNG**, and **awaiting real observable state** make tests 100% deterministic and instantaneous!',
+      reveal: 'Wall-clock sleeps assume timer ordering and machine speed. Advance **fake timers** explicitly, inject clocks/RNG, or await the observable state instead of guessing a timing margin!',
     },
     whatItIs: 'Test suites stay trustworthy only when they are **repeatable** — identical code always yields identical pass/fail results. Key techniques: **Dependency Injection** (`nowFn`, `rng`, `storage`), **Fake Timers** (`vi.useFakeTimers()`), **Stubs/Fakes** (in-memory `Map` replacing real `fetch`/storage), and **Regression Tests** written directly from real discovered bugs.',
     whyItExists: 'One flaky test trains developers to ignore red CI banners — eventually letting real broken commits slip straight into production!',

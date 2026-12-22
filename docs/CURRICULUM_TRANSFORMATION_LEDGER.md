@@ -2,9 +2,9 @@
 
 **Branch:** `arena/c5b23793-js`
 
-**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review; CT-04 — CH01 exploratory story, scene, and visual integration; CT-05 — CH02 curation and full-curriculum guided journeys; CT-06 — individual CH03–CH18 research-led transformation
+**Phases:** CT-01 — shared chapter/lesson learning-journey infrastructure; CT-02 — all-chapter synthesis and transition layer; CT-03 — CH01 technical-accuracy review; CT-04 — CH01 exploratory story, scene, and visual integration; CT-05 — CH02 curation and full-curriculum guided journeys; CT-06 — individual CH03–CH18 research-led transformation; CT-07 — targeted curriculum accuracy and continuity refresh
 
-**Status:** CT-01–CT-06 are implemented and verified at the content/rendering gate. CT-06 replaces the generic CH03–CH18 guided experience with 79 individually authored research-led journeys and 16 chapter arcs, using comics, timelines, galleries, comparisons, investigations, and scene players as appropriate. The original reference prose remains available for continuity; a separate line-by-line legacy-prose audit and real-browser visual QA remain pending.
+**Status:** CT-01–CT-07 are implemented and verified at the content/rendering gate. CT-06 replaces the generic CH03–CH18 guided experience with 79 individually authored research-led journeys and 16 chapter arcs. CT-07 applies targeted corrections to legacy prose, examples, and repository-specific claims without replacing that authored layer or changing the 94 lesson IDs/routes and 668 questions. A complete line-by-line legacy-prose audit and real-browser/live-HTTPS QA remain pending.
 
 ## Scope and status rules
 
@@ -99,9 +99,19 @@
 - Preserved all **94 lesson IDs, 18 chapter routes, 668 questions, simulations, projects, studios, and progress data**. The new coverage suite renders every CH03–CH18 journey and checks unique titles, explicit presentations, valid references, and format-specific DOM output.
 - `npm run build` passed typecheck, content/security validation, production build, and prerendering (**177 source files scanned, 132 diagrams, 46 route shells + 404.html**). `npm test` passed **14/14 Vitest files / 66/66 tests**.
 
+## CT-07 targeted accuracy and continuity refresh
+
+- Applied targeted corrections to legacy prose and examples across CH04–CH18, plus the shared footer, Trace LMS studio, studio summary, glossary entry, and diagram metadata. The work is intentionally a continuity/accuracy refresh, not a wholesale rewrite or a claim that every legacy section has been independently re-verified.
+- Corrected numeric sorting, Map/Set and weak-collection behavior, closure retention, event-loop/microtask scheduling, promise rejection and abort semantics, `postMessage` sender checks, prototype-pollution guidance, Core Web Vitals measurement, Node/libuv scheduling, telemetry allowlisting, and Service Worker cache/update behavior.
+- Reconciled proposal language with the current TC39 registry: finished proposals have expected publication years, while Decorators and other active Stage 2.7 proposals remain distinct. Runtime support is checked separately; no blanket Stage 4/runtime-availability claim is made.
+- Verified the real data inventory: **18 chapters, 94 lessons, 21 projects (`P01`–`P21`), 18 studios, 132 diagrams (19 core + 113 extra), 62 visualizers, 54 storyboards/162 panels, 266 glossary terms, and 668 questions**. All existing IDs, routes, simulations, projects, studios, and progress data remain preserved.
+- Ran targeted Node `v22.22.3` probes for the changed JSON, sorting, Set/Map, and telemetry examples. The full legacy `verified_node_v22` label set was not rerun; browser-only examples remain labeled as specification-reasoned rather than visually/runtime verified.
+- Final `npm run check` passed: typecheck, content/security validation, **182 modules**, **46 route shells + `404.html`**, Service Worker manifest **`tracejs-static-78fe785558d6` with 128 hashed assets**, and **14/14 Vitest files / 66/66 tests**. Entry JS measured **36.00 kB raw / 11.82 kB gzip**; CSS measured **65.88 kB raw / 14.12 kB gzip**.
+- `npm audit --omit=dev` reported **0 vulnerabilities**. The built preview on port **4176** returned **200** for 13 sampled routes, and `scripts/verify-headers.mjs` passed local HTTP security-header checks. HSTS and live HTTPS behavior remain unverified.
+
 ## Remaining and blocked
 
-- The new CT-06 journeys are complete, but the original legacy textbook prose still needs a separate line-by-line technical-accuracy, prose-quality, narrative-continuity, and duplication audit. The new exploratory layer does not claim to rewrite or re-verify every legacy reference section.
+- CT-06 journeys are complete, and CT-07 applied targeted legacy-prose corrections. The original textbook prose still needs a separate line-by-line technical-accuracy, prose-quality, narrative-continuity, and duplication audit; neither phase claims to rewrite or re-verify every legacy reference section.
 - Real-browser mobile/desktop screenshots, keyboard/focus testing, overflow testing, and live HTTPS/header verification remain **pending/blocked by the sandbox's `NO_CHROMIUM_BINARY` limitation and lack of a live HTTPS deployment**. jsdom rendering and preview HTTP checks are not visual QA.
-- Deferred legacy items remain: `conceptDiagram.ts` routes `layout: 'state'` through `buildFlowSvg`; legacy `verified_node_v22` labels were not rerun; 407 cross-cutting questions remain chapter-level; the Decorators comment in `src/data/sources.ts` remains cleanup.
-- No push, merge, or deployment has been performed for this phase.
+- Deferred legacy items remain: `conceptDiagram.ts` routes `layout: 'state'` through `buildFlowSvg`; the full legacy `verified_node_v22` label set was not rerun; 407 cross-cutting questions remain chapter-level; the Decorators comment in `src/data/sources.ts` remains cleanup.
+- CT-07 changes are committed locally on this branch; no push, merge, or deployment has been performed.

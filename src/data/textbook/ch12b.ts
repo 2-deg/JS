@@ -88,7 +88,7 @@ console.log(rows.map((r) => \`\${r.sku}:\${r.qty}\`).join(' | '));`,
     },
     whatItIs: 'Git tracks project history as a **Directed Acyclic Graph (DAG)** of immutable commit snapshots across four zones: **Working Tree** → **Staging Area (Index)** (`git add`) → **Local Repository** (`git commit`) → **Remote Branch / Pull Request**. Branches are just cheap movable pointers to commits.',
     whyItExists: 'Clean history acts as living documentation: `git log` explains *why* decisions happened, `git revert` undoes one bad change safely, and focused PRs catch security/edge-case bugs far faster.',
-    internals: 'Every commit SHA hashes its file tree, parent SHA(s), author, timestamp, and message — changing any historical byte changes every descendant SHA. That is why you should **never force-push/rewrite shared branches** teammates already pulled.',
+    internals: 'Every commit object hashes its file tree, parent commit ID(s), author/committer metadata, and message — changing a historical commit changes its descendants. Avoid rewriting branches teammates already pulled; if a rewrite is necessary, coordinate it explicitly (for example with `git push --force-with-lease`).',
     examples: [
       {
         id: 'EX-L12-03-A',
@@ -145,11 +145,11 @@ git revert <sha>    # safe non-destructive undo on shared branches`,
     openingProblem: {
       scenario: 'Adding a single `formatDate()` helper from a massive utility library adds 320 kB gzip to the landing page, even though 99% of the library is never called!',
       question: 'Why did the bundler fail to drop the unused 99% of the library during production build?',
-      reveal: '**Tree-shaking** relies on **static ES Module `import`/`export`** syntax and pure side-effect-free modules! CommonJS `require()` or top-level side effects block dead-code elimination.',
+      reveal: '**Tree-shaking** relies on static ES Module `import`/`export` syntax and information that modules are side-effect-free. CommonJS and unannotated top-level side effects can limit what a bundler can prove is unused.',
     },
     whatItIs: 'Modern build tools (**Vite / Rollup / esbuild / Webpack**) trace your static ESM import graph, drop unused exports (**tree-shaking**), split lazy `import("./ch05.ts")` routes into on-demand **chunks**, minify syntax, append content **hashes** (`index-BqUKCleD.js`), and emit optional **Source Maps** linking minified lines back to source.',
-    whyItExists: 'Sending all 18 chapters + 668 questions + 18 studios on first load would force mobile learners to wait for ~1 MB of JS before seeing the home page — Trace lazy-splits everything so the entry bundle stays **`27.78 kB` gzip!**',
-    internals: 'Content-hash filenames make `Cache-Control: public, max-age=31536000, immutable` 100% safe because changing 1 character produces a brand-new URL. Environment variables prefixed `VITE_*` are **publicly embedded in browser JS** — NEVER put secret server API keys inside them!',
+    whyItExists: 'Sending every chapter, question, and studio on first load would unnecessarily delay the initial page. Trace lazy-loads those packs so learners download only the content they need.',
+    internals: 'Content-hash filenames make long-lived immutable caching appropriate when every changed asset gets a new URL and HTML/Service Worker references are revalidated. Environment variables prefixed `VITE_*` are **embedded in browser JS** and are public — never put server secrets inside them!',
     examples: [
       {
         id: 'EX-L12-04-A',
@@ -158,14 +158,20 @@ git revert <sha>    # safe non-destructive undo on shared branches`,
         language: 'js',
         runtimeLabel: 'Vite / Rollup ESM',
         verification: 'spec_reasoned_browser',
-        code: `async function openChapter(chapterId) {
-  // Bundler splits each module into a separate lazy chunk automatically!
-  const mod = await import(\`./chapters/\${chapterId}.js\`);
-  return mod.CHAPTER_DATA;
+        code: `const chapterLoaders = {
+  CH01: () => import('./ch01').then((mod) => mod.CH01_LESSONS),
+  CH02: () => import('./ch02').then((mod) => mod.CH02_LESSONS),
+};
+async function openChapter(chapterId) {
+  const load = chapterLoaders[chapterId];
+  if (!load) throw new RangeError('Unknown chapter');
+  return load();
 }`,
-        caption: 'Only the single chapter a learner actually opens gets downloaded over the network.',
+        caption: 'Explicit static imports let the bundler create lazy chunks; only the selected chapter is requested when its loader runs.',
         annotations: [
-          { line: 3, note: 'Static path prefix lets Vite discover and hash all matching chunk files at build time.' },
+          { line: 2, note: 'Each literal dynamic import is discoverable by the bundler and becomes a separate chunk.' },
+          { line: 6, note: 'Selects a loader from the explicit map instead of interpolating an arbitrary runtime string into a module specifier.' },
+          { line: 7, note: 'Reject unknown chapter IDs instead of requesting an unintended path.' },
         ],
       },
       {
@@ -183,13 +189,13 @@ UNSAFE in client bundle: VITE_PAYMENT_SECRET_KEY=sk_live_...  (EXPOSED!)`,
         ],
       },
     ],
-    whenToUse: ['Static named ESM exports, route/feature dynamic `import()`, content-hashed output + private source maps sent only to error monitoring.'],
-    whenNotToUse: ['Never import an entire barrel/monolith library when you only need 1 tiny native Web API (`Intl.DateTimeFormat`, `structuredClone`, `crypto.randomUUID`).'],
+    whenToUse: ['Static named ESM exports, route/feature dynamic `import()`, content-hashed output, and a deliberate source-map distribution policy (often restricted to error monitoring).'],
+    whenNotToUse: ['Avoid importing an entire utility barrel when only one function is needed; verify tree-shaking and module side effects rather than assuming.'],
     alternatives: [{ name: 'Native browser ESM + import maps', tradeoffs: 'Zero bundler needed for small tools/prototypes, though waterfalls and compression trade off on very large apps.' }],
     commonMistakes: ['Putting private API keys in `VITE_*` / `NEXT_PUBLIC_*` frontend env vars.', 'Shipping un-hashed `app.js` with long `max-age` caching (users stay broken on stale builds!).'],
     edgeCases: ['Re-exporting unused heavy code with side effects at top level can defeat tree-shaking unless `"sideEffects": false` is accurately declared.'],
-    realWorldUse: 'Trace’s own Vite production build produces 70+ small lazy chunks keeping first load at `27.78 kB` gzip.',
-    revisionSummary: ['Tree-shaking requires static ESM + side-effect-free modules.', 'Lazy `import()` cuts initial page JS dramatically.', 'Frontend env vars are ALWAYS public — never embed server secrets!'],
+    realWorldUse: 'Trace’s Vite production build lazy-loads chapter, question, and studio modules; inspect the generated chunks and gzip sizes for your own deployment.',
+    revisionSummary: ['Tree-shaking works best with static ESM and accurate side-effect metadata.', 'Lazy `import()` can reduce initial page JS.', 'Client-exposed env vars are public — never embed server secrets!'],
     linkedQuestionIds: [],
     sources: ['SRC-ECMA262', 'SRC-WEBDEV', 'SRC-MDN'],
   },

@@ -18,7 +18,7 @@ export const CH12_LESSONS: ConceptLesson[] = [
     },
     whatItIs: 'Professional JavaScript lives inside a rich ecosystem beyond the browser:\n- **Server Runtimes:** **Node.js** (ubiquitous ecosystem, libuv event loop, `node:fs`/`node:http`/`node:test`), **Deno** (secure-by-default permissions, native TS/URL imports), and **Bun** (Zig/JSC fast runtime + bundler).\n- **Package Management (`npm`/`pnpm`/`yarn`):** `package.json` declares `dependencies` (runtime) vs `devDependencies` (build/test); the **lockfile** (`package-lock.json`) pins exact transitive versions and SHA integrity hashes — run `npm ci` in CI!\n- **Git Workflow:** Track cohesive units of change on branches (`git status`, `git diff`, `git add`, `git commit`, rebase/merge carefully, inspect `git log --oneline`).\n- **ESLint + Prettier + Bundlers (Vite/esbuild/Rollup):** ESLint catches *logic bugs* (`no-unused-vars`, `eqeqeq`, `no-eval`); Prettier formats *layout*; Vite bundles ESM for production with hashing and tree-shaking.',
     whyItExists: 'Without lockfiles, a silent patch release inside a transitive package can break production overnight. Without ESLint + Prettier + Git atomic commits, debugging regressions turns into hunting through 2,000-line diffs.',
-    internals: '`npm audit` compares your lockfile dependency graph against known CVE advisories — keeping zero runtime `dependencies` (like Trace’s static zero-runtime build!) shrinks your supply-chain attack surface dramatically. Inside Vite, dev mode serves unbundled native ESM for instant HMR while production builds use Rollup/Rolldown to concatenate, tree-shake dead exports, and content-hash filenames (`index-ChwLjyv4.js`) for safe long-lived HTTP caching.',
+    internals: '`npm audit` compares your lockfile dependency graph against known advisories; fewer unnecessary runtime dependencies can reduce supply-chain exposure, but auditing is not a guarantee of safety. Vite dev mode serves native ESM for HMR, while production builds can tree-shake provable unused exports and content-hash filenames so changed assets receive new URLs. Long-lived immutable caching still requires correct HTML/Service Worker revalidation.',
     examples: [
       {
         id: 'EX-L12-01-A',
@@ -35,7 +35,7 @@ npm test                # Vitest unit/regression suite
 git diff --stat         # inspect scope before committing atomically`,
         caption: 'Treat typecheck + lint + security scan + build + tests as one single repeatable CI gate (`npm run check`).',
         annotations: [
-          { line: 1, note: 'Unlike npm install, npm ci wipes node_modules and reproduces package-lock.json byte-for-byte.' },
+          { line: 1, note: 'npm ci removes node_modules and installs the locked dependency tree; it fails when package.json and the lockfile are out of sync and does not rewrite the lockfile.' },
           { line: 2, note: 'Catches mismatched prop names, null risks, and invalid literal unions before runtime.' },
           { line: 3, note: 'Custom guard rails catch forbidden sinks (`innerHTML`, `eval`) automatically.' },
           { line: 4, note: 'Produces fingerprinted immutable assets safe for CDN caching.' },
@@ -54,7 +54,7 @@ git diff --stat         # inspect scope before committing atomically`,
       'Never run `npm install` blindly from random tutorials without inspecting package downloads/maintenance (supply-chain risk!).',
     ],
     alternatives: [
-      { name: 'Biome / Oxlint', tradeoffs: 'Single Rust-based formatter + linter delivering orders-of-magnitude faster CI checks than separate JS tools.' },
+      { name: 'Biome / Oxlint', tradeoffs: 'A Rust-based formatter/linter can reduce tooling to one package; benchmark CI and verify rule parity before migrating.' },
     ],
     commonMistakes: [
       'Using `git add .` blindly and accidentally committing `.env`, debug screenshots, or scratch logs.',

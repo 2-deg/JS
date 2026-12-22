@@ -254,10 +254,10 @@ export const EXTRA_STUDIO_DIAGRAMS: ConceptDiagramSpec[] = [
     chapterId: 'CH12',
     title: 'ST-16 Trace Static Zero-Execution Architecture',
     layout: 'layers',
-    objective: 'See how Trace ships 48+ lessons, 668 Qs, and 60+ visualizers with zero backend or eval.',
+    objective: 'See how Trace ships 94 lessons, 668 questions, and 62 visualizers without a backend or learner code execution.',
     nodes: [
       { id: 'l1', label: 'Zero-Execution DOM + Sink Guard', sub: 'createElement/textContent + CI scan', tone: 'teal' },
-      { id: 'l2', label: 'Lazy Per-Chapter & Studio Chunks', sub: 'dynamic import() -> ~27.8 kB gzip entry', tone: 'core' },
+      { id: 'l2', label: 'Lazy Per-Chapter & Studio Chunks', sub: 'dynamic import() -> measure route downloads', tone: 'core' },
       { id: 'l3', label: 'SHA-256 SW Manifest + Prerendered Shells', sub: 'Offline cache + deep-link 200 HTML', tone: 'browser' },
       { id: 'l4', label: 'Local-Only Mastery Store', sub: 'try/catch localStorage (zero accounts)', tone: 'warn' },
     ],

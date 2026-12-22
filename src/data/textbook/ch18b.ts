@@ -18,28 +18,28 @@ export const CH18B_LESSONS: ConceptLesson[] = [
     },
     whatItIs: 'Shipping software safely does not end when `npm run build` exits 0! Production readiness combines: (1) **Pre-deploy gates** (types, sink/CSP guards, tests, dependency audit), (2) **Runtime observability** (JS errors, `securitypolicyviolation` reports, field Core Web Vitals p75), (3) **Feature flags** decoupling deploy from launch, and (4) **Tested rollback** restoring the previous immutable artifact in seconds.',
     whyItExists: 'Even world-class teams ship bugs occasionally — mature engineering optimizes *detection time* and *recovery speed* rather than pretending perfection exists.',
-    internals: 'Because content-hashed artifacts (`/assets/app-HASH.js`) remain immutable, rolling back simply flips the CDN/host pointer back to the previous release snapshot (plus serving updated `index.html` & `sw.js` with `no-cache` so users receive the revert promptly!). Never log secrets, PANs, passwords, or private emails inside telemetry payloads.',
+    internals: 'Content-hashed artifacts (`/assets/app-HASH.js`) can remain immutable while the host points to a previous release snapshot. Entry documents and Service Worker updates still need revalidation and testing so clients actually receive the rollback. Never log secrets, PANs, passwords, or private emails inside telemetry payloads.',
     examples: [
       {
         id: 'EX-L18-02-A',
-        label: 'Safe Telemetry Event Redactor (Strips Sensitive Keys)',
+        label: 'Telemetry Allowlist Instead of a Sensitive-Key Denylist',
         role: 'realistic',
         language: 'js',
         runtimeLabel: 'Node v22',
         verification: 'verified_node_v22',
-        code: `const REDACT = new Set(['password', 'token', 'authorization', 'cvv', 'email']);
-function sanitizeTelemetry(obj) {
-  const out = {};
-  for (const [k, v] of Object.entries(obj)) {
-    out[k] = REDACT.has(k.toLowerCase()) ? '[REDACTED]' : v;
-  }
-  return out;
+        code: `const ALLOWED_EVENTS = new Set(['checkout_started', 'checkout_failed']);
+function sanitizeTelemetry(event) {
+  if (!ALLOWED_EVENTS.has(event.name)) return null;
+  const status = typeof event.status === 'number' && Number.isFinite(event.status) ? event.status : null;
+  return { name: event.name, status };
 }
-console.log(sanitizeTelemetry({ route: '/checkout', status: 503, token: 'secret_99' }));`,
-        expectedOutput: "{ route: '/checkout', status: 503, token: '[REDACTED]' }",
-        caption: 'Always scrub secrets/PII before sending client errors or diagnostic payloads to any external collector!',
+console.log(sanitizeTelemetry({ name: 'checkout_failed', status: 503, token: 'secret_99' }));`,
+        expectedOutput: "{ name: 'checkout_failed', status: 503 }",
+        caption: 'Emit only allowlisted event names and explicitly selected safe fields. A denylist of sensitive key names can miss nested payloads, alternate names, and values hidden inside otherwise safe-looking strings.',
         annotations: [
-          { line: 5, note: 'Lowercasing catches `Authorization`, `authorization`, and `TOKEN` consistently.' },
+          { line: 3, note: 'Reject event names that are not part of the telemetry contract.' },
+          { line: 4, note: 'Validate field types and values; an allowlisted field can still contain sensitive data.' },
+          { line: 5, note: 'Construct a new payload with selected fields instead of forwarding the original object.' },
         ],
       },
       {
@@ -51,19 +51,19 @@ console.log(sanitizeTelemetry({ route: '/checkout', status: 503, token: 'secret_
         verification: 'spec_reasoned_browser',
         code: `1. tsc --noEmit                  -> strict static type safety
 2. node scripts/validate-content -> zero eval/innerHTML, CSP, DAG, 668 Qs, sources
-3. vite build + prerender        -> hashed chunks + SW SHA-256 + 46 HTML shells
-4. vitest run                    -> unit, jsdom DOM, SW, headers & VM solution tests
+3. vite build + prerender        -> hashed chunks + SW SHA-256 manifest + HTML shells
+4. vitest run                    -> automated unit, DOM, SW, header & solution tests
 5. (outside sandbox) Playwright  -> real Chromium E2E, mobile overflow & HTTPS HSTS`,
-        caption: 'Honest release discipline documents Step 5 explicitly whenever a sandbox lacks Chromium rather than skipping silently.',
+        caption: 'Keep real-browser and live-HTTPS checks explicit when a local sandbox cannot run them rather than treating automated tests as visual QA.',
         annotations: [
-          { line: 5, note: 'Documented transparently in `docs/DEPLOYMENT.md` and `docs/TRACE21_FINAL_AUDIT.md`.' },
+          { line: 5, note: 'Record these external checks and their evidence in the deployment documentation.' },
         ],
       },
     ],
     whenToUse: ['Every public web deployment: gate CI, hash assets, scrub logs, revalidate HTML/SW, rehearse rollback BEFORE incidents happen.'],
     whenNotToUse: ['Never ship raw unredacted form payloads or `localStorage` dumps to error-tracking dashboards!'],
-    alternatives: [{ name: 'Blue/Green or Canary percentage rollouts', tradeoffs: 'Route 1% → 10% → 100% traffic to catch regressions before all users hit them.' }],
-    commonMistakes: ['Testing builds only on `localhost` without testing SPA deep links (`/studios/youtube` refresh!) or `Cache-Control: no-cache` on `sw.js`.'],
+    alternatives: [{ name: 'Blue/Green or Canary rollouts', tradeoffs: 'Shift a chosen percentage of traffic in stages to catch regressions before every user is affected.' }],
+    commonMistakes: ['Testing only on `localhost` without refreshing SPA deep links or checking `Cache-Control` on `sw.js`.'],
     edgeCases: ['Rolling back a Service Worker release requires deploying a **new** `sw.js` hash containing the previous asset list (or unregistering cleanly) — users already holding a broken `sw.js` need a revalidated fetch!'],
     realWorldUse: 'Trace’s own `docs/DEPLOYMENT.md` rollback runbook, `scripts/verify-headers.mjs`, and `npm run check`.',
     revisionSummary: ['Gate builds with types, sink scans, tests, and audits.', 'Scrub PII/tokens before emitting error telemetry.', 'Rehearse fast immutable rollbacks (keep `index.html` & `sw.js` `no-cache`).'],
@@ -128,13 +128,13 @@ console.log(computeServerQuote([{ skuId: 'case', qty: 2, price: 1 }]));`,
 [ ] 4. Full keyboard navigation, focus restore, ARIA & semantic HTML
 [ ] 5. Lazy chunks, explicit image sizes, bounded caches & clean teardown
 [ ] 6. Automated static + unit + integration + real-browser E2E gates`,
-        caption: 'Apply this exact checklist to every project (`P01`–`P21`) and every studio walkthrough (`ST-01`–`ST-18`)!',
+        caption: 'Apply this checklist to each project (`P01`–`P21`) and studio walkthrough (`ST-01`–`ST-18`).',
         annotations: [
           { line: 1, note: 'All 18 Engineering Studios in Trace apply these exact pillars end-to-end.' },
         ],
       },
     ],
-    whenToUse: ['Every production design review, technical interview design prompt, and capstone project (`P15`–`P21`).'],
+    whenToUse: ['Every production design review, technical interview design prompt, or capstone project (`P01`–`P21`).'],
     whenNotToUse: ['Never equate "hiding a button in CSS" with authorization security!'],
     alternatives: [{ name: 'Pure local-first apps (like Trace itself!)', tradeoffs: 'Zero multi-user trust boundary needed because there is no server DB, auth, or payment state — just clearly document that progress is local-device only.' }],
     commonMistakes: ['Trusting `qty` sign (allowing negative cart quantities!), trusting URL `?status=paid`, or trusting client countdown timers to unlock sales.'],

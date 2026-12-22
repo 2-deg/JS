@@ -20,12 +20,13 @@
 - `docs/Javascript_Complete_Master_Research.md` — Primary master specification (*preserved untouched*)
 - `docs/JavaScript_Master_Research_Prompt.md` — Original user research prompt (*preserved untouched*)
 
-## Current CT-06 verified snapshot (`arena/c5b23793-js`)
+## Current CT-07 verified snapshot (`arena/c5b23793-js`)
 
-- **Curriculum experience:** 18 chapters and 94 lessons, with preserved CH01/CH02 handcrafted work and individual research-led journeys for every CH03–CH18 lesson plus 16 chapter arcs. Six presentation families are supported, with optional predefined lab playback.
-- **Content and visuals:** 132 diagrams (19 core + 113 extra), 668 questions, 36 sources, and all existing simulations, projects, studios, and progress data preserved. Content validation scans 177 source files and reports zero broken static hrefs.
-- **Verification:** `npm run build` passes typecheck, content/security validation, production build, and 46 prerendered route shells plus `404.html`; `npm test` passes **14/14 files, 66/66 tests**.
-- **Honest blockers:** legacy textbook prose still needs a separate line-by-line audit; real-browser mobile/desktop visual, keyboard/focus, overflow, and live HTTPS verification remain pending because of `NO_CHROMIUM_BINARY` and no live HTTPS deployment. See `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`.
+- **Curriculum experience:** 18 chapters and 94 lessons, with preserved CH01/CH02 handcrafted work and individual research-led journeys for every CH03–CH18 lesson plus 16 chapter arcs. CT-07 applies targeted accuracy and continuity corrections without replacing the authored journey layer.
+- **Content and visuals:** 132 diagrams (19 core + 113 extra), 668 questions, 36 sources, 21 projects (`P01`–`P21`), 18 studios, 62 visualizers, 54 storyboards with 162 panels, and 266 glossary terms. Content validation scans 177 source files and reports zero broken static hrefs.
+- **Verification:** `npm run check` passes typecheck, content/security validation, production build/prerender, and **14/14 Vitest files / 66/66 tests**. The build transforms **182 modules**, writes **46 route shells + `404.html`**, and injects Service Worker manifest **`tracejs-static-78fe785558d6` with 128 hashed assets**. Entry JS is **36.00 kB raw / 11.82 kB gzip**; CSS is **65.88 kB raw / 14.12 kB gzip**.
+- **Local release checks:** `npm audit --omit=dev` reports **0 vulnerabilities**. The built preview on port **4176** returned **200** for 13 sampled routes, and `scripts/verify-headers.mjs` passed local HTTP header checks. These are HTTP/jsdom checks, not visual QA.
+- **Honest blockers:** CT-07 is a targeted refresh, not a completed line-by-line rewrite of every legacy prose section. Real-browser mobile/desktop visual, keyboard/focus, overflow, and live HTTPS/HSTS verification remain pending because of `NO_CHROMIUM_BINARY` and no live HTTPS deployment. See `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`.
 
 ## Historical verified snapshot (`arena/671cd6f7-js` — TRACE 2.1)
 
@@ -57,6 +58,8 @@
 - [x] **CT-04 — CH01 exploratory story and visual integration** — added a distinct curiosity journey to all seven CH01 lessons, a six-scene chapter arc, accessible scene controls, exploration prompts and failure paths, and 11 new diagrams (112 total). Added RFC 9110/RFC 9114 sources (36 total) and focused interaction/content tests. `npm run build` passed (154 source files, 46 route shells + 404.html); `npm test` passed **14/14 files, 62/62 tests**. CH02–CH18 still need the same integrated transformation; real-browser visual QA remains blocked by `NO_CHROMIUM_BINARY`. See `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`.
 - [x] **CT-05 — CH02 curation and full-curriculum guided journeys** — added eight handcrafted CH02 journeys, six new diagrams, and targeted accuracy fixes. Added a content-grounded guided journey for the 79 CH03–CH18 lessons and 16 chapter arcs, so all **94 lessons and 18 chapters** now render exploratory journeys. Core and extended diagrams are supported without duplicate visuals. `npm run build` passed (157 source files, 118 diagrams, 46 route shells + 404.html); `npm test` passed **14/14 files, 64/64 tests**. CH03–CH18 still need independent technical/prose review; real-browser visual QA remains blocked by `NO_CHROMIUM_BINARY`. See `docs/CURRICULUM_TRANSFORMATION_LEDGER.md`.
 - [x] **CT-06 — Individual CH03–CH18 research-led transformation** — replaced the generic guided experience for all **79 remaining lessons** with individually authored journeys and 16 chapter arcs. Added comics, timelines, galleries, comparison boards, investigation boards, optional real lab playback, and 14 new diagrams (**132 total**). Researched current iterator, Unicode, collection, regex, Temporal, JSON, weak-reference, containment, and service-worker material and recorded accuracy corrections in the ledger. Preserved all lesson IDs, routes, **668 questions**, simulations, projects, studios, and progress data. `npm run build` passed (**177 source files, 46 route shells + 404.html**); `npm test` passed **14/14 files, 66/66 tests**. Legacy prose audit and real-browser visual QA remain separately pending (`NO_CHROMIUM_BINARY`).
+
+- [x] **CT-07 — Targeted curriculum accuracy and continuity refresh** — corrected numeric sorting, Map/Set and weak-collection semantics, closure retention, event-loop scheduling, async rejection/cancellation wording, security boundaries, Core Web Vitals, Node/libuv, proposal-stage classification, telemetry allowlisting, and stale project/diagram/bundle references. Preserved all **18 chapters, 94 lesson IDs/routes, 668 questions**, and existing visual/interactive data. `npm run check` passed (**182 modules, 46 route shells + `404.html`, 14/14 files, 66/66 tests**), local preview HTTP/header checks passed, and `npm audit --omit=dev` reported zero vulnerabilities. Full legacy prose review and real-browser/live-HTTPS QA remain pending.
 
 ## TRACE 2.1 Active Expansion Backlog (`arena/671cd6f7-js`, entry `035d8c5`)
 
@@ -106,9 +109,9 @@ See **`docs/TRACE21_BACKLOG.md`** for full baseline-vs-target gap reconciliation
 ```bash
 npm run dev               # Start Vite dev server on 0.0.0.0:5173 (with local security headers)
 npm run typecheck         # Strict TypeScript check
-npm run validate:content  # Validate DAG, 668 unique Qs, MCQ rationales, ALL SRC-* refs, hrefs, 19 diagrams, CSP & no-exec guard
-npm run build             # Typecheck + validate + Vite build + prerender 27 routes + inject SW asset manifest
-npm run test              # Run all 11 Vitest suites (50 tests, excl. e2e/)
+npm run validate:content  # Validate DAG, 668 unique Qs, rationales, SRC-* refs, hrefs, 132 diagrams, CSP & no-exec guard
+npm run build             # Typecheck + validate + Vite build + prerender 46 routes + 404.html + inject SW manifest
+npm run test              # Run all 14 Vitest suites (66 tests, excl. e2e/)
 npm run preview           # Preview built dist/ on 0.0.0.0:4173 (with local security headers)
 npm run check             # Full quality gate: typecheck + validate + build + test
 node scripts/verify-headers.mjs http://127.0.0.1:4173   # Verify live HTTP security headers

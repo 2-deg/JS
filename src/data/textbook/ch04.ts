@@ -109,7 +109,7 @@ console.log(result);`,
     },
     whatItIs: 'A **closure** is a function paired with its preserved outer Lexical Environment (`[[Environment]]`). Whenever an inner function outlives its creator (returned from a factory, passed to a timer, saved as a DOM event handler), JavaScript keeps the referenced outer variables alive on the heap so the inner function can keep reading **and mutating** them privately.',
     whyItExists: 'Closures enable true private state without classes (counters, caches, token holders), callback state retention (remembering which button index was clicked), memoization, debounce/throttle utilities, and functional hooks.',
-    internals: 'Modern engines (V8, SpiderMonkey, JavaScriptCore) optimize closures using *context analysis*: they only keep variables on the heap if an inner function actually captures them, freeing unreferenced locals immediately. Watch one subtle memory-leak catch though: in V8, if TWO inner closures share the same outer scope and ONE closure holds a huge unused array while the other lives forever on `window`, older engine heuristics could retain that shared scope context longer than expected — clear big unused locals or avoid nesting huge buffers beside long-lived handlers.',
+    internals: 'A closure preserves the lexical environment needed by its captured bindings. If a reachable closure can still read a captured binding that references an object, that object remains reachable; reassigning the binding can release it. Engines may optimize unused bindings, but do not rely on undocumented V8 context-retention heuristics; extract only needed values or clear references when appropriate.',
     doodle: {
       speaker: 'vault',
       mood: 'celebrate',

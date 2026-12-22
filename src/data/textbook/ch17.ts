@@ -14,11 +14,11 @@ export const CH17_LESSONS: ConceptLesson[] = [
     openingProblem: {
       scenario: 'A blog post calls Decorators "standard JavaScript" and calls Temporal "ES2026". Meanwhile, your app ships Temporal without a polyfill and crashes immediately on users’ older browsers!',
       question: 'How do you verify accurately whether a JavaScript feature is ratified, Stage 4, Stage 3, or Stage 2.7 before adopting it in production?',
-      reveal: 'Check the **exact TC39 proposal stage** and MDN Baseline / Can I Use! In 2024 TC39 inserted **Stage 2.7** (stable design, ready for tests & feedback before Stage 3 implementation lock). As verified for June 30, 2026, **ES2026** ratified exactly 7 features — while `Temporal`, `using`/`await using`, `Atomics.pause`, and `Iterator.zip` reached Stage 4 after cutoff (expected **ES2027**), and **`Decorators`** sits back at **Stage 2.7**!',
+      reveal: 'Check the **current TC39 proposal registry**, the official ECMA-262 edition, and target-runtime compatibility. The registry lists `Temporal`, Explicit Resource Management, `Atomics.pause`, and Joint Iteration (`Iterator.zip`/`zipKeyed`) as finished with expected publication in 2027; Decorators is Stage 2.7. A proposal-stage label does not prove browser support!',
     },
-    whatItIs: 'TC39 advances every ECMAScript proposal through six rigorous stages:\n- **Stage 0 (Strawperson):** Initial idea.\n- **Stage 1 (Proposal):** Problem statement, champions, and rough API sketch.\n- **Stage 2 (Draft):** Precise spec language shape.\n- **Stage 2.7 (Approved Design — added 2024):** Spec text complete; seeks real-world feedback & Test262 tests before freezing for engines.\n- **Stage 3 (Candidate):** Design frozen; browser engines implement and test in the wild.\n- **Stage 4 (Finished):** Two shipping compliant implementations + Test262 tests merged; enters the next annual ECMA-262 cutoff.\n\n**Verified Snapshot (Dec 2026 baseline):**\n- **ES2025:** Iterator Helpers, Set methods (`union`/`intersection`/`difference`), `RegExp.escape`, `Promise.try`, `Float16Array`, `RegExp` pattern modifiers, Import Attributes (`with`).\n- **ES2026 (17th Ed., ratified June 30, 2026):** `Map`/`WeakMap` `getOrInsert`/`getOrInsertComputed`, `JSON.parse` `context.source` + `JSON.rawJSON`/`isRawJSON`, `Iterator.concat`, `Uint8Array` Base64/Hex, `Math.sumPrecise`, `Error.isError`, `Array.fromAsync`.\n- **Stage 4 (Expected ES2027):** `Temporal`, Explicit Resource Management (`using` / `await using`), `Atomics.pause`, `Iterator.zip`.\n- **Stage 3:** `import defer` (deferred module evaluation).\n- **Stage 2.7:** `Decorators` (reclassified from Stage 3 in May 2026 — verify latest TC39 notes before citing), `Decorator Metadata`, `Immutable ArrayBuffers`, `ShadowRealm`, `Import Bytes`.',
+    whatItIs: 'TC39 advances proposals through stages 0, 1, 2, 2.7, 3, and 4:\n- **Stage 0 (Strawperson):** Initial idea.\n- **Stage 1 (Proposal):** Problem statement, champions, and an initial API sketch.\n- **Stage 2 (Draft):** A more precise proposal and specification shape.\n- **Stage 2.7 (Approved Design):** The design is considered stable while implementation and Test262 feedback continue.\n- **Stage 3 (Candidate):** The design is frozen pending further feedback; engines implement and test it.\n- **Stage 4 (Finished):** The proposal is ready for inclusion in an ECMAScript edition; the registry records an expected publication year.\n\n**Registry snapshot (December 2026):**\n- **Expected 2026 finished proposals include:** Upsert, JSON parse source access, Iterator Sequencing, Uint8Array Base64 conversion, `Math.sumPrecise`, `Error.isError`, and `Array.fromAsync`.\n- **Expected 2027 finished proposals include:** Temporal, Explicit Resource Management, `Atomics.pause`, and Joint Iteration.\n- **Stage 3 includes:** Deferring Module Evaluation (`import defer`).\n- **Stage 2.7 includes:** Decorators, Decorator Metadata, ESM Phase Imports, Immutable ArrayBuffers, ShadowRealm, and Import Bytes.\n\nConsult the official ECMA-262 edition for the definitive list of features actually ratified in each annual standard.',
     whyItExists: 'Distinguishing ratified standards from proposals protects production apps from betting on unstable syntax (like the three-year evolution of Decorators) and stops teams from confusing "runs in Chrome Canary" with "safe for all users today".',
-    internals: 'Every annual edition cuts off finished Stage 4 proposals around early spring (usually March), publishes the formal ECMA-262 PDF in June, and keeps Test262 as the binding cross-engine conformance contract across V8, SpiderMonkey, and JavaScriptCore. Always treat **Stage 4** as "spec finished" and **MDN Baseline / Can I Use** as "safe to ship without polyfills".',
+    internals: 'The TC39 registry tracks proposal maturity and expected publication years; the published ECMA-262 edition determines what is actually ratified. Test262 supplies conformance tests, while engine implementations determine real runtime support. Check the current registry, official edition, compatibility data, and your own Node/browser targets independently—none of them alone proves that a feature is safe to ship without a fallback.',
     examples: [
       {
         id: 'EX-L17-01-A',
@@ -71,10 +71,10 @@ function work() {
     ],
     whenToUse: [
       'Adopt ES2025/ES2026 features in production once MDN Baseline / Can I Use matches your browser/Node support policy.',
-      'Feature-detect or polyfill Stage 4 features (`Temporal`, `using`) until native rollout completes.',
+      'Use compatibility data and appropriate transforms or polyfills for features such as `Temporal` and `using` until target runtimes support them.',
     ],
     whenNotToUse: [
-      'Never ship Stage 2.7 proposals (`Decorators`, `ShadowRealm`, `Immutable ArrayBuffers`) without transpilers or explicit experimental flags — syntax can still shift!',
+      'Do not treat active proposals as production-ready. Use a transpiler, polyfill, or runtime flag only when your toolchain explicitly supports that proposal and its semantics.',
     ],
     alternatives: [
       { name: 'Polyfills & TypeScript/Babel transforms', tradeoffs: 'Unlock newer ergonomics early at the cost of extra bundle bytes and subtle spec-edge differences.' },
@@ -84,8 +84,8 @@ function work() {
       'Equating "ES2026 ratified" with "zero users on older mobile Safari/Chrome versions".',
     ],
     edgeCases: [
-      'Trace’s own prior `CH17` summary listed `Decorators` and `Immutable ArrayBuffers` as Stage 3 — corrected here to Stage 2.7 with explicit verification caveats.',
-      '`using` works strictly inside blocks/functions/modules, NOT as a bare top-level script statement inside REPL sloppiness.',
+      'Proposal repositories can contain outdated status text; use the central TC39 registry to resolve conflicting labels.',
+      'Check the exact `using` grammar and runtime/transpiler support rather than assuming a snippet will parse in every JavaScript host.',
     ],
     realWorldUse: 'Planning JS/TS migrations, evaluating Babel/SWC plugins, and answering senior standards questions accurately.',
     crossCutting: {
@@ -112,9 +112,9 @@ function work() {
     openingProblem: {
       scenario: 'A single-page dashboard starts at 45 MB RAM and climbs to 1.4 GB after users navigate between tabs 30 times. Yet JavaScript has automatic Garbage Collection — why was memory NEVER freed?',
       question: 'What exact condition prevents the garbage collector from reclaiming an object you stopped using?',
-      reveal: '**Reachability**, not "use"! As long as *any* reference chain leads from a GC root (`globalThis`, active Call Stack frames, open timers, registered DOM `addEventListener` callbacks, unclosed `Map` caches) to an object, the GC MUST keep it alive forever.',
+      reveal: '**Reachability**, not whether the code still appears to use the object. While a reference chain from a GC root (`globalThis`, active stack frames, open timers, registered listeners, or an unbounded `Map` cache) keeps an object reachable, the collector cannot reclaim it.',
     },
-    whatItIs: 'JavaScript manages heap memory automatically through tracing **Garbage Collection (GC)** built around **reachability**: starting from roots (globals, active stack frames, active event listeners/timers/Promises), engines trace all reachable object pointers and sweep away everything unreachable. Modern engines (like V8’s Orinoco) combine **Generational Collection** (short-lived young objects collected fast via Scavenger copying; long-lived survivors promoted to Old Space) with incremental/concurrent **Mark-Sweep-Compact** so pauses stay brief. Advanced **weak references** (`WeakMap`, `WeakSet`, ES2021 `WeakRef`, `FinalizationRegistry`) let caches drop entries automatically without keeping objects alive.',
+    whatItIs: 'JavaScript manages heap memory automatically through tracing **Garbage Collection (GC)** built around **reachability**: starting from roots (globals, active stack frames, active event listeners/timers/Promises), engines trace all reachable object pointers and sweep away everything unreachable. Modern engines (like V8’s Orinoco) combine **Generational Collection** (short-lived young objects collected fast via Scavenger copying; long-lived survivors promoted to Old Space) with incremental/concurrent **Mark-Sweep-Compact** so pauses stay brief. Advanced **weak references** include `WeakMap`/`WeakSet`, which avoid strongly retaining keys, and ES2021 `WeakRef`/`FinalizationRegistry`, which provide weak observation with nondeterministic timing and must not drive critical cleanup.',
     whyItExists: 'GC frees developers from manual `malloc`/`free` crashes, while understanding reachability prevents the 5 classic SPA memory leaks: forgotten timers/intervals, detached DOM nodes retained in variables/listeners, unbounded global caches (`new Map()` with no eviction), accidental closures capturing large buffers, and forgotten `AbortController`/WebSocket subscriptions.',
     internals: 'Note an engine-level distinction: ECMA-262 **does NOT specify** when or how GC runs (only observable reachability boundaries), whereas Generational Young/Old spaces and Hidden Classes/Shapes are engine implementations (V8/SpiderMonkey/JSC). Never rely on `FinalizationRegistry` callbacks for critical resource cleanup (like closing DB locks or flushing files) — GC timing is deliberately non-deterministic!',
     doodle: {
@@ -156,7 +156,7 @@ function mountWidget(el, largeDataset) {
       'Bound every cache by max size (LRU) or key lifetime (`WeakMap`).',
     ],
     whenNotToUse: [
-      'Never use `WeakRef` or `FinalizationRegistry` as ordinary control flow — use deterministic `try/finally` or Stage 4 `using` instead.',
+      'Never use `WeakRef` or `FinalizationRegistry` as ordinary control flow — use deterministic `try/finally` or `using` where the target runtime/transpiler supports it.',
     ],
     alternatives: [
       { name: 'Chrome DevTools Memory → Heap Snapshots (Retainers view)', tradeoffs: 'Take 3 snapshots (Before → Action → After GC), filter "Detached HTML", and read the Retainers chain straight to the leak.' },
@@ -170,7 +170,7 @@ function mountWidget(el, largeDataset) {
     ],
     realWorldUse: 'Long-running web apps (Gmail, Figma, Slack, dashboards) stay crisp for days by tearing down observers/listeners and bounding caches.',
     crossCutting: {
-      performance: 'High allocation churn in 60fps animation loops triggers frequent young-gen GC pauses — reuse scratch objects/buffers when profiling proves churn matters.',
+      performance: 'High allocation churn in animation loops can increase GC pressure. Reuse scratch objects or buffers only when target-engine profiling shows a benefit; collection may also be incremental or concurrent.',
     },
     linkedQuestionIds: ['MCQ-17-02', 'CONCEPT-17-02', 'QB-17-M02', 'QB-17-S01'],
     revisionSummary: [
@@ -197,7 +197,7 @@ function mountWidget(el, largeDataset) {
     },
     whatItIs: 'Reading ECMA-262 stops feeling cryptic once you understand three ideas: (1) **Abstract Operations** are spec-only helper algorithms — such as `ToPrimitive`, `ToNumber`, `ToString`, `ToPropertyKey`, `SameValue` (`Object.is`), and `SameValueZero` (`Map`/`Set`/`includes`) — explaining *exact* language edge cases. (2) **Engine Optimizations** (V8 Hidden Classes / SpiderMonkey Shapes, Inline Caches, Ignition bytecode → Maglev/Sparkplug → TurboFan optimizing JIT) accelerate predictable code where objects keep consistent property shapes and functions stay monomorphic. (3) **Realms** isolate intrinsic prototypes (`Object`, `Array`, `Error`, `Promise`) per global environment.',
     whyItExists: 'Knowing *spec invariants* separately from *V8 optimizations* stops cargo-cult myths ("always avoid `.forEach`" or "use bitwise hacks") while giving you real intuition for why deleting properties (`delete obj.x`) or randomly mixing argument types slows hot loops.',
-    internals: 'When objects share the exact same property names added in the exact same order, V8 attaches the same **Hidden Class (Map/Shape)** — allowing property reads `obj.x` to compile into a single fixed memory-offset read via an **Inline Cache (IC)**. Calling `delete obj.x` drops the object into slow dictionary mode! Note these JIT/IC internals are engine-specific (not mandated by ECMA-262), so optimize *only* after measuring real bottlenecks in DevTools Performance.',
+    internals: 'Some engines use hidden classes or shapes and inline caches to optimize property access when objects have consistent layouts. Deleting or adding properties can change those layouts, but behavior differs by engine and optimization tier; these are implementation details, not ECMA-262 guarantees. Optimize only after measuring a real bottleneck in the target runtime.',
     examples: [
       {
         id: 'EX-L17-03-A',
@@ -216,7 +216,7 @@ console.log(NaN === NaN);            // false
 console.log(Object.is(NaN, NaN));    // true  (SameValue)
 console.log(new Set([NaN, NaN]).size); // 1   (SameValueZero!)
 console.log(-0 === +0, Object.is(-0, +0)); // true false`,
-        caption: 'Initializing optional properties to null/undefined preserves fast Shapes; learn the exact equality abstract ops.',
+        caption: 'Initializing optional properties can keep object layouts consistent in some engines; learn the equality operations and profile before relying on shape optimizations.',
         annotations: [
           { line: 3, note: 'All instances share one Shape/Hidden Class — Inline Caches stay monomorphic and fast.' },
           { line: 7, note: 'IsStrictlyEqual (===): NaN !== NaN, -0 === +0.' },
@@ -227,7 +227,7 @@ console.log(-0 === +0, Object.is(-0, +0)); // true false`,
     ],
     whenToUse: [
       'Use `Array.isArray()` and ES2026 `Error.isError()` for cross-realm checks.',
-      'Initialize optional properties upfront (`label: null`) inside high-frequency hot data structures.',
+      'Initialize optional properties upfront (`label: null`) when consistent object layouts matter and target-engine profiling shows a benefit.',
     ],
     whenNotToUse: [
       'Do not prematurely micro-optimize cold UI handlers — write clear idiomatic code first and profile real bottlenecks.',
@@ -242,14 +242,14 @@ console.log(-0 === +0, Object.is(-0, +0)); // true false`,
     edgeCases: [
       'Note `ShadowRealm` (Stage 2.7 proposal) aims to create lightweight isolated JS evaluation realms without full iframe DOM overhead — NOT yet standard.',
     ],
-    realWorldUse: 'Explains library checks (`Array.isArray`), Canvas/WebGL particle performance, and why modern engines execute JS orders of magnitude faster than interpreters.',
+    realWorldUse: 'Explains library checks such as `Array.isArray`, cross-realm semantics, and why engine-specific optimizations require measurement rather than blanket rules.',
     crossCutting: {
       performance: 'Measure before micro-optimizing; prioritize algorithm complexity (`O(n)` vs `O(n²)`) and network/DOM cost over tiny JIT tweaks.',
     },
     linkedQuestionIds: ['PREDICT-17-01', 'CONCEPT-17-03', 'QB-17-P01', 'QB-17-I02'],
     revisionSummary: [
       'Abstract Ops explain exact JS rules: `===` vs `SameValue` (`Object.is`) vs `SameValueZero` (`Map`/`Set`).',
-      'Consistent object shapes help V8/SpiderMonkey Inline Caches (engine detail, not spec guarantee).',
+      'Consistent object layouts can help some engine optimizations; shapes and inline caches are not ECMAScript guarantees.',
       'Use `Array.isArray()` / `Error.isError()` because `instanceof` breaks across Realms.',
     ],
     sources: ['SRC-ECMA262', 'SRC-V8-MAGLEV', 'SRC-MDN'],

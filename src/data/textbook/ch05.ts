@@ -86,9 +86,9 @@ console.log(inr.format(123456.5)); // ₹1,23,456.50`,
     standardsTags: ['ECMA-262'],
     prerequisites: ['LES-03-03'],
     openingProblem: {
-      scenario: 'A leaderboard executes scores.sort() on [100, 20, 3]. It renders [100, 20, 3] — wait, [100, 20, 3] sorted as STRINGS ("100" < "20" < "3") — AND permanently overwrote the original scores array!',
-      question: 'Why did [100, 20, 3].sort() sort numerically backwards AND mutate the input array?',
-      reveal: 'Without a comparator callback, `Array.prototype.sort()` converts elements to UTF-16 **strings** and sorts lexicographically — AND mutates the array in place! Always pass `(a, b) => a - b` AND prefer ES2023 `.toSorted()` when preserving the original order.',
+      scenario: 'A leaderboard executes `[3, 20, 100].sort()` expecting `[3, 20, 100]`. Instead it renders `[100, 20, 3]` and permanently overwrites the original scores array!',
+      question: 'Why did the default `.sort()` produce that order AND mutate the input array?',
+      reveal: 'Without a comparator callback, `Array.prototype.sort()` converts elements to UTF-16 **strings** and sorts lexicographically — AND mutates the array in place! Use `(a, b) => a - b` for numeric order, and prefer ES2023 `.toSorted()` when preserving the original order.',
     },
     whatItIs: 'Arrays are ordered, zero-indexed collections optimized by engines when kept dense and single-typed. Separate **mutating methods** (`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`) from **non-mutating methods** (`map`, `filter`, `slice`, `concat`, `flat`, `flatMap`, plus ES2023 `.toSorted()`, `.toReversed()`, `.toSpliced()`, `.with(idx, val)`). Searching uses `.includes()` (handles `NaN`!), `.find()`, `.findLast()` (ES2023), `.some()`, `.every()`.',
     whyItExists: 'Picking the right method prevents accidental shared-state mutation and catastrophic `O(n²)` slowdowns (like calling `arr.shift()` in a loop over 100,000 items or `arr.includes()` inside `.filter()`).',
@@ -179,20 +179,20 @@ console.log(grouped.stationery.map((i) => i.name));`,
     standardsTags: ['ECMA-262', 'ES2025', 'ES2026'],
     prerequisites: ['LES-05-02'],
     openingProblem: {
-      scenario: 'A developer stores user-supplied tags as keys in a plain object const counts = {}. When someone enters the tag "__proto__" or "constructor", counts[tag] += 1 crashes or reads Object.prototype.constructor instead of starting at 0!',
-      question: 'Which built-in collection accepts ANY key type safely, tracks .size in O(1), and has zero inherited prototype keys?',
-      reveal: 'Use **`Map`** (and **`Set`** for unique values)! `Map` has zero prototype-key collisions, accepts objects/functions/numbers as keys directly, preserves insertion order, and supports **ES2026 `getOrInsert()` / `getOrInsertComputed()`** (ratified June 2026)!',
+      scenario: 'A developer stores user-supplied tags in a plain object `const counts = {}`. Looking up `counts["constructor"]` returns an inherited function instead of a missing count, and `counts["__proto__"]` has special prototype-setter behavior!',
+      question: 'Which built-in collection accepts any key type safely, typically tracks .size in average O(1), and has zero inherited prototype keys?',
+      reveal: 'Use **`Map`** (and **`Set`** for unique values)! `Map` has zero prototype-key collisions, accepts objects/functions/numbers as keys directly, preserves insertion order, and supports **ES2026 `getOrInsert()` / `getOrInsertComputed()`** (ratified June 2026; check runtime support).',
     },
     whatItIs: '`Map` stores arbitrary key→value pairs (including objects, DOM nodes, functions). `Set` stores unique values using `SameValueZero` equality (so `NaN` equals `NaN` inside a Set!). `WeakMap` and `WeakSet` hold **weak** references to object/non-registered-Symbol keys only — allowing garbage collection automatically once the key object becomes unreachable elsewhere. **ES2025** added native Set algebra (`union`, `intersection`, `difference`, `symmetricDifference`, `isSubsetOf`, `isSupersetOf`, `isDisjointFrom`). **ES2026** (ratified June 30, 2026) added **`Map`/`WeakMap.prototype.getOrInsert(key, defaultVal)`** and **`getOrInsertComputed(key, callback)`**.',
-    whyItExists: 'Plain objects were built for fixed-shape records, not dynamic user dictionaries. `Map` avoids prototype-pollution traps and makes lookup/insert/delete cleanly O(1). `WeakMap` lets libraries attach private metadata to DOM nodes or class instances without leaking memory when those nodes disappear.',
-    internals: 'Because `WeakMap`/`WeakSet` entries disappear nondeterministically whenever the garbage collector runs, they deliberately **cannot be iterated** and have **no `.size` property** — exposing them would leak GC timing! Meanwhile, `map.getOrInsertComputed(key, (k) => expensiveBuild(k))` runs the factory callback *only* on a cache miss, eliminating the verbose `if (!map.has(k)) map.set(k, ...)` dance.',
+    whyItExists: 'Plain objects were built for fixed-shape records, not dynamic user dictionaries. `Map` avoids prototype-key traps and typically provides average O(1) lookup/insert/delete. `WeakMap` lets libraries attach metadata to DOM nodes or class instances without strongly retaining those keys.',
+    internals: '`WeakMap`/`WeakSet` entries are not iterable and have **no `.size` property** because their keys are weakly held and collection timing is nondeterministic; exposing entries would reveal GC timing. Meanwhile, `map.getOrInsertComputed(key, (k) => expensiveBuild(k))` runs the factory callback only when the key is absent, providing the same upsert operation without a separate `has`/`set` sequence.',
     examples: [
       {
         id: 'EX-L05-03-A',
         label: 'Safe Dictionary Counting + ES2025 Set Algebra',
         role: 'realistic',
         language: 'js',
-        runtimeLabel: 'Node v22 / ES2025–2026',
+        runtimeLabel: 'Node v22 / ES2025',
         verification: 'verified_node_v22',
         code: `// Safe against "__proto__" and "constructor" keys!
 const counts = new Map();
@@ -201,7 +201,7 @@ for (const tag of ['js', 'constructor', 'js']) {
 }
 console.log(counts.get('js'), counts.get('constructor')); // 2 1
 
-// ES2025 Set operations (standard across Node 22+ & modern browsers)
+// ES2025 Set operations (supported in Node 22; check your browser targets)
 const frontend = new Set(['js', 'css', 'html']);
 const backend = new Set(['js', 'sql', 'http']);
 console.log([...frontend.intersection(backend)]); // ['js']
@@ -209,8 +209,8 @@ console.log([...frontend.difference(backend)]);   // ['css', 'html']`,
         expectedOutput: "2 1 | ['js'] | ['css', 'html']",
         caption: 'Use Map for dynamic untrusted keys and native ES2025 Set methods for intersection/union/difference.',
         annotations: [
-          { line: 2, note: 'Map has zero inherited Object.prototype keys — completely immune to "constructor"/"toString" traps.' },
-          { line: 4, note: '?? 0 handles missing keys safely; updates count in O(1).' },
+          { line: 2, note: 'Map does not inherit Object.prototype keys, so "constructor" and "toString" are ordinary keys.' },
+          { line: 4, note: '?? 0 handles missing keys safely; Map updates take average O(1) time.' },
           { line: 11, note: 'ES2025 intersection() returns a new Set containing only elements in both sets.' },
           { line: 12, note: 'ES2025 difference() returns elements present in frontend but absent from backend.' },
         ],
@@ -220,9 +220,9 @@ console.log([...frontend.difference(backend)]);   // ['css', 'html']`,
         label: 'ES2026 Upsert: getOrInsertComputed (Check Baseline Before Shipping)',
         role: 'reference',
         language: 'js',
-        runtimeLabel: 'ES2026 (June 2026 Spec)',
+        runtimeLabel: 'ES2026 specification; runtime support varies',
         verification: 'spec_reasoned_browser',
-        code: `// ES2026 (ratified June 30, 2026) — Chrome 145+, Firefox 144+, Safari 26.2+
+        code: `// ES2026 (ratified June 30, 2026) — feature-detect before using in production
 const byTag = new Map();
 function addPost(tag, postId) {
   const bucket = byTag.getOrInsertComputed(tag, () => []);
@@ -259,11 +259,11 @@ addPost('async', 'p2');`,
     realWorldUse: 'LRU caches, permission intersections (`userRoles.intersection(required)`), DOM component registries (`WeakMap<Element, Controller>`), and inverted search indexes.',
     crossCutting: {
       security: 'Using `Map` instead of `obj[userInput]` eliminates a major class of prototype-key confusion and `__proto__` bugs.',
-      compatibility: 'ES2025 Set methods work in Node 22+ / Baseline 2025; ES2026 `getOrInsertComputed` is Baseline 2026 (Chrome/Edge 145+, Firefox 144+, Safari 26.2+).',
+      compatibility: 'ES2025 Set methods are available in Node 22, but ES2026 `getOrInsertComputed` is not available in the Node 22 runtime used for this course. Check current MDN/Node release notes and feature-detect or use a has/set fallback before shipping.',
     },
     linkedQuestionIds: ['QB-05-M03', 'QB-05-C03', 'CONCEPT-05-02', 'QB-05-S01'],
     revisionSummary: [
-      '`Map` = arbitrary keys, O(1) `.size`, zero prototype collisions (always use `.get`/`.set`, never `map[k]`).',
+      '`Map` = arbitrary keys, zero prototype collisions, and typically average O(1) operations (use `.get`/`.set`, never `map[k]`).',
       '`WeakMap`/`WeakSet` hold weak object refs and are intentionally unenumerable.',
       'ES2025 added Set ops (`union`/`intersection`/`difference`); ES2026 added `getOrInsert`/`getOrInsertComputed`.',
     ],
@@ -280,21 +280,21 @@ addPost('async', 'p2');`,
     standardsTags: ['ECMA-262', 'ES2025', 'ES2026', 'Stage 4 (ES2027)'],
     prerequisites: ['LES-05-01'],
     openingProblem: {
-      scenario: 'Three notorious real-world bugs hit on one sprint: (1) a `/foo/g` regex randomly alternates `true, false, true` inside `.test()`, (2) `new Date("2026-03-01")` shifts backward one day in US time zones, and (3) `JSON.parse(\'{"id":9007199254740993}\')` silently corrupts the last digit to `...992`!',
-      question: 'Which exact modern JavaScript features eliminate all three traps cleanly?',
-      reveal: '(1) Stateful `/g` advances `regex.lastIndex` — drop `/g` for `.test()` and escape dynamic strings with **`RegExp.escape()`** (ES2025). (2) `Date` mutates in place and conflates instants/dates — **`Temporal`** (Stage 4, expected ES2027) replaces it cleanly. (3) **ES2026 `JSON.parse` reviver `context.source` & `JSON.rawJSON()`** preserve exact big integer digits during JSON parsing!',
+      scenario: 'Three real-world bugs hit on one sprint: (1) a `/foo/g` regex alternates `true, false, true` across `.test()` calls, (2) rendering `new Date("2026-03-01")` in a US timezone can show February 28, and (3) `JSON.parse(\'{"id":9007199254740993}\')` rounds the last digit to `...992`!',
+      question: 'Which approaches address all three traps, and which runtime-support checks are needed?',
+      reveal: '(1) Stateful `/g` advances `regex.lastIndex` — drop `/g` for `.test()` and use **`RegExp.escape()`** (ES2025) where supported to make dynamic text literal. (2) `Date` mutates in place and conflates instants/dates — **`Temporal`** (Stage 4, expected ES2027) provides separate types where supported. (3) **ES2026 `JSON.parse` reviver `context.source`** can recover original primitive digits, while **`JSON.rawJSON()`** preserves validated primitive JSON during serialization; both need runtime checks.',
     },
-    whatItIs: 'This lesson unifies four essential built-ins that textbooks often gloss over:\n- **`RegExp`**: Pattern matching using literals `/pattern/flags` (`i` case-insensitive, `g` global, `m` multiline, `u`/`v` Unicode), character classes, quantifiers, groups, and **ES2025 `RegExp.escape(text)`**.\n- **`Date` vs `Temporal`**: Legacy `Date` is a mutable millisecond epoch wrapper with zero-indexed months (`0 = Jan`!) and inconsistent string parsing. **`Temporal`** (TC39 Stage 4 Mar 2026, expected ES2027) introduces immutable `PlainDate`, `PlainTime`, `ZonedDateTime`, `Instant`, and `Duration`.\n- **Binary Buffers**: `ArrayBuffer` holds raw bytes; `TypedArray` (`Uint8Array`, `Float32Array`, `Float16Array` ES2025) and `DataView` interpret them. **ES2026** adds `Uint8Array.prototype.toBase64()` / `fromBase64()` / `toHex()` / `fromHex()`!\n- **JSON (ES2026)**: `JSON.parse(str, (key, value, context) => ...)` now exposes `context.source` so revivers can recover exact raw digits as `BigInt` without precision loss!',
+    whatItIs: 'This lesson unifies four essential built-ins that textbooks often gloss over:\n- **`RegExp`**: Pattern matching using literals `/pattern/flags` (`i` case-insensitive, `g` global, `m` multiline, `u`/`v` Unicode), character classes, quantifiers, groups, and **ES2025 `RegExp.escape(text)`** where supported. Escaping makes text literal; it does not make an untrusted pattern immune to ReDoS.\n- **`Date` vs `Temporal`**: Legacy `Date` is a mutable millisecond epoch wrapper with zero-indexed months (`0 = Jan`!) and implementation-dependent string parsing for some non-ISO inputs. **`Temporal`** (Stage 4 in the current TC39 registry, expected ES2027) introduces immutable `PlainDate`, `PlainTime`, `ZonedDateTime`, `Instant`, and `Duration`.\n- **Binary Buffers**: `ArrayBuffer` holds raw bytes and can be resizable when created with `maxByteLength`; `TypedArray` (`Uint8Array`, `Float32Array`, `Float16Array` ES2025) and `DataView` interpret them. **ES2026** adds `Uint8Array.prototype.toBase64()` / `fromBase64()` / `toHex()` / `fromHex()` where supported.\n- **JSON (ES2026)**: `JSON.parse(str, (key, value, context) => ...)` can expose `context.source` for an unmodified primitive so a reviver can recover its original token. `JSON.rawJSON(text)` separately lets `JSON.stringify` emit validated primitive JSON text; neither API makes every number exact automatically!',
     whyItExists: 'Every real frontend touches regex validation, timestamps/timezones, image/audio/crypto bytes, and JSON APIs. Knowing these exact pitfalls (and ES2025/2026 standard fixes!) saves hours of baffling production debugging.',
-    internals: 'A `RegExp` with `/g` or `/y` mutates `.lastIndex` after each match — reusing the same literal across calls resumes mid-string! With `RegExp` quantifiers like `(a+)+$`, crafted input causes **catastrophic backtracking (ReDoS)** taking exponential CPU time on the single Main Thread. Meanwhile, `ArrayBuffer` is just fixed raw memory; multiple `TypedArray` views can overlay the same buffer with zero copying.',
+    internals: 'A `RegExp` with `/g` or `/y` can mutate `.lastIndex` after each match — reusing the same regex across calls may resume mid-string! With vulnerable quantifiers like `(a+)+$`, crafted input can cause **catastrophic backtracking (ReDoS)** and block the main thread. `ArrayBuffer` holds raw bytes and may be resizable; multiple `TypedArray` views can overlay the same buffer with zero copying.',
     examples: [
       {
         id: 'EX-L05-04-A',
         label: 'Three Classic Bugs & Modern Fixes (RegExp, Date, JSON)',
         role: 'reference',
         language: 'js',
-        runtimeLabel: 'Node v22 / ES2025–2026',
-        verification: 'spec_reasoned_browser',
+        runtimeLabel: 'Node v22 for the Date/JSON example; other newer APIs vary',
+        verification: 'verified_node_v22',
         code: `// 1. Stateful /g trap: drop /g for single-match .test() checks!
 const re = /trace/i;
 console.log(re.test('Trace 2.0'), re.test('Trace 2.0')); // true true
@@ -308,14 +308,18 @@ const payload = '{"orderId": 9007199254740993}';
 const parsed = JSON.parse(payload, (key, value, ctx) =>
   key === 'orderId' && ctx?.source ? BigInt(ctx.source) : value
 );
-console.log(parsed.orderId); // 9007199254740993n (zero rounding!)`,
-        expectedOutput: 'true true | 15/12/2026 | 9007199254740993n',
-        caption: 'Avoid /g on .test(), remember Date months are 0-indexed UTC vs local, and use ES2026 JSON context.source for exact large IDs.',
+console.log(parsed.orderId); // 9007199254740993n (zero rounding!)
+
+// 4. JSON.rawJSON preserves validated primitive JSON during serialization!
+console.log(JSON.stringify({ orderId: JSON.rawJSON('9007199254740993') }));`,
+        expectedOutput: 'true true | 15/12/2026 | 9007199254740993n | {"orderId":9007199254740993}',
+        caption: 'Avoid /g on .test(), pin Date formatting explicitly, and use context.source for parsing or rawJSON for serialization. Node 22 verifies this example; RegExp.escape, Temporal, and other ES2026 APIs still need separate support checks.',
         annotations: [
-          { line: 2, note: 'No g flag means lastIndex is never updated — repeated .test() calls stay pure and deterministic.' },
-          { line: 6, note: 'Explicit Z suffix parses as UTC midnight instead of shifting with the user’s local timezone.' },
-          { line: 11, note: 'ES2026 reviver 3rd arg ctx.source supplies raw JSON token "9007199254740993" for primitives.' },
-          { line: 12, note: 'Converts exact raw digits to BigInt before IEEE-754 float truncation loses the final "3".' },
+          { line: 2, note: 'No g flag means this regex does not update lastIndex between these test calls.' },
+          { line: 7, note: 'The explicit UTC timeZone makes the displayed date independent of the viewer’s local timezone.' },
+          { line: 12, note: 'The ES2026 reviver’s third argument supplies the original JSON token for an unmodified primitive.' },
+          { line: 12, note: 'Convert the original digits to BigInt instead of using the already-rounded Number value.' },
+          { line: 16, note: 'rawJSON is for serialization; it accepts a validated JSON primitive, not an arbitrary object or array.' },
         ],
       },
     ],
@@ -337,13 +341,13 @@ console.log(parsed.orderId); // 9007199254740993n (zero rounding!)`,
       'Assuming `JSON.stringify` preserves `undefined` values, functions, `Date` objects (turns into strings), or `BigInt` (throws!).',
     ],
     edgeCases: [
-      '`RegExp.escape()` (ES2025) escapes `.`, `*`, `+`, `?`, `^`, `$`, `(`, `)`, `[`, `]`, `{`, `}`, `|`, `\\` safely.',
+      '`RegExp.escape()` (ES2025) escapes regex syntax and other significant characters; use it instead of hand-written escaping where supported.',
       '`ArrayBuffer` cannot resize unless created with `{ maxByteLength }`; `Float16Array` (ES2025) halves memory for ML/WebGPU.',
     ],
     realWorldUse: 'Web Crypto hashes, WebSocket binary frames, payment timestamps across time zones, and preserving 64-bit SQL IDs in JSON APIs.',
     crossCutting: {
       security: 'Guard against ReDoS by avoiding nested quantifiers `(a+)+` and enforcing input max lengths.',
-      compatibility: '`Temporal` is Stage 4 (expected ES2027, shipping progressively); `JSON.parse` `context.source` & `Uint8Array` Base64/Hex are ES2026 (June 2026).',
+      compatibility: '`Temporal` is Stage 4 (expected ES2027, shipping progressively); `JSON.parse` `context.source`, `JSON.rawJSON`, and `Uint8Array` Base64/Hex are ES2026 (June 2026). Standardization does not imply support in every runtime.',
     },
     linkedQuestionIds: ['QB-05-M04', 'QB-05-D01', 'CONCEPT-05-03'],
     revisionSummary: [

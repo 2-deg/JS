@@ -140,14 +140,14 @@ console.log(good.test('a1'), good.test('a1'));`,
     tier: 'intermediate',
     classification: 'core',
     readingMinutes: 5,
-    standardsTags: ['ECMA-262', 'Stage 3 Proposal'],
+    standardsTags: ['ECMA-262', 'Stage 4 (ES2027)'],
     prerequisites: ['LES-05-01'],
     openingProblem: {
       scenario: 'A booking app stores `"2026-12-15"` and parses `new Date("2026-12-15")`. Learners in New York see **December 14** because UTC midnight shifts backward five hours in local time!',
       question: 'Why did JavaScript turn a calendar date with no time into yesterday evening?',
       reveal: 'Per ECMA-262, date-only ISO strings (`YYYY-MM-DD`) parse as **UTC midnight**, whereas date-time strings without `Z` (`YYYY-MM-DDTHH:mm`) parse as **local time** — and `Date` has no concept of a timezone-free calendar date!',
     },
-    whatItIs: 'Legacy `Date` wraps a single integer: milliseconds since Unix Epoch (`1970-01-01T00:00:00Z`). The built-in **`Intl`** namespace (`Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.Collator`) handles locale-correct formatting natively with zero heavy libraries. TC39’s **Temporal** API (Stage 3, rolling out experimentally across engines) introduces immutable `PlainDate`, `ZonedDateTime`, and `Instant` types solving `Date`’s biggest design flaws.',
+    whatItIs: 'Legacy `Date` wraps a single integer: milliseconds since Unix Epoch (`1970-01-01T00:00:00Z`). The built-in **`Intl`** namespace (`Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.Collator`) handles locale-correct formatting natively with zero heavy libraries. TC39’s **Temporal** API (Stage 4 in the current registry, expected in ES2027) introduces immutable `PlainDate`, `ZonedDateTime`, and `Instant` types addressing `Date`’s design flaws; native support still varies by runtime.',
     whyItExists: 'Hardcoding `"DD/MM/YYYY"` or hand-rolling currency commas breaks global users across locales, DST jumps, and calendars.',
     internals: 'Always transport timestamps over APIs as UTC ISO-8601 (`2026-12-15T07:45:00Z`) or epoch milliseconds (`Date.now()`). Format strictly at the UI display edge using `Intl.*` with an explicit `timeZone` option when determinism across regions matters.',
     examples: [
@@ -181,7 +181,7 @@ console.log(inr.format(123456.5), dateFmt.format(new Date('2026-12-15T00:00:00Z'
 const same = d.setUTCDate(16); // mutates d in place & returns epoch ms!
 console.log(d.getUTCMonth(), d.getUTCDate(), typeof same);`,
         expectedOutput: '11 16 number',
-        caption: 'Never mutate a shared `Date` instance directly — always clone `new Date(d.getTime())` before shifting days.',
+        caption: 'Avoid mutating a shared `Date` instance; clone it with `new Date(d.getTime())` when the previous value must be preserved.',
         annotations: [
           { line: 1, note: 'January is `0` and December is `11` — classic legacy Java copy-over quirk.' },
           { line: 2, note: '`.setUTCDate()` mutates `d` silently and returns a number, not a Date.' },
@@ -192,7 +192,7 @@ console.log(d.getUTCMonth(), d.getUTCDate(), typeof same);`,
     whenNotToUse: ['Do not assume `Temporal` works natively everywhere without checking target browser/runtime compatibility first (always verify support!).'],
     alternatives: [{ name: 'Lightweight immutable date helper / Temporal polyfill', tradeoffs: 'Helpful only when heavy calendar arithmetic (recurring DST rules) exceeds `Date`.' }],
     commonMistakes: ['Computing duration by decrementing a counter in `setInterval` instead of subtracting target timestamp minus `Date.now()`.', 'Assuming `1 day === 86_400_000 ms` across Daylight Saving Time transitions (some days are 23h or 25h!).'],
-    edgeCases: ['Invalid dates fail silently as `NaN` internally (`Number.isNaN(d.getTime())`).'],
+    edgeCases: ['Invalid `Date` objects report `NaN` from `getTime()`; validate before formatting or arithmetic.'],
     realWorldUse: 'Indian currency checkout totals (ST-03/ST-12), drift-free flash-sale countdowns (ST-12), and live ETA timestamps (ST-14).',
     revisionSummary: ['Store/send UTC instants; format at the UI edge with `Intl`.', 'Months are 0-indexed in `Date` (`0` = Jan, `11` = Dec) and setters mutate in place.', 'Check `timeZone: "UTC"` when rendering calendar-only dates.'],
     linkedQuestionIds: [],
@@ -264,7 +264,7 @@ clicksByCard.set(card, 3);
 console.log(clicksByCard.get(card));
 card = null; // metadata entry can now be garbage collected automatically!`,
         expectedOutput: '3',
-        caption: 'Attaching per-element metadata in a `WeakMap` instead of a global `Map` prevents detached DOM leaks forever.',
+        caption: 'Attaching per-element metadata in a `WeakMap` avoids strongly retaining each key; once no strong references remain, the entry becomes eligible for garbage collection (timing is not guaranteed).',
         annotations: [
           { line: 1, note: 'Keys must be objects (or non-registered symbols); primitives throw TypeError.' },
           { line: 5, note: 'Once `card` loses all strong refs, the entry becomes eligible for GC automatically.' },

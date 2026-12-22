@@ -1,5 +1,6 @@
 import type { ConceptDiagramSpec } from '../types/schema';
 import { h, svgEl } from '../utils/dom';
+import { inlineProse, plainProse } from '../utils/prose';
 import { closeAllDialogs } from '../utils/learningNav';
 import { createCodeBlock } from './codeBlock';
 import { iconClose, iconZoom } from './icons';
@@ -31,8 +32,8 @@ function buildFlowSvg(spec: ConceptDiagramSpec): SVGSVGElement {
   const ht = rows * boxH + (rows - 1) * gapY + 40;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${w} ${ht}`, className: 'diagram-svg', role: 'img', 'aria-labelledby': `t-${spec.id} d-${spec.id}` });
-  svg.append(svgEl('title', { id: `t-${spec.id}` }, spec.title));
-  svg.append(svgEl('desc', { id: `d-${spec.id}` }, spec.textFallback));
+  svg.append(svgEl('title', { id: `t-${spec.id}` }, plainProse(spec.title)));
+  svg.append(svgEl('desc', { id: `d-${spec.id}` }, plainProse(spec.textFallback)));
 
   const coords = new Map<string, { x: number; y: number }>();
   spec.nodes.forEach((n, idx) => {
@@ -62,7 +63,7 @@ function buildFlowSvg(spec: ConceptDiagramSpec): SVGSVGElement {
     svg.append(svgEl('circle', { cx: x2, cy: y2, r: 3.5, fill: 'var(--accent)' }));
     if (e.label) {
       svg.append(
-        svgEl('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 6, 'text-anchor': 'middle', className: 'diag-label-muted' }, e.label)
+        svgEl('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 6, 'text-anchor': 'middle', className: 'diag-label-muted' }, plainProse(e.label))
       );
     }
   }
@@ -82,9 +83,9 @@ function buildFlowSvg(spec: ConceptDiagramSpec): SVGSVGElement {
         'stroke-width': 1.5,
       })
     );
-    svg.append(svgEl('text', { x: pos.x + boxW / 2, y: pos.y + (n.sub ? 25 : 34), 'text-anchor': 'middle', className: 'diag-label' }, n.label));
+    svg.append(svgEl('text', { x: pos.x + boxW / 2, y: pos.y + (n.sub ? 25 : 34), 'text-anchor': 'middle', className: 'diag-label' }, plainProse(n.label)));
     if (n.sub) {
-      svg.append(svgEl('text', { x: pos.x + boxW / 2, y: pos.y + 43, 'text-anchor': 'middle', className: 'diag-label-muted' }, n.sub));
+      svg.append(svgEl('text', { x: pos.x + boxW / 2, y: pos.y + 43, 'text-anchor': 'middle', className: 'diag-label-muted' }, plainProse(n.sub)));
     }
   }
   return svg;
@@ -96,16 +97,16 @@ function buildLayersSvg(spec: ConceptDiagramSpec): SVGSVGElement {
   const gap = 12;
   const ht = spec.nodes.length * (rowH + gap) + 32;
   const svg = svgEl('svg', { viewBox: `0 0 ${w} ${ht}`, className: 'diagram-svg', role: 'img', 'aria-labelledby': `t-${spec.id} d-${spec.id}` });
-  svg.append(svgEl('title', { id: `t-${spec.id}` }, spec.title));
-  svg.append(svgEl('desc', { id: `d-${spec.id}` }, spec.textFallback));
+  svg.append(svgEl('title', { id: `t-${spec.id}` }, plainProse(spec.title)));
+  svg.append(svgEl('desc', { id: `d-${spec.id}` }, plainProse(spec.textFallback)));
 
   spec.nodes.forEach((n, i) => {
     const y = 16 + i * (rowH + gap);
     const tone = n.tone ?? (i % 2 === 0 ? 'core' : 'browser');
     svg.append(svgEl('rect', { x: 24, y, width: w - 48, height: rowH, rx: 8, fill: TONE_FILL[tone], stroke: TONE_STROKE[tone], 'stroke-width': 1.5 }));
-    svg.append(svgEl('text', { x: 44, y: y + 29, className: 'diag-label' }, `${i + 1}. ${n.label}`));
+    svg.append(svgEl('text', { x: 44, y: y + 29, className: 'diag-label' }, plainProse(`${i + 1}. ${n.label}`)));
     if (n.sub) {
-      svg.append(svgEl('text', { x: w - 44, y: y + 29, 'text-anchor': 'end', className: 'diag-label-muted' }, n.sub));
+      svg.append(svgEl('text', { x: w - 44, y: y + 29, 'text-anchor': 'end', className: 'diag-label-muted' }, plainProse(n.sub)));
     }
   });
   return svg;
@@ -118,8 +119,8 @@ function buildSequenceSvg(spec: ConceptDiagramSpec): SVGSVGElement {
   const w = actors.length * laneW + 40;
   const ht = 92 + msgs.length * 42;
   const svg = svgEl('svg', { viewBox: `0 0 ${w} ${ht}`, className: 'diagram-svg', role: 'img', 'aria-labelledby': `t-${spec.id} d-${spec.id}` });
-  svg.append(svgEl('title', { id: `t-${spec.id}` }, spec.title));
-  svg.append(svgEl('desc', { id: `d-${spec.id}` }, spec.textFallback));
+  svg.append(svgEl('title', { id: `t-${spec.id}` }, plainProse(spec.title)));
+  svg.append(svgEl('desc', { id: `d-${spec.id}` }, plainProse(spec.textFallback)));
 
   const xById = new Map<string, number>();
   actors.forEach((a, i) => {
@@ -127,7 +128,7 @@ function buildSequenceSvg(spec: ConceptDiagramSpec): SVGSVGElement {
     xById.set(a.id, cx);
     const tone = a.tone ?? 'ink';
     svg.append(svgEl('rect', { x: cx - 54, y: 14, width: 108, height: 34, rx: 6, fill: TONE_FILL[tone], stroke: TONE_STROKE[tone], 'stroke-width': 1.5 }));
-    svg.append(svgEl('text', { x: cx, y: 36, 'text-anchor': 'middle', className: 'diag-label' }, a.label));
+    svg.append(svgEl('text', { x: cx, y: 36, 'text-anchor': 'middle', className: 'diag-label' }, plainProse(a.label)));
     svg.append(svgEl('line', { x1: cx, y1: 48, x2: cx, y2: ht - 18, stroke: 'var(--border)', 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }));
   });
 
@@ -139,7 +140,7 @@ function buildSequenceSvg(spec: ConceptDiagramSpec): SVGSVGElement {
     svg.append(svgEl('line', { x1, y1: y, x2: x2, y2: y, stroke: 'var(--accent)', 'stroke-width': 2 }));
     svg.append(svgEl('circle', { cx: x2, cy: y, r: 3.5, fill: 'var(--accent)' }));
     if (m.label) {
-      svg.append(svgEl('text', { x: (x1 + x2) / 2, y: y - 7, 'text-anchor': 'middle', className: 'diag-label-muted' }, `${i + 1}. ${m.label}`));
+      svg.append(svgEl('text', { x: (x1 + x2) / 2, y: y - 7, 'text-anchor': 'middle', className: 'diag-label-muted' }, plainProse(`${i + 1}. ${m.label}`)));
     }
   });
   return svg;
@@ -164,11 +165,11 @@ export function renderConceptDiagram(spec: ConceptDiagramSpec): HTMLElement {
         h(
           'div',
           { className: 'row-between' },
-          h('div', { className: 'stack-xs' }, h('h3', null, spec.title), h('span', { className: 'mono-meta' }, spec.objective)),
+          h('div', { className: 'stack-xs' }, h('h3', null, inlineProse(spec.title)), h('span', { className: 'mono-meta' }, inlineProse(spec.objective))),
           h('button', { type: 'button', className: 'icon-btn', 'aria-label': 'Close fullscreen diagram', onClick: () => dlg.close() }, iconClose(18))
         ),
         h('div', { className: 'diagram-canvas' }, buildSvg()),
-        h('p', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), spec.textFallback)
+        h('p', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), inlineProse(spec.textFallback))
       )
     ) as HTMLDialogElement;
     dlg.addEventListener('click', (ev) => {
@@ -185,7 +186,7 @@ export function renderConceptDiagram(spec: ConceptDiagramSpec): HTMLElement {
     h(
       'div',
       { className: 'row-between' },
-      h('div', { className: 'stack-xs' }, h('strong', null, spec.title), h('span', { className: 'mono-meta' }, spec.objective)),
+      h('div', { className: 'stack-xs' }, h('strong', null, inlineProse(spec.title)), h('span', { className: 'mono-meta' }, inlineProse(spec.objective))),
       h(
         'div',
         { className: 'row-wrap' },
@@ -199,7 +200,7 @@ export function renderConceptDiagram(spec: ConceptDiagramSpec): HTMLElement {
       )
     ),
     h('div', { className: 'diagram-canvas' }, buildSvg()),
-    h('figcaption', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), spec.textFallback),
+    h('figcaption', { className: 'diagram-fallback-text' }, h('strong', null, 'Accessible summary: '), inlineProse(spec.textFallback)),
     h(
       'details',
       { className: 'lesson-details' },

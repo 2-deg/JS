@@ -1,5 +1,6 @@
 import type { LabSimulation } from '../types/schema';
 import { h } from '../utils/dom';
+import { inlineProse } from '../utils/prose';
 import { renderHighlightedCode } from '../utils/highlight';
 import { closeAllDialogs } from '../utils/learningNav';
 import { iconClose } from './icons';
@@ -10,6 +11,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   let timer: number | null = null;
   let speed = 1;
   let showCompare = false;
+  let activeSim = sim;
 
   const prefersReduced =
     typeof window !== 'undefined' &&
@@ -42,6 +44,41 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   const narratorHost = h('div', { className: 'lab-narrator' });
   const inspectorHost = h('div', { className: 'lab-inspector' });
   const compareHost = h('div');
+  const variantDescription = h('p', { className: 'manifesto-desc lab-variant-description' });
+  const variantSelect = sim.variants && sim.variants.length > 0
+    ? h(
+        'select',
+        {
+          className: 'select select-compact lab-variant-select',
+          'aria-label': `Predefined variations for ${sim.title}`,
+          onChange: (event) => {
+            const selected = (event.target as HTMLSelectElement).value;
+            const variant = sim.variants?.find((item) => item.id === selected);
+            activeSim = variant
+              ? {
+                  ...sim,
+                  code: variant.code ?? sim.code,
+                  frames: variant.frames,
+                  compareLabel: variant.compareLabel ?? sim.compareLabel,
+                  compareSummary: variant.compareSummary ?? sim.compareSummary,
+                }
+              : sim;
+            index = 0;
+            showCompare = false;
+            stopPlay();
+            variantDescription.replaceChildren(inlineProse(variant?.description ?? sim.subtitle));
+            renderCode();
+            renderFrame();
+          },
+        },
+        h('option', { value: '' }, 'Original example'),
+        ...sim.variants.map((variant) => h('option', { value: variant.id }, inlineProse(variant.label)))
+      )
+    : null;
+
+  if (variantSelect) {
+    variantDescription.textContent = 'Choose an authored variation, then predict what will change before stepping through it.';
+  }
 
   const stopPlay = () => {
     if (timer !== null) {
@@ -52,7 +89,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   };
 
   const renderCode = (activeLine?: number) => {
-    const lines = sim.code.split('\n');
+    const lines = activeSim.code.split('\n');
     codeLinesHost.replaceChildren(
       ...lines.map((line, i) => {
         const lineNum = i + 1;
@@ -67,13 +104,14 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   };
 
   const renderFrame = () => {
-    const frame = sim.frames[index];
+    const frame = activeSim.frames[index];
     if (!frame) return;
 
-    stepLabel.textContent = `Step ${index + 1} / ${sim.frames.length}`;
+    stepLabel.textContent = `Step ${index + 1} / ${activeSim.frames.length}`;
+    scrubber.max = String(Math.max(0, activeSim.frames.length - 1));
     scrubber.value = String(index);
     prevBtn.disabled = index === 0;
-    nextBtn.disabled = index >= sim.frames.length - 1;
+    nextBtn.disabled = index >= activeSim.frames.length - 1;
 
     renderCode(frame.activeLine);
 
@@ -83,8 +121,8 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
       h(
         'div',
         { className: 'stack-xs' },
-        h('strong', null, frame.label),
-        h('p', { className: 'lab-explain' }, frame.explanation)
+        h('strong', null, inlineProse(frame.label)),
+        h('p', { className: 'lab-explain' }, inlineProse(frame.explanation))
       )
     );
     narratorHost.replaceChildren(...narratorChildren);
@@ -114,7 +152,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
                 'li',
                 { className: m.highlight ? 'lab-mem-hot' : undefined },
                 h('code', null, m.slot),
-                h('span', null, ` → ${m.value}`)
+                h('span', null, inlineProse(` → ${m.value}`))
               )
             )
           )
@@ -127,7 +165,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
           h(
             'div',
             { className: 'lab-panel' },
-            h('span', { className: 'outline-title' }, q.name),
+            h('span', { className: 'outline-title' }, inlineProse(q.name)),
             h('ul', { className: 'lab-kv-list' }, ...q.items.map((it) => h('li', null, h('code', null, it))))
           )
         );
@@ -151,13 +189,13 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
     );
 
     compareHost.replaceChildren(
-      ...(showCompare && sim.compareSummary
+      ...(showCompare && activeSim.compareSummary
         ? [
             h(
               'div',
               { className: 'callout callout-teal' },
-              h('span', { className: 'callout-title' }, sim.compareLabel ?? 'Alternative / Contrast'),
-              h('p', null, sim.compareSummary)
+              h('span', { className: 'callout-title' }, inlineProse(activeSim.compareLabel ?? 'Alternative / Contrast')),
+              h('p', null, inlineProse(activeSim.compareSummary))
             ),
           ]
         : [])
@@ -170,7 +208,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   });
   nextBtn.addEventListener('click', () => {
     stopPlay();
-    if (index < sim.frames.length - 1) { index++; renderFrame(); }
+    if (index < activeSim.frames.length - 1) { index++; renderFrame(); }
   });
   resetBtn.addEventListener('click', () => {
     stopPlay();
@@ -191,12 +229,12 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
   });
 
   const startPlay = () => {
-    if (index >= sim.frames.length - 1) index = 0;
+    if (index >= activeSim.frames.length - 1) index = 0;
     renderFrame();
     playBtn.textContent = '❚❚ Pause';
     const intervalMs = Math.round((prefersReduced ? 2200 : 1500) / speed);
     timer = window.setInterval(() => {
-      if (index < sim.frames.length - 1) {
+      if (index < activeSim.frames.length - 1) {
         index++;
         renderFrame();
       } else {
@@ -210,7 +248,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
     else startPlay();
   });
 
-  const compareBtn = sim.compareSummary
+  const compareBtn = sim.compareSummary || sim.variants?.some((variant) => variant.compareSummary)
     ? h(
         'button',
         {
@@ -253,7 +291,7 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
                   iconClose(18)
                 )
               ),
-              createLabPlayer(sim, true)
+              createLabPlayer(activeSim, true)
             ) as HTMLDialogElement;
             dlg.addEventListener('close', () => dlg.remove());
             dlg.addEventListener('click', (ev) => {
@@ -286,11 +324,20 @@ export function createLabPlayer(sim: LabSimulation, inDialog = false): HTMLEleme
           h('a', { href: `/chapters/${sim.chapterId.toLowerCase()}`, className: 'badge badge-core' }, sim.chapterId),
           stepLabel
         ),
-        h('h3', { className: 'lab-title' }, sim.title),
-        h('p', { className: 'manifesto-desc' }, sim.subtitle)
+        h('h3', { className: 'lab-title' }, inlineProse(sim.title)),
+        h('p', { className: 'manifesto-desc' }, inlineProse(sim.subtitle))
       ),
       h('div', { className: 'row-wrap' }, compareBtn, fullscreenBtn)
     ),
+    variantSelect
+      ? h(
+          'div',
+          { className: 'lab-variants' },
+          h('span', { className: 'outline-title' }, 'Predefined variations'),
+          variantSelect,
+          variantDescription
+        )
+      : null,
     h(
       'div',
       { className: 'lab-controls' },

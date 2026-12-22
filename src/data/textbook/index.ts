@@ -1,5 +1,6 @@
 import type { ConceptLesson, CuriosityJourney } from '../../types/schema';
 import { guidedLessonJourney } from '../curiosity/guided';
+import { LESSON_EXPERIMENTS } from '../lessonExperiments';
 import { EXTRA_QUESTION_LINKS } from './questionLinks';
 
 export interface TextbookChapterMeta {
@@ -80,9 +81,16 @@ export async function loadLessonsForChapter(chapterId: string): Promise<ConceptL
       ? Array.from(new Set([...lesson.linkedQuestionIds, ...extra]))
       : lesson.linkedQuestionIds;
     const journey = curiosity[lesson.id] ?? guidedLessonJourney(lesson);
+    const experimentIds = LESSON_EXPERIMENTS[lesson.id] ?? [];
+    const curiosityWithExperiments = experimentIds.length > 0
+      ? {
+          ...journey,
+          labIds: Array.from(new Set([...(journey.labIds ?? []), ...experimentIds])),
+        }
+      : journey;
     return {
       ...lesson,
-      curiosity: journey,
+      curiosity: curiosityWithExperiments,
       ...(merged.length !== lesson.linkedQuestionIds.length ? { linkedQuestionIds: merged } : {}),
     };
   });

@@ -559,6 +559,34 @@
   color: var(--teal);
 }
 
+.chapter-index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+
+.chapter-index-grid .lesson-index-card {
+  min-width: 0;
+}
+
+.chapter-index-grid .lesson-index-card .row-between {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chapter-map-thread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.chapter-part-title,
+.chapter-part-question {
+  min-width: 0;
+}
+
 .lesson-journey-nav {
   display: flex;
   flex-wrap: wrap;

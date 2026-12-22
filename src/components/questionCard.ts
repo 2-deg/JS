@@ -1,8 +1,61 @@
 import type { ConfidenceLevel, QuestionItem } from '../types/schema';
+import { SOURCES } from '../data/sources';
 import { h } from '../utils/dom';
 import { progressStore } from '../utils/storage';
 import { createCodeBlock, createVerificationBadge } from './codeBlock';
 import { iconBookmark } from './icons';
+import { inlineProse, proseList, proseParagraph } from '../utils/prose';
+
+function renderReferenceLinks(references: string[]): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  references.forEach((reference, index) => {
+    if (index > 0) fragment.appendChild(document.createTextNode(' · '));
+    const source = SOURCES.find((item) => item.id === reference);
+    const link = h('a', {
+      href: source?.url ?? `/sources#${encodeURIComponent(reference)}`,
+      ...(source?.url ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+    }, inlineProse(reference));
+    fragment.appendChild(link);
+  });
+  return fragment;
+}
+
+function createReasoningNotebook(q: QuestionItem): HTMLElement {
+  const area = h('textarea', {
+    className: 'textarea reasoning-input',
+    rows: 3,
+    placeholder: 'My prediction is … because …',
+    'aria-label': `Your reasoning for ${q.id}`,
+  }) as HTMLTextAreaElement;
+  area.value = progressStore.getState().reasoningNotes[q.id] ?? '';
+  const status = h('span', { className: 'inline-status', 'aria-live': 'polite' });
+  const save = h(
+    'button',
+    {
+      type: 'button',
+      className: 'btn btn-sm',
+      onClick: () => {
+        progressStore.setReasoningNote(q.id, area.value);
+        status.textContent = area.value.trim() ? 'Reasoning saved locally.' : 'Reasoning note cleared.';
+      },
+    },
+    'Save my reasoning'
+  );
+  const heading = q.type === 'predict'
+    ? 'What do you predict—and why?'
+    : q.type === 'debugging'
+      ? 'What is the root cause?'
+      : 'Can you explain the unexpected result?';
+  return h(
+    'section',
+    { className: 'reasoning-notebook', 'data-reasoning-question': q.id },
+    h('span', { className: 'eyebrow' }, 'Reason before you reveal'),
+    h('h3', null, heading),
+    h('p', { className: 'manifesto-desc' }, 'Write a sentence or two in your own words. Save it locally, then compare your reasoning with the reference explanation.'),
+    area,
+    h('div', { className: 'row-wrap' }, save, status)
+  );
+}
 
 export function createQuestionCard(q: QuestionItem): HTMLElement {
   const isMcq = q.type === 'mcq-single' || q.type === 'mcq-multi';
@@ -33,7 +86,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
         h('span', { className: 'badge badge-core' }, q.type.replace('-', ' ')),
         h('span', { className: 'badge' }, q.difficulty),
         h('span', { className: 'badge' }, `${q.estMinutes}m`),
-        q.subtopic ? h('span', { className: 'badge badge-browser' }, q.subtopic) : null,
+        q.subtopic ? h('span', { className: 'badge badge-browser' }, inlineProse(q.subtopic)) : null,
         createVerificationBadge(q.verification)
       ),
       h(
@@ -43,14 +96,14 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
         h('a', { href: `/chapters/${q.chapterId.toLowerCase()}`, className: 'nav-link' }, q.chapterId)
       )
     ),
-    h('h3', null, q.prompt),
+    h('h3', null, inlineProse(q.prompt)),
     q.learningObjective
-      ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Objective: '), q.learningObjective)
+      ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Objective: '), inlineProse(q.learningObjective))
       : null
   );
 
   if (q.runtimeContext) {
-    card.appendChild(h('p', null, h('strong', null, 'Runtime context: '), q.runtimeContext));
+    card.appendChild(h('p', null, h('strong', null, 'Runtime context: '), inlineProse(q.runtimeContext)));
   }
 
   if (q.code) {
@@ -63,6 +116,8 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
       })
     );
   }
+
+  card.appendChild(createReasoningNotebook(q));
 
   // Interactive MCQ (client-side comparison against static answer keys)
   if (isMcq && q.options) {
@@ -109,14 +164,14 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
               'div',
               { className: 'mcq-option-row' },
               h('span', { className: 'mcq-letter' }, opt.id),
-              h('span', null, opt.text)
+              h('span', null, inlineProse(opt.text))
             ),
             checked
               ? h(
                   'div',
                   { className: 'mcq-rationale' },
                   h('strong', null, opt.correct ? 'Correct: ' : 'Incorrect: '),
-                  opt.rationale
+                  inlineProse(opt.rationale)
                 )
               : null
           );
@@ -132,19 +187,17 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
           h(
             'div',
             { className: `callout ${allMatch ? 'callout-teal' : 'callout-crimson'}` },
-            h('span', { className: 'callout-title' }, allMatch ? 'Correct — matches static key' : `Review needed — expected ${correctIds.join(', ')}`),
-            h('p', null, q.solutionExplanation),
+            h('span', { className: 'callout-title' }, allMatch ? 'Correct — now explain the mechanism' : `Review needed — expected ${correctIds.join(', ')}`),
+            h('p', null, inlineProse(q.solutionExplanation)),
             q.commonMistakes && q.commonMistakes.length > 0
-              ? h('p', null, h('strong', null, 'Common pitfall: '), q.commonMistakes.join(' · '))
+              ? h('p', null, h('strong', null, 'Common pitfall: '), inlineProse(q.commonMistakes.join(' · ')))
               : null,
             q.references && q.references.length > 0
               ? h(
                   'p',
                   { className: 'manifesto-desc' },
                   'Refs: ',
-                  ...q.references.flatMap((ref, idx) =>
-                    idx > 0 ? [' · ', h('a', { href: '/sources' }, ref)] : [h('a', { href: '/sources' }, ref)]
-                  )
+                  renderReferenceLinks(q.references)
                 )
               : null
           )
@@ -193,7 +246,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
           'details',
           { className: 'disclosure' },
           h('summary', null, `Hint ${idx + 1}`),
-          h('div', { className: 'disclosure-body' }, h('p', null, hint))
+            h('div', { className: 'disclosure-body' }, h('p', null, inlineProse(hint)))
         )
       );
     });
@@ -202,7 +255,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
   const solutionDetails = h(
     'details',
     { className: 'disclosure' },
-    h('summary', null, 'Reveal reference solution & explanation'),
+    h('summary', null, 'Reveal reference solution & comparison'),
     h(
       'div',
       { className: 'disclosure-body' },
@@ -214,7 +267,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             'div',
             { className: 'callout callout-teal' },
             h('span', { className: 'callout-title' }, 'Model Answer'),
-            h('p', null, q.modelAnswer)
+            h('p', null, inlineProse(q.modelAnswer))
           )
         : null,
       q.keyPoints && q.keyPoints.length > 0
@@ -222,7 +275,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             'div',
             { className: 'stack-sm' },
             h('strong', null, 'Key points to cover:'),
-            h('ul', null, ...q.keyPoints.map((kp) => h('li', null, kp)))
+            proseList(q.keyPoints)
           )
         : null,
       q.solutionCode
@@ -234,7 +287,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             verification: q.verification,
           })
         : null,
-      h('p', null, q.solutionExplanation),
+      h('p', null, inlineProse(q.solutionExplanation)),
       q.alternativeSolution
         ? createCodeBlock({
             code: q.alternativeSolution,
@@ -245,15 +298,15 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
           })
         : null,
       q.alternativeComparison
-        ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Trade-off comparison: '), q.alternativeComparison)
+        ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Trade-off comparison: '), inlineProse(q.alternativeComparison))
         : null,
-      q.complexity ? h('p', null, h('strong', null, 'Complexity: '), q.complexity) : null,
+      q.complexity ? h('p', null, h('strong', null, 'Complexity: '), inlineProse(q.complexity)) : null,
       q.commonMistakes && q.commonMistakes.length > 0
         ? h(
             'div',
             { className: 'callout callout-amber' },
             h('span', { className: 'callout-title' }, 'Common mistakes to watch for'),
-            h('ul', null, ...q.commonMistakes.map((m) => h('li', null, m)))
+            proseList(q.commonMistakes)
           )
         : null,
       q.references && q.references.length > 0
@@ -261,9 +314,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             'p',
             { className: 'manifesto-desc' },
             'References: ',
-            ...q.references.flatMap((ref, idx) =>
-              idx > 0 ? [' · ', h('a', { href: '/sources' }, ref)] : [h('a', { href: '/sources' }, ref)]
-            )
+            renderReferenceLinks(q.references)
           )
         : null,
       q.testCases && q.testCases.length > 0
@@ -279,7 +330,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
                 'tbody',
                 null,
                 ...q.testCases.map((tc) =>
-                  h('tr', null, h('td', null, h('code', null, tc.input)), h('td', null, h('code', null, tc.expected)), h('td', null, tc.note ?? '—'))
+                  h('tr', null, h('td', null, h('code', null, tc.input)), h('td', null, h('code', null, tc.expected)), h('td', null, inlineProse(tc.note ?? '—')))
                 )
               )
             )
@@ -290,13 +341,13 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
             'div',
             { className: 'stack-sm' },
             h('strong', null, 'Manual self-check rubric:'),
-            h('ul', null, ...q.selfCheckRubric.map((r) => h('li', null, r)))
+            proseList(q.selfCheckRubric)
           )
         : null,
       h(
         'p',
         { className: 'manifesto-desc' },
-        'Note: Revealing a solution does not record mastery. Trace every step and test edge cases externally before rating your confidence.'
+        'Use your saved reasoning to compare the mechanism, prediction, or root cause. Revealing a reference answer does not record mastery.'
       )
     )
   ) as HTMLDetailsElement;
@@ -312,7 +363,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
   const confHost = h('div', { className: 'row-wrap' });
   const renderConf = (level?: ConfidenceLevel) => {
     confHost.replaceChildren(
-      h('span', { className: 'manifesto-desc' }, 'Self-assessment:'),
+      h('span', { className: 'manifesto-desc' }, 'What feels true right now?'),
       ...(['low', 'medium', 'high'] as ConfidenceLevel[]).map((lvl) =>
         h(
           'button',
@@ -325,7 +376,7 @@ export function createQuestionCard(q: QuestionItem): HTMLElement {
               renderConf(lvl);
             },
           },
-          lvl === 'low' ? 'Needs review' : lvl === 'medium' ? 'Getting there' : 'Solid'
+          lvl === 'low' ? 'Revisit the mechanism' : lvl === 'medium' ? 'Can predict with a hint' : 'Solid'
         )
       )
     );

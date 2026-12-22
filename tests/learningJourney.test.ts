@@ -7,6 +7,13 @@ import { loadLessonsForChapter } from '../src/data/textbook';
 import { renderChapterReaderPage } from '../src/pages/chapterReader';
 import { renderLessonPage } from '../src/pages/lessonPage';
 import { parseRoute } from '../src/utils/router';
+import { inlineProse } from '../src/utils/prose';
+
+function plainProse(text: string): string {
+  const host = document.createElement('div');
+  host.appendChild(inlineProse(text));
+  return host.textContent ?? '';
+}
 
 function expectRealRoute(href: string): void {
   const url = new URL(href, 'https://trace.test');
@@ -18,8 +25,8 @@ describe('Curriculum learning journey infrastructure', () => {
     for (const chapter of CHAPTERS) {
       const lessons = await loadLessonsForChapter(chapter.id);
       const map = renderChapterConceptMap(chapter, lessons);
-      expect(map.getAttribute('aria-label')).toBe(`${chapter.id} concept map`);
-      expect(map.querySelectorAll('a[href^="/lessons/"]')).toHaveLength(lessons.length);
+      expect(map.getAttribute('aria-label')).toBe(`${chapter.id} chapter index`);
+      expect(new Set([...map.querySelectorAll('a[href^="/lessons/"]')].map((link) => link.getAttribute('href'))).size).toBe(lessons.length);
       for (const link of map.querySelectorAll('a[href^="/lessons/"]')) {
         expectRealRoute(link.getAttribute('href')!);
       }
@@ -49,13 +56,13 @@ describe('Curriculum learning journey infrastructure', () => {
 
       expect(synthesis).not.toBeNull();
       if (chapter.revisionNotes.length > 0) {
-        expect(synthesis?.textContent).toContain(chapter.revisionNotes[0]);
+        expect(synthesis?.textContent).toContain(plainProse(chapter.revisionNotes[0]!));
       }
 
       const nextChapter = CHAPTERS[index + 1];
       if (nextChapter) {
         expect(synthesis?.querySelector(`a[href="/chapters/${nextChapter.slug}"]`)).not.toBeNull();
-        expect(synthesis?.textContent).toContain(nextChapter.openingProblem.predictionPrompt);
+        expect(synthesis?.textContent).toContain(plainProse(nextChapter.openingProblem.predictionPrompt));
       } else {
         expect(synthesis?.querySelector('a[href="#sec-problem"]')).not.toBeNull();
       }

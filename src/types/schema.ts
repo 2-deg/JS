@@ -123,8 +123,10 @@ export interface CuriosityJourney {
   premise: string;
   /** The subject chooses the reading experience rather than forcing one layout. */
   presentation?: CuriosityPresentation;
-  /** Reuse a predefined interactive lab when it adds a genuine simulation. */
+  /** Reuse predefined interactive labs when they add a genuine simulation. */
   labId?: string;
+  /** Several predefined experiments can belong to one lesson; never learner code. */
+  labIds?: string[];
   scenes: CuriosityScene[];
   comparison?: {
     title: string;
@@ -502,6 +504,16 @@ export interface LabFrame {
   altNote?: string;
 }
 
+export interface LabSimulationVariant {
+  id: string;
+  label: string;
+  description: string;
+  code?: string;
+  frames: LabFrame[];
+  compareLabel?: string;
+  compareSummary?: string;
+}
+
 export interface LabSimulation {
   id: string;
   title: string;
@@ -513,6 +525,8 @@ export interface LabSimulation {
   compareLabel?: string;
   compareSummary?: string;
   frames: LabFrame[];
+  /** Authored alternatives; selecting one never evaluates learner input. */
+  variants?: LabSimulationVariant[];
 }
 
 export interface CaseStudyItem {
@@ -666,6 +680,8 @@ export interface LearnerProgressState {
   bookmarkedQuestions: string[];
   chapterConfidence: Record<string, ConfidenceLevel>;
   chapterNotes: Record<string, string>;
+  /** Learner-written predictions and explanations, kept locally with progress. */
+  reasoningNotes: Record<string, string>;
   mcqAttempts: Record<string, { selectedIds: string[]; correct: boolean; checkedAt: string }>;
   incorrectQuestions: string[];
   revealedSolutions: string[];

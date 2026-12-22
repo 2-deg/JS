@@ -9,6 +9,7 @@ import { estimateLessonWords } from '../data/textbook';
 import type { ConceptLesson, QuestionItem } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderBreadcrumbs } from '../utils/learningNav';
+import { inlineProse } from '../utils/prose';
 
 export function renderLessonPage(
   lesson: ConceptLesson | null,
@@ -47,6 +48,14 @@ export function renderLessonPage(
     return studio ? [{ id: studio.id, slug: studio.slug, title: studio.title }] : [];
   });
 
+  const lessonBody = renderConceptLessonBody(lesson);
+  const readingSections = Array.from(
+    lessonBody.querySelectorAll<HTMLElement>('[data-reading-section]')
+  ).map((section) => ({
+    id: section.dataset.readingSection ?? section.id,
+    label: section.dataset.readingLabel ?? 'Continue',
+  }));
+
   const pageRoot = h('div', { className: 'page-enter' });
   let focusMode = false;
   const focusBtn = h('button', { type: 'button', className: 'btn btn-sm', 'aria-pressed': 'false' }, 'Focus mode');
@@ -83,7 +92,7 @@ export function renderLessonPage(
           h('span', { className: 'badge' }, lesson.tier),
           ...lesson.standardsTags.map((t) => h('span', { className: 'badge badge-spec' }, t))
         ),
-        h('h1', null, lesson.title),
+        h('h1', null, inlineProse(lesson.title)),
         h(
           'div',
           { className: 'row-wrap' },
@@ -123,14 +132,14 @@ export function renderLessonPage(
                     className: 'outline-link',
                     'aria-current': sib.id === lesson.id ? 'page' : null,
                   },
-                  `${sib.id} — ${sib.title}`
+                  inlineProse(`${sib.id} — ${sib.title}`)
                 )
               )
             )
           )
         : null,
-      renderLessonJourneyNav(lesson, linkedQuestions.length > 0),
-      renderConceptLessonBody(lesson),
+      renderLessonJourneyNav(lesson, linkedQuestions.length > 0, readingSections),
+      lessonBody,
       linkedQuestions.length > 0
         ? h(
             'section',
@@ -156,16 +165,16 @@ export function renderLessonPage(
         'nav',
         { className: 'prev-next-grid', 'aria-label': 'Adjacent lessons' },
         prev
-          ? h('a', { href: `/lessons/${prev.id.toLowerCase()}`, className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, `← Previous (${prev.id})`), h('strong', null, prev.title))
+          ? h('a', { href: `/lessons/${prev.id.toLowerCase()}`, className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, `← Previous (${prev.id})`), h('strong', null, inlineProse(prev.title)))
           : chapter
-            ? h('a', { href: `/chapters/${chapter.slug}`, className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, '← Parent Chapter'), h('strong', null, chapter.title))
+            ? h('a', { href: `/chapters/${chapter.slug}`, className: 'prev-next-card' }, h('span', { className: 'eyebrow' }, '← Parent Chapter'), h('strong', null, inlineProse(chapter.title)))
             : h('div'),
         next
-          ? h('a', { href: `/lessons/${next.id.toLowerCase()}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, `Next (${next.id}) →`), h('strong', null, next.title))
+          ? h('a', { href: `/lessons/${next.id.toLowerCase()}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, `Next (${next.id}) →`), h('strong', null, inlineProse(next.title)))
           : nextChapter
-            ? h('a', { href: `/chapters/${nextChapter.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, `Next Chapter (${nextChapter.id}) →`), h('strong', null, nextChapter.title))
+            ? h('a', { href: `/chapters/${nextChapter.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, `Next Chapter (${nextChapter.id}) →`), h('strong', null, inlineProse(nextChapter.title)))
             : chapter
-              ? h('a', { href: `/chapters/${chapter.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, 'Back to Chapter →'), h('strong', null, chapter.title))
+              ? h('a', { href: `/chapters/${chapter.slug}`, className: 'prev-next-card prev-next-right' }, h('span', { className: 'eyebrow' }, 'Back to Chapter →'), h('strong', null, inlineProse(chapter.title)))
               : h('div')
       )
     )

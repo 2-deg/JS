@@ -1,6 +1,7 @@
 import { CAST_BY_ID } from '../data/characters';
 import type { CastId, ChapterStoryboard, ComicPanel } from '../types/schema';
 import { h, svgEl } from '../utils/dom';
+import { inlineProse } from '../utils/prose';
 
 function drawCharacterGlyph(id: CastId, mood: ComicPanel['mood']): SVGElement {
   const g = svgEl('g', { class: `crew-glyph crew-${id}` });
@@ -131,7 +132,7 @@ export function createComicStrip(board: ChapterStoryboard): HTMLElement {
       'div',
       { className: 'comic-head' },
       h('span', { className: 'eyebrow' }, `Visual Storyboard · ${board.chapterId}`),
-      h('h3', null, board.title)
+      h('h3', null, inlineProse(board.title))
     ),
     h(
       'div',
@@ -151,9 +152,9 @@ export function createComicStrip(board: ChapterStoryboard): HTMLElement {
             'div',
             { className: 'comic-scene' },
             renderCastAvatar(panel.speaker, panel.mood, 64),
-            h('blockquote', { className: 'speech-bubble' }, panel.speech)
-          ),
-          h('p', { className: 'comic-caption' }, panel.caption)
+          h('blockquote', { className: 'speech-bubble' }, inlineProse(panel.speech))
+        ),
+        h('p', { className: 'comic-caption' }, inlineProse(panel.caption))
         );
       })
     ),
@@ -161,7 +162,7 @@ export function createComicStrip(board: ChapterStoryboard): HTMLElement {
       'p',
       { className: 'comic-boundary' },
       h('strong', null, 'Where this story stops: '),
-      board.boundaryNote
+      inlineProse(board.boundaryNote)
     )
   );
 }

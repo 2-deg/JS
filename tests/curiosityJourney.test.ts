@@ -9,7 +9,7 @@ import { CURIOSITY_CH02_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-ch
 import { CURIOSITY_CH03_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-ch03';
 import { CURIOSITY_REMAINING_DIAGRAMS } from '../src/data/diagrams-extra-curiosity-remaining';
 import { EXTRA_DIAGRAMS_BY_ID } from '../src/data/diagrams-extra';
-import { getLabSimById } from '../src/data/lab-sims';
+import { getLabSimById, LAB_SIMULATIONS } from '../src/data/lab-sims';
 import { CH01_CURIOSITY } from '../src/data/curiosity/ch01';
 import { CH02_CURIOSITY } from '../src/data/curiosity/ch02';
 import { CH03_CURIOSITY } from '../src/data/curiosity/ch03';
@@ -18,6 +18,7 @@ import { getQuestionsByChapter } from '../src/data/questions';
 import { loadLessonsForChapter } from '../src/data/textbook';
 import { renderChapterReaderPage } from '../src/pages/chapterReader';
 import { renderLessonPage } from '../src/pages/lessonPage';
+import { plainProse } from '../src/utils/prose';
 
 describe('Exploratory curiosity journeys', () => {
   it('integrates a distinct, fully referenced story and investigation into every CH01 lesson', async () => {
@@ -198,6 +199,45 @@ describe('Exploratory curiosity journeys', () => {
     expect(comparison.querySelector('.curiosity-decision-grid')).not.toBeNull();
     expect(comparison.querySelector('.curiosity-controls')).toBeNull();
     expect(comparison.querySelector('.curiosity-comparison')).not.toBeNull();
+  });
+
+  it('preserves authored scene and exploration content in every investigation format', () => {
+    const base = CH03_CURIOSITY['LES-03-01']!;
+    const scene = {
+      ...base.scenes[0]!,
+      speech: 'Authored speech with `code`',
+      caption: 'Authored caption with **emphasis**',
+      failure: 'Authored failure path',
+    };
+    const exploration = {
+      prompt: 'Authored exploration prompt',
+      steps: ['Authored investigation step'],
+    };
+
+    for (const presentation of ['scenes', 'comic', 'timeline', 'gallery', 'comparison', 'investigation'] as const) {
+      const journey = {
+        ...base,
+        presentation,
+        labId: LAB_SIMULATIONS[0]!.id,
+        labIds: undefined,
+        scenes: [scene],
+        exploration,
+      };
+      const view = renderCuriosityJourney(journey);
+      for (const text of [
+        scene.label,
+        scene.title,
+        scene.narrative,
+        scene.observation,
+        scene.failure,
+        scene.speech,
+        scene.caption,
+        exploration.prompt,
+        ...exploration.steps,
+      ]) {
+        expect(view.textContent, `${presentation}: ${text}`).toContain(plainProse(text));
+      }
+    }
   });
 
   it('renders every new diagram with valid graph references and accessible SVG summaries', () => {

@@ -3,6 +3,7 @@ import { PROJECT_GUIDES } from '../data/project-guides';
 import { PROJECTS } from '../data/projects';
 import type { DifficultyTier } from '../types/schema';
 import { h } from '../utils/dom';
+import { inlineProse } from '../utils/prose';
 import { progressStore } from '../utils/storage';
 
 export function renderProjectsPage(): HTMLElement {
@@ -55,7 +56,7 @@ export function renderProjectsPage(): HTMLElement {
                   renderChecks();
                 },
               });
-              return h('li', null, h('label', { className: `check-label ${isChecked ? 'check-label-done' : ''}` }, input, h('span', null, item)));
+              return h('li', null, h('label', { className: `check-label ${isChecked ? 'check-label-done' : ''}` }, input, h('span', null, inlineProse(item))));
             })
           );
         };
@@ -78,13 +79,13 @@ export function renderProjectsPage(): HTMLElement {
             badgeEl
           ),
           h('h2', null, proj.title),
-          h('p', null, proj.summary),
-          proj.problemStatement ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Problem: '), proj.problemStatement) : null,
+          h('p', null, inlineProse(proj.summary)),
+          proj.problemStatement ? h('p', { className: 'manifesto-desc' }, h('strong', null, 'Problem: '), inlineProse(proj.problemStatement)) : null,
           h(
             'div',
             { className: 'grid-2' },
             h('div', { className: 'sheet-flat stack-sm' }, h('h4', null, 'Data Model'), h('code', null, proj.dataModel)),
-            h('div', { className: 'sheet-flat stack-sm' }, h('h4', null, 'Architecture Modules'), h('ul', null, ...proj.architectureModules.map((m) => h('li', null, m))))
+            h('div', { className: 'sheet-flat stack-sm' }, h('h4', null, 'Architecture Modules'), h('ul', null, ...proj.architectureModules.map((m) => h('li', null, inlineProse(m)))))
           ),
           h('div', { className: 'row-wrap' }, h('strong', null, 'Core concepts: '), ...proj.coreConcepts.map((c) => h('span', { className: 'badge' }, c))),
           h(
@@ -94,16 +95,16 @@ export function renderProjectsPage(): HTMLElement {
             h(
               'div',
               { className: 'disclosure-body' },
-              proj.learningObjectives ? h('div', null, h('h4', null, 'Learning objectives'), h('ul', null, ...proj.learningObjectives.map((t) => h('li', null, t)))) : null,
+              proj.learningObjectives ? h('div', null, h('h4', null, 'Learning objectives'), h('ul', null, ...proj.learningObjectives.map((t) => h('li', null, inlineProse(t))))) : null,
               h('h4', null, 'Incremental milestones'),
-              h('ol', null, ...proj.incrementalTasks.map((t) => h('li', null, t))),
-              proj.manualTests ? h('div', null, h('h4', null, 'Manual test cases'), h('ul', null, ...proj.manualTests.map((t) => h('li', null, t)))) : null,
+              h('ol', null, ...proj.incrementalTasks.map((t) => h('li', null, inlineProse(t)))),
+              proj.manualTests ? h('div', null, h('h4', null, 'Manual test cases'), h('ul', null, ...proj.manualTests.map((t) => h('li', null, inlineProse(t))))) : null,
               h('h4', null, 'Edge cases'),
-              h('ul', null, ...proj.edgeCases.map((e) => h('li', null, e))),
-              proj.commonMistakes ? h('div', null, h('h4', null, 'Common mistakes'), h('ul', null, ...proj.commonMistakes.map((m) => h('li', null, m)))) : null,
-              proj.extensionChallenges ? h('div', null, h('h4', null, 'Extension challenges'), h('ul', null, ...proj.extensionChallenges.map((e) => h('li', null, e)))) : null,
+              h('ul', null, ...proj.edgeCases.map((e) => h('li', null, inlineProse(e)))),
+              proj.commonMistakes ? h('div', null, h('h4', null, 'Common mistakes'), h('ul', null, ...proj.commonMistakes.map((m) => h('li', null, inlineProse(m))))) : null,
+              proj.extensionChallenges ? h('div', null, h('h4', null, 'Extension challenges'), h('ul', null, ...proj.extensionChallenges.map((e) => h('li', null, inlineProse(e))))) : null,
               h('h4', null, 'Accessibility, security & performance'),
-              h('ul', null, ...proj.a11ySecurityPerf.map((s) => h('li', null, s)))
+              h('ul', null, ...proj.a11ySecurityPerf.map((s) => h('li', null, inlineProse(s))))
             )
           ),
           createCodeBlock({
@@ -135,14 +136,14 @@ export function renderProjectsPage(): HTMLElement {
                   { className: 'stack-xs' },
                   h('h4', null, 'Debugging clinic'),
                   ...guide.debuggingClinic.map((d) =>
-                    h('p', { className: 'callout callout-amber' }, h('strong', null, d.symptom), ' — Cause: ', d.cause, ' Fix: ', d.fix)
+                    h('p', { className: 'callout callout-amber' }, h('strong', null, inlineProse(d.symptom)), ' — Cause: ', inlineProse(d.cause), ' Fix: ', inlineProse(d.fix))
                   )
                 ),
                 h(
                   'div',
                   { className: 'two-col' },
-                  h('div', null, h('h4', null, 'Verification / test plan'), h('ul', null, ...guide.testingPlan.map((t) => h('li', null, t)))),
-                  h('div', null, h('h4', null, 'Completion rubric'), h('ul', null, ...guide.completionRubric.map((r) => h('li', null, r))))
+                  h('div', null, h('h4', null, 'Verification / test plan'), h('ul', null, ...guide.testingPlan.map((t) => h('li', null, inlineProse(t))))),
+                  h('div', null, h('h4', null, 'Completion rubric'), h('ul', null, ...guide.completionRubric.map((r) => h('li', null, inlineProse(r)))))
                 )
               )
             );

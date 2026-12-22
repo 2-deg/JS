@@ -6,6 +6,7 @@ import { STUDIO_SUMMARIES } from '../data/studios/summaries';
 import type { EngineeringStudio, StudioHotspot } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderBreadcrumbs } from '../utils/learningNav';
+import { inlineProse } from '../utils/prose';
 
 function renderHotspotExplorer(hotspots: StudioHotspot[]): HTMLElement {
   let active = hotspots[0]!;
@@ -15,15 +16,15 @@ function renderHotspotExplorer(hotspots: StudioHotspot[]): HTMLElement {
   const drawDetail = () => {
     detail.replaceChildren(
       h('div', { className: 'row-between' }, h('h3', null, active.label), h('span', { className: 'badge badge-browser' }, active.region)),
-      h('p', { className: 'lesson-prose' }, active.summary),
+      h('p', { className: 'lesson-prose' }, inlineProse(active.summary)),
       h(
         'div',
         { className: 'hotspot-grid-meta' },
-        h('div', { className: 'hotspot-kv' }, h('strong', null, 'JS & Web APIs'), h('span', null, active.jsApi)),
-        h('div', { className: 'hotspot-kv' }, h('strong', null, 'DOM / Lifecycle Events'), h('span', null, active.events)),
-        ...(active.network ? [h('div', { className: 'hotspot-kv' }, h('strong', null, 'Network / Sync'), h('span', null, active.network))] : []),
-        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Failure & Edge Handling'), h('span', null, active.failure)),
-        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Security & A11y'), h('span', null, active.security))
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'JS & Web APIs'), h('span', null, inlineProse(active.jsApi))),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'DOM / Lifecycle Events'), h('span', null, inlineProse(active.events))),
+        ...(active.network ? [h('div', { className: 'hotspot-kv' }, h('strong', null, 'Network / Sync'), h('span', null, inlineProse(active.network)))] : []),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Failure & Edge Handling'), h('span', null, inlineProse(active.failure))),
+        h('div', { className: 'hotspot-kv' }, h('strong', null, 'Security & A11y'), h('span', null, inlineProse(active.security)))
       ),
       ...(active.relatedLessons && active.relatedLessons.length > 0
         ? [h('div', { className: 'row-wrap' }, ...active.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge' }, lid)))]
@@ -157,8 +158,8 @@ function renderStageStepper(stages: EngineeringStudio['stages']): HTMLElement {
 
     stageHost.replaceChildren(
       h('div', { className: 'row-between' }, h('h3', null, `${st.order}. ${st.title}`), h('span', { className: 'badge badge-core' }, st.actor)),
-      h('p', { className: 'lesson-prose' }, st.summary),
-      h('p', { className: 'mono-meta' }, h('strong', null, 'JavaScript & Web mechanics: '), st.jsConcepts),
+      h('p', { className: 'lesson-prose' }, inlineProse(st.summary)),
+      h('p', { className: 'mono-meta' }, h('strong', null, 'JavaScript & Web mechanics: '), inlineProse(st.jsConcepts)),
       ...(st.relatedLessons && st.relatedLessons.length > 0
         ? [h('div', { className: 'row-wrap' }, ...st.relatedLessons.map((lid) => h('a', { href: `/lessons/${lid.toLowerCase()}`, className: 'badge' }, lid)))]
         : [])
@@ -197,7 +198,7 @@ function renderStageStepper(stages: EngineeringStudio['stages']): HTMLElement {
             'li',
             { className: 'studio-stage-card' },
             h('div', { className: 'row-between' }, h('strong', null, `${st.order}. ${st.title}`), h('span', { className: 'badge badge-core' }, st.actor)),
-            h('p', { className: 'lesson-prose' }, st.summary)
+            h('p', { className: 'lesson-prose' }, inlineProse(st.summary))
           )
         )
       )
@@ -247,8 +248,8 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
           ...studio.relatedChapters.map((ch) => h('a', { href: `/chapters/${ch.toLowerCase()}`, className: 'badge' }, ch))
         ),
         h('h1', null, studio.title),
-        h('p', { className: 'lead' }, studio.overview),
-        h('details', { className: 'lesson-details' }, h('summary', null, 'Epistemic transparency note'), h('p', null, studio.epistemicLabel))
+        h('p', { className: 'lead' }, inlineProse(studio.overview)),
+        h('details', { className: 'lesson-details' }, h('summary', null, 'Epistemic transparency note'), h('p', null, inlineProse(studio.epistemicLabel)))
       )
     ),
     h(
@@ -293,7 +294,7 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
             'table',
             { className: 'data-table' },
             h('thead', null, h('tr', null, h('th', null, 'Failure scenario'), h('th', null, 'User impact'), h('th', null, 'Engineering recovery'))),
-            h('tbody', null, ...studio.failureModes.map((f) => h('tr', null, h('td', null, f.scenario), h('td', null, f.impact), h('td', null, f.recovery))))
+            h('tbody', null, ...studio.failureModes.map((f) => h('tr', null, h('td', null, inlineProse(f.scenario)), h('td', null, inlineProse(f.impact)), h('td', null, inlineProse(f.recovery)))))
           )
         )
       ),
@@ -307,15 +308,15 @@ export function renderStudioDetailPage(studio: EngineeringStudio | null, slug: s
           h(
             'div',
             { className: 'grid-3' },
-            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Accessibility'), h('ul', null, ...studio.accessibilityNotes.map((x) => h('li', null, x)))),
-            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Performance'), h('ul', null, ...studio.performanceNotes.map((x) => h('li', null, x)))),
-            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Security'), h('ul', null, ...studio.securityNotes.map((x) => h('li', null, x))))
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Accessibility'), h('ul', null, ...studio.accessibilityNotes.map((x) => h('li', null, inlineProse(x))))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Performance'), h('ul', null, ...studio.performanceNotes.map((x) => h('li', null, inlineProse(x))))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Security'), h('ul', null, ...studio.securityNotes.map((x) => h('li', null, inlineProse(x)))))
           ),
           h(
             'div',
             { className: 'grid-2' },
-            h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Alternatives & baselines'), h('ul', null, ...studio.alternatives.map((x) => h('li', null, x)))),
-            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Transfer exercises'), h('ul', null, ...studio.exercises.map((x) => h('li', null, x))))
+            h('div', { className: 'callout callout-teal' }, h('span', { className: 'callout-title' }, 'Alternatives & baselines'), h('ul', null, ...studio.alternatives.map((x) => h('li', null, inlineProse(x))))),
+            h('div', { className: 'sheet-flat stack-sm' }, h('h3', null, 'Transfer exercises'), h('ul', null, ...studio.exercises.map((x) => h('li', null, inlineProse(x)))))
           )
         )
       ),

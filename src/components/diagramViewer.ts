@@ -1,5 +1,6 @@
 import type { DiagramId, DiagramSpec } from '../types/schema';
 import { h, svgEl } from '../utils/dom';
+import { inlineProse, plainProse } from '../utils/prose';
 import { closeAllDialogs } from '../utils/learningNav';
 import { createCodeBlock } from './codeBlock';
 import { iconClose, iconZoom } from './icons';
@@ -182,7 +183,7 @@ function labelText(x: number, y: number, text: string, cls = 'svg-text-ink', siz
       'font-family': 'Inter Variable, Inter, sans-serif',
       className: cls,
     },
-    text
+    plainProse(text)
   );
 }
 
@@ -197,7 +198,7 @@ function monoText(x: number, y: number, text: string, cls = 'svg-text-muted', si
       'font-family': 'JetBrains Mono Variable, monospace',
       className: cls,
     },
-    text
+    plainProse(text)
   );
 }
 
@@ -231,8 +232,8 @@ export function buildDiagramSvg(id: DiagramId): SVGSVGElement {
     role: 'img',
     'aria-labelledby': `diag-t-${id} diag-d-${id}`,
   });
-  svg.appendChild(svgEl('title', { id: `diag-t-${id}` }, spec.title));
-  svg.appendChild(svgEl('desc', { id: `diag-d-${id}` }, spec.textFallback));
+  svg.appendChild(svgEl('title', { id: `diag-t-${id}` }, plainProse(spec.title)));
+  svg.appendChild(svgEl('desc', { id: `diag-d-${id}` }, plainProse(spec.textFallback)));
   svg.appendChild(arrowDefs());
 
   switch (id) {
@@ -506,7 +507,7 @@ export function createDiagramViewer(id: DiagramId): HTMLElement {
       h(
         'div',
         { className: 'row-between' },
-        h('div', { className: 'stack-sm' }, h('h3', null, spec.title), h('p', null, spec.objective)),
+        h('div', { className: 'stack-sm' }, h('h3', null, inlineProse(spec.title)), h('p', null, inlineProse(spec.objective))),
         h(
           'button',
           {
@@ -519,7 +520,7 @@ export function createDiagramViewer(id: DiagramId): HTMLElement {
         )
       ),
       buildDiagramSvg(id),
-      h('p', null, h('strong', null, 'Text alternative: '), spec.textFallback)
+      h('p', null, h('strong', null, 'Text alternative: '), inlineProse(spec.textFallback))
     )
   ) as HTMLDialogElement;
 
@@ -536,8 +537,8 @@ export function createDiagramViewer(id: DiagramId): HTMLElement {
       h(
         'div',
         { className: 'stack-sm' },
-        h('h4', null, spec.title),
-        h('p', null, spec.objective)
+        h('h4', null, inlineProse(spec.title)),
+        h('p', null, inlineProse(spec.objective))
       ),
       h(
         'button',
@@ -557,7 +558,7 @@ export function createDiagramViewer(id: DiagramId): HTMLElement {
     h(
       'figcaption',
       { className: 'diagram-caption' },
-      h('span', null, h('strong', null, 'Text alternative: '), spec.textFallback),
+      h('span', null, h('strong', null, 'Text alternative: '), inlineProse(spec.textFallback)),
       h(
         'details',
         { className: 'disclosure' },

@@ -1,5 +1,7 @@
 import type { ChapterContent, ConceptLesson } from '../types/schema';
 import { h } from '../utils/dom';
+import { inlineProse } from '../utils/prose';
+import { renderLessonCard } from './lessonRenderer';
 
 export interface JourneyLink {
   href: string;
@@ -19,65 +21,53 @@ export interface LessonConnectionOptions {
  * It adds navigation only; it does not duplicate or reinterpret lesson content.
  */
 export function renderChapterConceptMap(chapter: ChapterContent, lessons: ConceptLesson[]): HTMLElement {
-  const lessonLinks = lessons.map((lesson) =>
-    h(
-      'a',
-      { href: `/lessons/${lesson.id.toLowerCase()}`, className: 'chapter-map-link' },
-      h('span', { className: 'chapter-map-id' }, lesson.id),
-      h('span', null, lesson.title)
-    )
-  );
-  const conceptLinks = chapter.theoryPoints.map((point) =>
-    h('a', { href: '#sec-theory', className: 'chapter-map-link chapter-map-concept' }, point.term)
-  );
-
   return h(
     'nav',
-    { id: 'sec-map', className: 'container chapter-concept-map', 'aria-label': `${chapter.id} concept map` },
+    { id: 'sec-map', className: 'container chapter-concept-map', 'aria-label': `${chapter.id} chapter index` },
     h(
       'div',
       { className: 'chapter-map-heading' },
-      h('span', { className: 'eyebrow' }, 'Chapter map'),
-      h('p', { className: 'manifesto-desc' }, 'Follow the lesson sequence or jump to a core concept.')
+      h('span', { className: 'eyebrow' }, 'Chapter index'),
+      h('p', { className: 'manifesto-desc' }, 'Choose a part to develop the central idea. Each part opens a new question rather than repeating the chapter summary.')
     ),
-    h(
-      'div',
-      { className: 'chapter-map-groups' },
-      lessonLinks.length > 0
-        ? h(
-            'div',
-            { className: 'chapter-map-group' },
-            h('span', { className: 'chapter-map-label' }, 'Lesson sequence'),
-            h('div', { className: 'chapter-map-links' }, ...lessonLinks)
-          )
-        : null,
-      conceptLinks.length > 0
-        ? h(
-            'div',
-            { className: 'chapter-map-group' },
-            h('span', { className: 'chapter-map-label' }, 'Core concepts'),
-            h('div', { className: 'chapter-map-links' }, ...conceptLinks)
-          )
-        : null
-    )
+    lessons.length > 0
+      ? h('div', { className: 'chapter-index-grid' }, ...lessons.map((lesson, index) => renderLessonCard(lesson, index + 1)))
+      : h('p', { className: 'manifesto-desc' }, 'Lesson parts are being prepared. The chapter investigation below is still available.'),
+    chapter.theoryPoints.length > 0
+      ? h('div', { className: 'chapter-map-thread' },
+          h('span', { className: 'chapter-map-label' }, 'The chapter thread'),
+          h('a', { href: '#sec-theory', className: 'chapter-map-link' }, 'Read the shared mental model and its limits')
+        )
+      : null
   );
 }
 
 /** Jump links for the existing lesson sections, including practice only when it is rendered. */
-export function renderLessonJourneyNav(lesson: ConceptLesson, hasPractice: boolean): HTMLElement {
-  const items: JourneyLink[] = [
-    { href: '#lesson-problem', label: 'Ignite' },
-    { href: '#lesson-core', label: 'Understand' },
-    { href: lesson.analogy ? '#lesson-analogy' : '#lesson-internals', label: 'Mental model' },
-    { href: '#lesson-engineering', label: 'Investigate' },
-    { href: '#lesson-connections', label: 'Connect' },
-  ];
-  if (lesson.curiosity) items.splice(1, 0, { href: '#lesson-curiosity', label: 'Explore' });
-  if (hasPractice) items.splice(4, 0, { href: '#lesson-practice', label: 'Practise' });
+export function renderLessonJourneyNav(
+  lesson: ConceptLesson,
+  hasPractice: boolean,
+  renderedSections?: Array<{ id: string; label: string }>
+): HTMLElement {
+  const items: JourneyLink[] = renderedSections?.length
+    ? renderedSections.map((section) => ({ href: `#${section.id}`, label: section.label }))
+    : [
+        { href: '#lesson-problem', label: 'Begin' },
+        { href: '#lesson-core', label: 'Understand' },
+        ...(lesson.curiosity ? [{ href: '#lesson-curiosity', label: 'Investigate' }] : []),
+        ...(lesson.analogy ? [{ href: '#lesson-analogy', label: 'Picture it' }] : []),
+        ...(lesson.internals || lesson.diagramId ? [{ href: '#lesson-internals', label: 'Explain' }] : []),
+        ...(lesson.examples.length > 1 || lesson.manualTrace ? [{ href: '#lesson-code', label: 'Trace' }] : []),
+        ...(lesson.formalDefinition || lesson.historicalMotivation ? [{ href: '#lesson-deep', label: 'Go deeper' }] : []),
+        ...(lesson.revisionSummary.length > 0 || lesson.sources.length > 0 ? [{ href: '#lesson-summary', label: 'Reflect' }] : []),
+      ];
+  if (hasPractice) items.push({ href: '#lesson-practice', label: 'Reason it through' });
+  if (items.at(-1)?.href !== '#lesson-connections') {
+    items.push({ href: '#lesson-connections', label: 'Continue' });
+  }
 
   return h(
     'nav',
-    { className: 'lesson-journey-nav', 'aria-label': 'Lesson learning journey' },
+    { className: 'lesson-journey-nav', 'aria-label': 'Lesson reading path' },
     ...items.map((item) => h('a', { href: item.href, className: 'lesson-journey-link' }, item.label))
   );
 }
@@ -113,7 +103,7 @@ export function renderLessonConnections({
       label: `Revisit ${id}`,
     })),
     ...relatedProjects.map((project) => ({
-      href: '/projects',
+      href: `/projects#${project.id}`,
       label: `${project.id} · ${project.title}`,
     })),
     ...relatedStudios.map((studio) => ({
@@ -132,15 +122,15 @@ export function renderLessonConnections({
       ? h(
           'div',
           { className: 'next-question' },
-          h('p', null, next.question),
-          h('a', { href: next.href, className: 'btn btn-sm' }, `Continue to ${next.label}`)
+          h('p', null, inlineProse(next.question)),
+          h('a', { href: next.href, className: 'btn btn-sm' }, inlineProse(`Continue to ${next.label}`))
         )
       : null,
     links.length > 0
       ? h(
           'nav',
           { className: 'connection-links', 'aria-label': 'Related lessons and applications' },
-          ...links.map((link) => h('a', { href: link.href, className: 'connection-link' }, link.label))
+          ...links.map((link) => h('a', { href: link.href, className: 'connection-link' }, inlineProse(link.label)))
         )
       : null
   );
@@ -172,7 +162,7 @@ export function renderChapterSynthesis({
           'div',
           { className: 'callout callout-teal' },
           h('span', { className: 'callout-title' }, 'Mental models to carry forward'),
-          h('ul', null, ...chapter.revisionNotes.map((note) => h('li', null, note)))
+          h('ul', null, ...chapter.revisionNotes.map((note) => h('li', null, inlineProse(note))))
         )
       : null,
     h(
@@ -196,7 +186,7 @@ export function renderChapterSynthesis({
         'div',
         { className: 'next-question' },
         h('span', { className: 'callout-title' }, nextChapter ? 'Next chapter question' : 'Opening question to revisit'),
-        h('p', null, prompt),
+        h('p', null, inlineProse(prompt)),
         h('a', { href: promptHref, className: 'btn btn-sm' }, promptLabel)
       )
     )

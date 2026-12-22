@@ -1,6 +1,7 @@
 import type { CodeLanguage, LineAnnotation, VerificationStatus } from '../types/schema';
 import { h } from '../utils/dom';
 import { renderHighlightedCode, tokenizeCodeByLines } from '../utils/highlight';
+import { inlineProse } from '../utils/prose';
 
 const VERIFICATION_LABELS: Record<VerificationStatus, { text: string; isVerified: boolean }> = {
   verified_node_v18_20_4: { text: 'Verified Node v18', isVerified: true },
@@ -86,7 +87,7 @@ export function createCodeBlock(opts: CodeBlockOptions): HTMLElement {
         : opts.role === 'fix'
           ? 'code-role code-role-fix'
           : 'code-role';
-    leftItems.push(h('span', { className: roleClass }, opts.label));
+    leftItems.push(h('span', { className: roleClass }, inlineProse(opts.label)));
   }
   leftItems.push(h('span', { className: 'code-badge-dark' }, opts.language.toUpperCase()));
   if (opts.runtimeLabel) {
@@ -125,7 +126,7 @@ export function createCodeBlock(opts: CodeBlockOptions): HTMLElement {
       opts.expectedOutput
         ? h('div', { className: 'code-output' }, h('span', { className: 'code-output-label' }, 'Expected output: '), h('code', null, opts.expectedOutput))
         : null,
-      opts.caption ? h('div', { className: 'code-caption' }, opts.caption) : null
+      opts.caption ? h('div', { className: 'code-caption' }, inlineProse(opts.caption)) : null
     );
   }
 
@@ -199,7 +200,7 @@ export function createCodeBlock(opts: CodeBlockOptions): HTMLElement {
           showAllBtn
         )
       ),
-      h('p', { className: 'code-ann-note' }, current.note),
+      h('p', { className: 'code-ann-note' }, inlineProse(current.note)),
       ...(current.stateDelta
         ? [h('div', { className: 'code-ann-delta' }, h('strong', null, 'State: '), h('code', null, current.stateDelta))]
         : [])
@@ -249,7 +250,7 @@ export function createCodeBlock(opts: CodeBlockOptions): HTMLElement {
           onClick: () => syncSelection(idx),
         },
         h('span', { className: 'code-ann-line-tag' }, `L${ann.line}`),
-        h('span', { className: 'code-ann-list-text' }, ann.note)
+        h('span', { className: 'code-ann-list-text' }, inlineProse(ann.note))
       )
     )
   );
@@ -270,20 +271,20 @@ export function createCodeBlock(opts: CodeBlockOptions): HTMLElement {
       ? h(
           'details',
           { className: 'code-state-details' },
-          h('summary', null, `Variable state trace: ${opts.stateTable.caption}`),
+          h('summary', null, inlineProse(`Variable state trace: ${opts.stateTable.caption}`)),
           h(
             'div',
             { className: 'table-wrap' },
             h(
               'table',
               { className: 'data-table' },
-              h('thead', null, h('tr', null, ...opts.stateTable.headers.map((hd) => h('th', null, hd)))),
-              h('tbody', null, ...opts.stateTable.rows.map((r) => h('tr', null, ...r.map((cell) => h('td', null, cell)))))
+              h('thead', null, h('tr', null, ...opts.stateTable.headers.map((hd) => h('th', null, inlineProse(hd))))),
+              h('tbody', null, ...opts.stateTable.rows.map((r) => h('tr', null, ...r.map((cell) => h('td', null, inlineProse(cell))))))
             )
           )
         )
       : null,
-    opts.caption ? h('div', { className: 'code-caption' }, opts.caption) : null
+    opts.caption ? h('div', { className: 'code-caption' }, inlineProse(opts.caption)) : null
   );
 }
 

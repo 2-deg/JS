@@ -109,6 +109,9 @@
 - Final `npm run check` passed: typecheck, content/security validation, **182 modules**, **46 route shells + `404.html`**, Service Worker manifest **`tracejs-static-78fe785558d6` with 128 hashed assets**, and **14/14 Vitest files / 66/66 tests**. Entry JS measured **36.00 kB raw / 11.82 kB gzip**; CSS measured **65.88 kB raw / 14.12 kB gzip**.
 - `npm audit --omit=dev` reported **0 vulnerabilities**. The built preview on port **4176** returned **200** for 13 sampled routes, and `scripts/verify-headers.mjs` passed local HTTP security-header checks. HSTS and live HTTPS behavior remain unverified.
 
+- Continuation preserved authored chapter and lesson material in collapsed reference, visual, example, and practice archives; added content-driven lesson sequencing; kept predefined lab variations inert; and rendered project/studio and investigation notation as safe prose without dropping scene prompts or failure notes.
+- Final continuation `npm run check` passed: typecheck, content/security validation (**180 source files**), production build (**185 modules**), **46 route shells + `404.html`**, Service Worker manifest **`tracejs-static-12c784f20d98` with 128 hashed assets**, and **17/17 Vitest files / 77/77 tests**. The publication suite asserts safe rendering and fragment targets across curriculum readers, question cards, projects, and interactive studio states; preservation audits cover authored prose across all 94 lessons and 18 chapters.
+
 ## Remaining and blocked
 
 - CT-06 journeys are complete, and CT-07 applied targeted legacy-prose corrections. The original textbook prose still needs a separate line-by-line technical-accuracy, prose-quality, narrative-continuity, and duplication audit; neither phase claims to rewrite or re-verify every legacy reference section.
